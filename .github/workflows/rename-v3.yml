@@ -1,0 +1,22 @@
+name: Rename v3 to index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move file
+        run: |
+          if [ -f jblink-v3.html ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git mv -f jblink-v3.html index.html
+            git commit -m "Rename jblink-v3.html to index.html"
+            git push
+          else
+            echo "jblink-v3.html not found"
+            exit 1
+          fi
