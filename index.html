@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="description" content="JBLINK Footies — modern handmade leather Pam slides, cross slides, woven and suede slides, half-cut shoes and loafers, custom made to your size in Port Harcourt. Your Satisfaction Our Priority.">
 <link rel="icon" id="favicon">
-<link rel="manifest" href="data:application/octet-stream;base64,ewogICJuYW1lIjogIkpibGluayDigJQgSkJMSU5LIEZvb3RpZXMiLAogICJzaG9ydF9uYW1lIjogIkpibGluayIsCiAgImRlc2NyaXB0aW9uIjogIkhhbmRtYWRlIGxlYXRoZXIgc2hvZXMsIHBhbG1zIGFuZCBzYW5kYWxzLiBZb3VyIFNhdGlzZmFjdGlvbiBPdXIgUHJpb3JpdHkuIiwKICAic3RhcnRfdXJsIjogIi4uL2luZGV4Lmh0bWwiLAogICJzY29wZSI6ICIuLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwODFhM2QiLAogICJ0aGVtZV9jb2xvciI6ICIjMDgxYTNkIiwKICAiaWNvbnMiOiBbCiAgICB7ICJzcmMiOiAiaWNvbi0xOTIucG5nIiwgInNpemVzIjogIjE5MngxOTIiLCAidHlwZSI6ICJpbWFnZS9wbmciIH0sCiAgICB7ICJzcmMiOiAiaWNvbi01MTIucG5nIiwgInNpemVzIjogIjUxMng1MTIiLCAidHlwZSI6ICJpbWFnZS9wbmciIH0sCiAgICB7ICJzcmMiOiAiaWNvbi1tYXNrYWJsZS01MTIucG5nIiwgInNpemVzIjogIjUxMng1MTIiLCAidHlwZSI6ICJpbWFnZS9wbmciLCAicHVycG9zZSI6ICJtYXNrYWJsZSIgfQogIF0KfQo=">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#07090e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2061,147 +2061,7 @@ document.addEventListener("click", function(e){
   if (e.target.closest("[data-install]")) doInstall();
 });
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
-  navigator.serviceWorker.register("data:application/javascript;base64,LyogSmJsaW5rIHNlcnZpY2Ugd29ya2VyIOKAlCBjYWNoZXMgdGhlIGFwcCBzaGVsbCBhbmQgcHJvZHVjdCBpbWFnZXMgZm9yCiAgIGZhc3RlciByZXBlYXQgdmlzaXRzLiBOb3RlOiBzZXJ2ZWQgZnJvbSBhc3NldHMvLCBzbyBpdHMgc2NvcGUgaXMKICAgbGltaXRlZCB1bnRpbCB0aGUgc2l0ZSBpcyBob3N0ZWQgd2l0aCBzdy5qcyBhdCB0aGUgZG9tYWluIHJvb3QuICovCnZhciBDQUNIRSA9ICJqYmxpbmstdjEiOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbihlKXsgc2VsZi5za2lwV2FpdGluZygpOyB9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uKGUpeyBlLndhaXRVbnRpbChjbGllbnRzLmNsYWltKCkpOyB9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIGZ1bmN0aW9uKGUpewogIGlmIChlLnJlcXVlc3QubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbihjYWNoZSl7CiAgICAgIHJldHVybiBjYWNoZS5tYXRjaChlLnJlcXVlc3QpLnRoZW4oZnVuY3Rpb24oaGl0KXsKICAgICAgICB2YXIgbmV0ID0gZmV0Y2goZS5yZXF1ZXN0KS50aGVuKGZ1bmN0aW9uKHJlcyl7CiAgICAgICAgICBpZiAocmVzICYmIHJlcy5zdGF0dXMgPT09IDIwMCkgY2FjaGUucHV0KGUucmVxdWVzdCwgcmVzLmNsb25lKCkpOwogICAgICAgICAgcmV0dXJuIHJlczsKICAgICAgICB9KS5jYXRjaChmdW5jdGlvbigpeyByZXR1cm4gaGl0OyB9KTsKICAgICAgICByZXR1cm4gaGl0IHx8IG5ldDsKICAgICAgfSk7CiAgICB9KQogICk7Cn0pOwo=").catch(function(){});
-}
-
-/* ================= SUPABASE PROBE ================= */
-function paintModeNotes(){
-  document.querySelectorAll("[data-mode-note]").forEach(function(el){
-    if (sbMode === "live"){
-      el.className = "mode-note live";
-      el.innerHTML = "<strong>Supabase connected.</strong> Accounts, email verification, orders, reviews and complaints are live for every customer.";
-    } else if (sbMode === "local"){
-      el.className = "mode-note";
-      el.innerHTML = "<strong>Offline mode:</strong> the live account server could not be reached just now, " +
-        "so accounts, admin prices and uploads currently save on <strong>this device only</strong>. " +
-        "Check your connection and reload — live mode switches back on automatically.";
-    } else {
-      el.className = "mode-note";
-      el.innerHTML = "Checking Supabase connection…";
-    }
-  });
-}
-function probeSupabase(){
-  paintModeNotes();
-  if (!sb){ sbMode = "local"; paintModeNotes(); return; }
-  sb.from("jblink_products").select("id").limit(1).then(function(res){
-    if (res.error){ sbMode = "local"; paintModeNotes(); return; }
-    sbMode = "live"; paintModeNotes();
-    /* pull live catalogue overrides, approved reviews, session */
-    sb.from("jblink_products").select("*").then(function(r2){
-      (r2.data || []).forEach(function(row){
-        var p = PRODUCTS.filter(function(x){ return x.id === row.id; })[0];
-        if (p){
-          if (row.price != null) p.price = "₦" + Number(row.price).toLocaleString("en-NG");
-          if (row.is_active === false) p.deleted = true;
-        } else if (row.is_active !== false && row.id > 1000000000 && CATS.indexOf(row.category) >= 0){
-          PRODUCTS.unshift({ id: row.id, name: row.name, category: row.category || "Pam Slides",
-            gender: row.gender || "Men", sizes: row.sizes || "40-46", colours: [], real: true,
-            img: row.image_url || "",
-            price: row.price != null ? "₦" + Number(row.price).toLocaleString("en-NG") : "" });
-        }
-      });
-      renderHome();
-      var page = parseHash().path.split("/")[0];
-      if (["shop", "men", "women"].indexOf(page) >= 0) renderCollection(page, { __keep: true });
-    }).catch(function(){});
-    sb.from("jblink_reviews").select("*").eq("is_approved", true).then(function(r3){
-      if (!r3.error && r3.data) remoteReviews = r3.data;
-      renderReviews();
-    }).catch(function(){});
-    sb.auth.getSession().then(function(r4){
-      if (r4.data && r4.data.session){
-        sbUser = r4.data.session.user;
-        loadSbProfile().then(function(){
-          var page = parseHash().path.split("/")[0];
-          if (page === "profile") renderProfile();
-          if (page === "orders") renderOrders();
-          if (page === "cart") renderCart();
-          if (page === "admin") renderAdmin();
-        });
-      }
-    }).catch(function(){});
-  }).catch(function(){ sbMode = "local"; paintModeNotes(); });
-}
-
-/* ================= ROUTER (history — back button stays in app) ================= */
-var TITLES = { home: "Jblink — JBLINK Footies · Handmade Leather Footwear",
-  shop: "Shop All Styles — Jblink", men: "Men's Collection — Jblink", women: "Women's Collection — Jblink",
-  custom: "Custom Order — Jblink", refurbishing: "Footwear Refurbishing — Jblink",
-  reviews: "Reviews & Testimonies — Jblink", complaints: "Complaints — Jblink",
-  about: "About JBLINK Footies", contact: "Contact — Jblink", login: "Login — Jblink",
-  register: "Create Account — Jblink", verify: "Verify Email — Jblink", profile: "My Profile — Jblink",
-  orders: "My Orders — Jblink", cart: "My Cart — Jblink", admin: "Admin Dashboard — Jblink", install: "Install Jblink App" };
-var PAGES = ["home","shop","men","women","product","custom","refurbishing","reviews","complaints",
-  "about","contact","login","register","verify","profile","orders","cart","admin","install"];
-var navDepth = 0, prevPage = "", scrollMem = {}, lastKey = "";
-function parseHash(){
-  var h = location.hash.replace(/^#\/?/, "");
-  var parts = h.split("?"), params = {};
-  if (parts[1]) parts[1].split("&").forEach(function(kv){
-    var p = kv.split("="); params[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ""); });
-  return { path: parts[0] || "home", params: params };
-}
-document.addEventListener("click", function(e){
-  var back = e.target.closest("[data-back]");
-  if (back){
-    if (navDepth > 0) history.back();
-    else location.hash = "#/home";
-    return;
-  }
-  var a = e.target.closest('a[href^="#/"]');
-  if (a) navDepth++;
-});
-function route(){
-  scrollMem[lastKey] = window.scrollY;
-  var r = parseHash(), seg = r.path.split("/"), page = seg[0] || "home";
-  if (PAGES.indexOf(page) < 0) page = "home";
-  $("drawer").classList.remove("open");
-  $("burger").setAttribute("aria-expanded", "false");
-  $("burger").textContent = "☰";
-  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("on"); });
-  var navKey = page;
-  if (page === "shop" || page === "men" || page === "women"){
-    if (prevPage === "product" && colState.mode === page && !r.params.category) r.params.__keep = true;
-    renderCollection(page, r.params);
-    $("view-collection").classList.add("on");
-  } else if (page === "product"){
-    renderProduct(parseInt(seg[1], 10));
-    $("view-product").classList.add("on");
-    navKey = "shop";
-    var p = byId(parseInt(seg[1], 10));
-    document.title = p ? p.name + " — Jblink" : TITLES.shop;
-  } else {
-    if (page === "profile") renderProfile();
-    if (page === "orders") renderOrders();
-    if (page === "cart") renderCart();
-    if (page === "admin") renderAdmin();
-    if (page === "reviews"){ renderReviews(); prefillForms(); }
-    if (page === "complaints" || page === "custom") prefillForms();
-    $("view-" + page).classList.add("on");
-    if (page === "profile" || page === "orders") navKey = "profile";
-  }
-  if (page !== "product" && TITLES[page]) document.title = TITLES[page];
-  document.querySelectorAll("[data-nav]").forEach(function(a){
-    a.classList.toggle("on", a.dataset.nav === navKey); });
-  var key = page + (seg[1] ? "/" + seg[1] : "");
-  var targetY = prevPage === "product" && page !== "product" ? (scrollMem[key] || 0) : 0;
-  window.scrollTo({ top: targetY, left: 0, behavior: "instant" });
-  requestAnimationFrame(function(){ window.scrollTo({ top: targetY, left: 0, behavior: "instant" }); });
-  lastKey = key; prevPage = page;
-}
-$("burger").addEventListener("click", function(){
-  var d = $("drawer"), open = d.classList.toggle("open");
-  this.setAttribute("aria-expanded", open ? "true" : "false");
-  this.textContent = open ? "✕" : "☰";
-});
-/* Paint static embedded images (logo, refurbishing/about photos, icons) */
-document.querySelectorAll("[data-logo]").forEach(function(el){ el.src = LOGO_IMG; });
-document.querySelectorAll("[data-sprite]").forEach(function(el){
-  el.setAttribute("style", spriteStyle(parseInt(el.dataset.sprite, 10))); });
-$("favicon").href = LOGO_IMG;
-$("appleIcon").href = LOGO_IMG;
-$("year").textContent = new Date().getFullYear();
+  navigator.serviceWorker.register("sw.js",{scope:"./"}).textContent = new Date().getFullYear();
 renderHome();
 paintCartBadge();
 paintModeNotes();
