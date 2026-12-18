@@ -1,0 +1,42 @@
+name: Fix PWA scope
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore index.html and scope JBLINK PWA to /jblink/ only
+        run: |
+          git show 98ebe09:index.html > index.html
+          before=$(wc -l < index.html)
+          echo "lines before: $before"
+          perl -0777 -pi -e 's{<link rel="manifest" href="data:[^"]*">}{<link rel="manifest" href="manifest.json">}' index.html
+          perl -0777 -pi -e 's{navigator\.serviceWorker\.register\("data:[^"]*"\)}{navigator.serviceWorker.register("sw.js",{scope:"./"})}' index.html
+          perl -pi -e 's/jblink-v1/jblink-v2/' sw.js
+          after=$(wc -l < index.html)
+          echo "lines after: $after"
+          test "$before" = "$after"
+          grep -o '<link rel="manifest"[^>]*>' index.html
+          grep -o 'navigator.serviceWorker.register([^)]*)' index.html
+          grep -q 'href="manifest.json"' index.html
+          grep -q 'register("sw.js",{scope:"./"})' index.html
+          grep -q 'function route()' index.html
+          grep -q 'function probeSupabase()' index.html
+          grep -q 'renderHome();' index.html
+          grep -q '"scope":"./"' manifest.json
+          grep -q 'jblink-v2' sw.js
+          ! grep -q 'rel="manifest" href="data:' index.html
+          ! grep -q 'serviceWorker.register("data:' index.html
+      - name: Commit the fix and remove this workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          git rm -q .github/workflows/fix-pwa-scope.yml
+          git diff --cached --stat
+          git commit -m "Restore index.html and fix JBLINK PWA scope to /jblink/ only" -m "Restore index.html from 98ebe09 (the previous automated edit removed lines after the service-worker registration), then replace the inline base64 manifest, whose scope ../ captured the whole evansdevhq.github.io domain, with manifest.json scoped to ./ (start_url ./index.html), register sw.js with scope ./ instead of a data URI, and bump the service-worker cache to jblink-v2."
+          git push
