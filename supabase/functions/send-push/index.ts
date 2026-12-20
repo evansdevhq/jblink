@@ -130,7 +130,8 @@ async function recipientsFor(table: string, r: any): Promise<{ ids: string[]; pa
     return { ids, app: "jblink", urgency: "high", ttl: 86400, payload: {
       type: "order", title: `Order from ${r.customer_name || "a customer"}`,
       body: `JBLINK, confirm order · Order ${ref}${total}. Tap to open JBLINK Admin.`,
-      tag: `jblink-order-${r.id}`, url: "https://evansdevhq.github.io/jblink/#/admin" } };
+      tag: `jblink-order-${r.id}`, url: "https://evansdevhq.github.io/jblink/#/admin",
+      customerName: r.customer_name || "", ref } };
   }
   return null;
 }
@@ -143,6 +144,7 @@ async function sendToUsers(ids: string[], payload: any, urgency: string, ttl: nu
     .or(app === "jblink" ? "app.eq.jblink" : "app.eq.sanewise,app.is.null");
   if (error) throw error;
   let sent = 0, removed = 0;
+  const failures: { status: number }[] = [];
   await Promise.all((subs || []).map(async (s: any) => {
     try {
       await webpush.sendNotification(
@@ -155,10 +157,13 @@ async function sendToUsers(ids: string[], payload: any, urgency: string, ttl: nu
       if (e?.statusCode === 404 || e?.statusCode === 410) {
         await supabase.from("push_subscriptions").delete().eq("id", s.id);
         removed++;
-      } else console.error("push failed", e?.statusCode, e?.body || e?.message);
+      } else {
+        failures.push({ status: e?.statusCode || 0 });
+        console.error("push failed", e?.statusCode, e?.body || e?.message);
+      }
     }
   }));
-  return { sent, removed, subscriptions: (subs || []).length };
+  return { sent, removed, subscriptions: (subs || []).length, failures };
 }
 
 Deno.serve(async (req) => {

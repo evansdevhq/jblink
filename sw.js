@@ -1,4 +1,4 @@
-const C='jblink-v10-order-popups';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(clients.claim())});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
+const C='jblink-v11-push-heal';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(clients.claim())});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
 
 /* JBLINK order push: rings even when the app is closed (phone sound
    settings still apply; silent/DND cannot be overridden). */
@@ -22,4 +22,20 @@ self.addEventListener('notificationclick',function(event){
         c.postMessage({type:'jblink-order-notification',title:(event.notification.data||{}).title||'',body:(event.notification.data||{}).body||''});return c.focus();}}
     return self.clients.openWindow(target);
   }));
+});
+
+/* If the push subscription rotates/expires, resubscribe immediately
+   with the same public key and ask open pages to re-register it. */
+self.addEventListener('pushsubscriptionchange',function(event){
+  var key='BBxk_TNVYO7-i_T8d47jBWDZ--1BpQjtcELjpXBrrk5_RsDos5kV_8PKuZM4Mf1lrZBy48n5wZOhRjGFwVY173Q';
+  function u8(str){var pad='='.repeat((4-str.length%4)%4);
+    var b=(str+pad).replace(/-/g,'+').replace(/_/g,'/');
+    var raw=atob(b),out=new Uint8Array(raw.length);
+    for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
+  event.waitUntil(self.registration.pushManager.subscribe(
+    {userVisibleOnly:true,applicationServerKey:u8(key)})
+    .then(function(){return self.clients.matchAll({type:'window',includeUncontrolled:true});})
+    .then(function(clients){clients.forEach(function(c){
+      c.postMessage({type:'jblink-push-resubscribed'});});})
+    .catch(function(){}));
 });

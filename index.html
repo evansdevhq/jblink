@@ -2504,41 +2504,98 @@ function hideAdminOrderPopup(){ $("adminOrderPopup").classList.remove("open"); }
 var JBLINK_VAPID_PUBLIC_KEY="BBxk_TNVYO7-i_T8d47jBWDZ--1BpQjtcELjpXBrrk5_RsDos5kV_8PKuZM4Mf1lrZBy48n5wZOhRjGFwVY173Q";
 function urlB64ToU8(s){var pad="=".repeat((4-s.length%4)%4);var b=(s+pad).replace(/-/g,"+").replace(/_/g,"/");
   var raw=atob(b),out=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
+function vapidKeyMatches(sub){
+  try{
+    var k=sub&&sub.options&&sub.options.applicationServerKey;
+    if(!k)return false;
+    var a=new Uint8Array(k),b=urlB64ToU8(JBLINK_VAPID_PUBLIC_KEY);
+    if(a.length!==b.length)return false;
+    for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;
+    return true;
+  }catch(e){return false;}
+}
+async function ensurePushSubscription(){
+  var reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});
+  await navigator.serviceWorker.ready;
+  var sub=await reg.pushManager.getSubscription();
+  if(sub&&!vapidKeyMatches(sub)){ await sub.unsubscribe().catch(function(){}); sub=null; }
+  if(!sub) sub=await reg.pushManager.subscribe(
+    {userVisibleOnly:true,applicationServerKey:urlB64ToU8(JBLINK_VAPID_PUBLIC_KEY)});
+  var j=sub.toJSON();
+  var res=await sb.from("push_subscriptions").upsert(
+    {user_id:sbUser.id,endpoint:sub.endpoint,p256dh:j.keys.p256dh,
+     auth:j.keys.auth,app:"jblink",user_agent:navigator.userAgent},
+    {onConflict:"endpoint"});
+  if(res.error) throw res.error;
+  lsSet("jblink_push_on",true);
+  return sub;
+}
+var pushRefreshDone=false;
+function refreshPushSubscription(){
+  /* Self-heal on every admin session: endpoints rotate and old rows go
+     stale, so re-register this phone whenever permission is granted. */
+  if(pushRefreshDone||!isAdmin()||!("serviceWorker" in navigator)||
+     !("PushManager" in window)||Notification.permission!=="granted")return;
+  pushRefreshDone=true;
+  ensurePushSubscription().then(paintPushBanner).catch(function(){ paintPushBanner(); });
+}
 function paintPushBanner(){
   var el=$("orderPushBanner"); if(!el) return;
   if(!isAdmin()){el.hidden=true;return;}
   el.hidden=false;
   var btn=$("orderPushBtn"),note=$("orderPushNote");
+  btn.disabled=false;
   if(!("serviceWorker" in navigator)||!("PushManager" in window)){
     btn.disabled=true;note.textContent="This browser does not support closed-app notifications. Install JBLINK on the home screen (Android Chrome / iPhone Safari) and open it from there.";return;}
   if(Notification.permission==="denied"){
-    btn.disabled=true;note.textContent="Notifications are blocked. Allow JBLINK notifications in your phone/browser settings, then refresh.";return;}
-  if(lsGet("jblink_push_on",false)){
+    btn.disabled=true;note.textContent="Notifications are blocked for JBLINK on this phone. Allow notifications in phone/browser settings, then refresh.";return;}
+  if(Notification.permission==="granted"){
     btn.textContent="Send Test Notification";
-    note.textContent="On — this phone will pop up Order from the customer and ring JBLINK, confirm order, even when JBLINK is closed. Keep data on and sound up.";}
+    note.textContent="Checking this phone's registration…";
+    navigator.serviceWorker.getRegistration("./").then(function(reg){
+      return reg?reg.pushManager.getSubscription():null;
+    }).then(function(sub){
+      if(sub&&vapidKeyMatches(sub))
+        note.textContent="On — this phone is registered. It will pop up Order from the customer and ring JBLINK, confirm order, even when JBLINK is closed. Keep data on, sound up, and JBLINK notifications allowed.";
+      else{
+        btn.textContent="Turn On Order Notifications";
+        note.textContent="This phone is not registered yet. Tap Turn On Order Notifications, then Allow.";
+      }
+    }).catch(function(){});
+    refreshPushSubscription();
+  }else{
+    btn.textContent="Turn On Order Notifications";
+    note.textContent="Tap the button, then tap Allow. This phone will pop up Order from the customer and ring JBLINK, confirm order even when JBLINK is closed.";
+  }
 }
 async function enableOrderPush(){
   if(!isAdmin()) return toast("Log in as admin first.");
+  var btn=$("orderPushBtn"); btn.disabled=true;
   try{
     var perm=await Notification.requestPermission();
-    if(perm!=="granted") return toast("Please tap Allow so order pop-ups can ring.");
-    var reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});
-    await navigator.serviceWorker.ready;
-    var sub=await reg.pushManager.getSubscription();
-    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToU8(JBLINK_VAPID_PUBLIC_KEY)});
-    var j=sub.toJSON();
-    var res=await sb.from("push_subscriptions").upsert(
-      {user_id:sbUser.id,endpoint:sub.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,app:"jblink",user_agent:navigator.userAgent},
-      {onConflict:"endpoint"});
-    if(res.error) throw res.error;
-    lsSet("jblink_push_on",true); paintPushBanner();
-    toast("Order notifications ON — this phone is registered.");
-    await sb.functions.invoke("send-push",{body:{test:true,app:"jblink"}}).catch(function(){});
-    toast("Order notifications are on for this phone.");
-  }catch(e){ toast("Could not turn on notifications: "+(e.message||e)); }
+    if(perm!=="granted"){ btn.disabled=false;
+      return toast("Please tap Allow so order pop-ups can ring."); }
+    await ensurePushSubscription();
+    paintPushBanner();
+    var res=await sb.functions.invoke("send-push",{body:{test:true,app:"jblink"}})
+      .catch(function(e){ return {error:e}; });
+    btn.disabled=false;
+    var d=res&&res.data;
+    if(d&&d.sent>0)
+      toast("Test sent — check the pop-up on this phone now.");
+    else if(d&&d.subscriptions===0)
+      toast("Registered, but no subscription was found. Tap Send Test Notification again.");
+    else if(d&&d.failures&&d.failures.length)
+      toast("Test could not deliver (error "+d.failures[0].status+"). Check JBLINK notifications are allowed and sound is on, then test again.");
+    else
+      toast("Registered. If no test pop-up arrives, allow JBLINK notifications in phone settings and tap Send Test Notification again.");
+  }catch(e){ btn.disabled=false;
+    toast("Could not turn on notifications: "+(e.message||e)); }
 }
 $("orderPushBtn").addEventListener("click",enableOrderPush);
 if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message",function(e){
+  if(e.data&&e.data.type==="jblink-push-resubscribed"){
+    pushRefreshDone=false; refreshPushSubscription(); return; }
   if(e.data&&e.data.type==="jblink-order-notification"){
     location.hash="#/admin";
     var who=(e.data.title||"").replace(/^Order from\s+/i,"");
@@ -2548,32 +2605,59 @@ if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message",f
         totalText:newest.price,customerPhone:newest.customerPhone}); });
   }
 });
-/* In-app alert: poll orders while admin; pop-up + ringing voice. */
-var lastOrderCount=lsGet("jblink_order_count",null);
-function orderBeep(){ try{var ctx=new (window.AudioContext||window.webkitAudioContext)();
-  [880,1174,880].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();
-    o.frequency.value=f;o.connect(g);g.connect(ctx.destination);
-    o.start(ctx.currentTime+i*0.22);o.stop(ctx.currentTime+i*0.22+0.18);});}catch(e){}
+/* In-app alert: poll orders while admin; pop-up + ringing voice.
+   Detection is by unseen order reference, not by count, so dedupe or
+   deleted/local orders can never hide a new order. */
+var seenOrderRefs=lsGet("jblink_seen_order_refs",null);
+function orderBeep(){ try{
+  var ctx=window.__jblinkAudioCtx||
+    (window.__jblinkAudioCtx=new (window.AudioContext||window.webkitAudioContext)());
+  if(ctx.state==="suspended")ctx.resume();
+  [880,1174,880,1174].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.value=f;o.type="sine";g.gain.value=0.9;
+    o.connect(g);g.connect(ctx.destination);
+    o.start(ctx.currentTime+i*0.22);o.stop(ctx.currentTime+i*0.22+0.19);});
+  }catch(e){}
   if(navigator.vibrate)navigator.vibrate([300,120,300]); }
+/* Prime audio/voice on the admin's first tap so the alarm can sound. */
+document.addEventListener("click",function primeAudio(){
+  try{ var ctx=window.__jblinkAudioCtx||
+      (window.__jblinkAudioCtx=new (window.AudioContext||window.webkitAudioContext)());
+    if(ctx.state==="suspended")ctx.resume();
+    if(window.speechSynthesis)speechSynthesis.getVoices();
+  }catch(e){}
+},{once:true});
 function checkNewOrders(){
   if(!isAdmin())return;
   fetchRemoteOrders(function(){
-    var n=allAdminOrders().length;
+    var list=allAdminOrders();
     var tab=document.querySelector('[data-atab="orders"]');
-    if(tab)tab.textContent="Orders"+(n?" ("+n+")":"");
-    if(lastOrderCount!==null&&n>lastOrderCount){
-      var newest=remoteOrders[0]||{};
+    if(tab)tab.textContent="Orders"+(list.length?" ("+list.length+")":"");
+    var refs=remoteOrders.map(function(o){return o.ref||o.id;});
+    if(seenOrderRefs===null){
+      /* First run on this phone: mark existing orders seen, no false alarm. */
+      seenOrderRefs=refs; lsSet("jblink_seen_order_refs",seenOrderRefs);
+      return;
+    }
+    var fresh=remoteOrders.filter(function(o){
+      return seenOrderRefs.indexOf(o.ref||o.id)<0 &&
+             String(o.status||"new").toLowerCase()==="new"; });
+    if(fresh.length){
+      var newest=fresh[0];
       var info={customerName:newest.customerName||"a customer",ref:newest.ref,
         totalText:newest.price,customerPhone:newest.customerPhone};
       startOrderAlarm(info);
-      document.title="("+(n-lastOrderCount)+") Order from "+info.customerName+" — JBLINK";
+      document.title="("+fresh.length+") Order from "+info.customerName+" — JBLINK";
       if(window.Notification&&Notification.permission==="granted")
         new Notification("Order from "+info.customerName,
           {body:"JBLINK, confirm order"+(info.ref?" · "+info.ref:"")+". Tap to open JBLINK Admin.",
-           icon:"icon-192.png",requireInteraction:true,tag:"jblink-order-live"});
+           icon:"icon-192.png",requireInteraction:true,tag:"jblink-order-live",
+           vibrate:[500,200,500,200,500]});
       renderAdminOrders();
     }
-    lastOrderCount=n; lsSet("jblink_order_count",n);
+    seenOrderRefs=refs.concat(seenOrderRefs.filter(function(r){
+      return refs.indexOf(r)<0; })).slice(0,300);
+    lsSet("jblink_seen_order_refs",seenOrderRefs);
   });
 }
 
@@ -2627,7 +2711,7 @@ $("orderAccept").addEventListener("click",acceptOrder);
 $("adminOrderAccept").addEventListener("click",acceptOrder);
 $("orderSnooze").addEventListener("click",snoozeOrder);
 $("adminOrderSnooze").addEventListener("click",snoozeOrder);
-setInterval(checkNewOrders,15000);
+setInterval(checkNewOrders,5000);
 document.addEventListener("visibilitychange",function(){ if(!document.hidden)checkNewOrders(); });
 window.addEventListener("focus",checkNewOrders);
 

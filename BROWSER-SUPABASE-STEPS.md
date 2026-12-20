@@ -86,3 +86,33 @@ order email to Joshua (Resend, if RESEND_API_KEY secret is set).
    “Order received” pop-up and stays on site; Joshua (app closed) gets
    “Order from [name]” pop-up notification, taps it, voice repeats
    “JBLINK, confirm order” until Accept / Attend; both emails arrive.
+
+## If email arrives but no pop-up/sound (diagnosis, 20 Dec 2026)
+
+Email arriving proves the order insert + webhook + function ran. Push
+then depends on Joshua's phone subscription row (`app='jblink'`,
+linked to his owner profile) and phone notification settings.
+
+Frontend self-heal (v11): every admin session re-registers the phone's
+subscription, a rotated subscription resubscribes automatically, the
+banner checks the real subscription (not a saved flag), and
+**Send Test Notification** now reports the real result (sent count or
+failure status). In-app detection is by unseen order reference with a
+5-second check, so a new order pops up and rings while Admin is open.
+
+Parent/browser checks, in order:
+1. Redeploy `send-push` (diagnostics version) — test/webhook responses
+   now include `sent`, `subscriptions`, `failures:[{status}]`.
+2. Joshua opens Admin (refresh/reopen so v11 loads), taps
+   **Send Test Notification**, and reports the exact toast + whether a
+   pop-up arrived. `sent>0` but nothing seen = phone settings
+   (JBLINK/Chrome notifications allowed, sound on, not silent/DND,
+   battery saver not killing Chrome). `subscriptions:0` = his row is
+   missing/wrong user/app — check `push_subscriptions` for his
+   `user_id`, `app='jblink'`. Failure 401/403 = VAPID key mismatch
+   (secret pair must match the public key in the app); 404/410 rows are
+   auto-removed and his next Admin open re-registers.
+3. Confirm his profile row: role `owner`, `is_admin=true` (the push
+   recipient list is owner/manager profiles).
+4. Test order insert, then confirm pop-up + “JBLINK, confirm order”
+   voice until Accept / Attend, with the app open and again closed.
