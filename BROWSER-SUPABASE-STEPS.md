@@ -116,3 +116,17 @@ Parent/browser checks, in order:
    recipient list is owner/manager profiles).
 4. Test order insert, then confirm pop-up + “JBLINK, confirm order”
    voice until Accept / Attend, with the app open and again closed.
+
+## Joshua on iPhone (root cause check)
+
+iOS web push only works for an **installed home-screen web app on
+iOS 16.4+** — never from a Safari/Chrome tab. If Joshua only opened
+JBLINK in a browser tab, no subscription can ring, while email still
+arrives. The Admin dashboard now shows him the exact steps when it
+detects iPhone-not-installed: update iOS → Safari Share → Add to Home
+Screen → open Jblink from the home icon → login Admin → Turn On Order
+Notifications → Allow → Send Test Notification. Manifest/icons/apple
+meta are set for standalone install. No app can ring over Silent mode
+or Do Not Disturb/Focus — say so plainly, never promise a bypass.
+WhatsApp stays complaints/customer care only; the app pop-up is the
+primary order alert, email is secondary.

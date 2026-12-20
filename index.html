@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Jblink">
-<link rel="apple-touch-icon" id="appleIcon">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-192.png" id="appleIcon">
 <title>Jblink — JBLINK Footies · Handmade Leather Footwear</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -840,6 +840,17 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
     </div>
     <div id="adminDash" hidden>
       <div class="mode-note live"><strong>Prices:</strong> every style already carries a starting price by category. Edit any price below and tap <strong>Save Price</strong> — your price replaces it everywhere (shop, product page and cart).</div>
+      <div id="iphoneSetupBanner" class="mode-note" hidden>
+        <strong>iPhone setup for order pop-ups (one time):</strong>
+        <ol style="margin:8px 0 0;padding-left:20px;line-height:1.7">
+          <li>Update iPhone to <strong>iOS 16.4 or newer</strong> (Settings → General → Software Update).</li>
+          <li>Open JBLINK in <strong>Safari</strong>, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+          <li>Close Safari. Open <strong>Jblink from the new home-screen icon</strong> (not from Safari).</li>
+          <li>Login to Admin there, tap <strong>Turn On Order Notifications</strong>, then <strong>Allow</strong>.</li>
+          <li>Tap <strong>Send Test Notification</strong> and confirm the pop-up arrives.</li>
+        </ol>
+        <p style="margin:8px 0 0">Order pop-ups on iPhone only work from the installed home-screen app. Keep data on and sound up; no app can ring over Silent mode or Do Not Disturb / Focus.</p>
+      </div>
       <div id="orderPushBanner" class="mode-note live" hidden>
         <strong>New order alerts:</strong> <span id="orderPushNote">Tap the button, then tap Allow. This phone will pop up “Order from the customer” and ring “JBLINK, confirm order” even when JBLINK is closed.</span>
         <div style="margin-top:10px"><button type="button" class="btn btn-blue" id="orderPushBtn">Turn On Order Notifications</button></div>
@@ -927,7 +938,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
       <div class="cart-total" id="cartTotal"></div>
       <form class="form-card" id="checkoutForm">
         <h3 class="serif" style="margin:0 0 6px;font-size:1.45rem;color:var(--gold2)">Checkout details</h3>
-        <p style="color:var(--muted);line-height:1.65;margin:0 0 18px">Tap Order once: your order is saved here, you get an Order received pop-up and a confirmation email, Joshua gets an order pop-up, email and ringing alert in the JBLINK app, and you stay on this website. No WhatsApp is used for orders. Final price and delivery are confirmed before production — no payment until you agree.</p>
+        <p style="color:var(--muted);line-height:1.65;margin:0 0 18px">Tap Order once: you get an Order received pop-up here, and Joshua gets an order pop-up with a ringing alert in the JBLINK app. You stay on this website. WhatsApp is for customer care and complaints only. Final price and delivery are confirmed before production — no payment until you agree.</p>
         <div class="form-grid">
           <div class="field"><label for="kName">Full name</label><input id="kName" autocomplete="name" required placeholder="Full name"></div>
           <div class="field"><label for="kPhone">Phone number</label><input id="kPhone" type="tel" autocomplete="tel" required placeholder="e.g. 0803 000 0000"></div>
@@ -2539,14 +2550,28 @@ function refreshPushSubscription(){
   pushRefreshDone=true;
   ensurePushSubscription().then(paintPushBanner).catch(function(){ paintPushBanner(); });
 }
+function isIOSDevice(){
+  return /iPhone|iPad|iPod/.test(navigator.userAgent)||
+    (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+}
+function isStandaloneApp(){
+  return window.matchMedia("(display-mode: standalone)").matches||
+    navigator.standalone===true;
+}
 function paintPushBanner(){
   var el=$("orderPushBanner"); if(!el) return;
-  if(!isAdmin()){el.hidden=true;return;}
+  var iosBanner=$("iphoneSetupBanner");
+  if(!isAdmin()){el.hidden=true;if(iosBanner)iosBanner.hidden=true;return;}
   el.hidden=false;
+  if(iosBanner)iosBanner.hidden=!(isIOSDevice()&&!isStandaloneApp());
   var btn=$("orderPushBtn"),note=$("orderPushNote");
   btn.disabled=false;
+  if(isIOSDevice()&&!isStandaloneApp()){
+    btn.disabled=true;
+    note.textContent="iPhone: first Add JBLINK to Home Screen (steps above), open Jblink from the home-screen icon, login to Admin there, then Turn On Order Notifications and Allow. Pop-ups cannot work from a Safari tab.";
+    return;}
   if(!("serviceWorker" in navigator)||!("PushManager" in window)){
-    btn.disabled=true;note.textContent="This browser does not support closed-app notifications. Install JBLINK on the home screen (Android Chrome / iPhone Safari) and open it from there.";return;}
+    btn.disabled=true;note.textContent="This browser does not support closed-app notifications. Install JBLINK on the home screen and open it from there.";return;}
   if(Notification.permission==="denied"){
     btn.disabled=true;note.textContent="Notifications are blocked for JBLINK on this phone. Allow notifications in phone/browser settings, then refresh.";return;}
   if(Notification.permission==="granted"){
@@ -2863,7 +2888,7 @@ document.querySelectorAll("[data-logo]").forEach(function(el){ el.src = LOGO_IMG
 document.querySelectorAll("[data-sprite]").forEach(function(el){
   el.setAttribute("style", spriteStyle(parseInt(el.dataset.sprite, 10))); });
 $("favicon").href = LOGO_IMG;
-$("appleIcon").href = LOGO_IMG;
+/* apple-touch-icon stays the static icon file for iOS home screen. */
 $("year").textContent = new Date().getFullYear();
 renderHome();
 paintCartBadge();
