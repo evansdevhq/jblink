@@ -869,13 +869,12 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
         <strong>New order alerts:</strong> <span id="orderPushNote">Tap the button, then tap Allow. This phone will pop up “Order from the customer” and ring “JBLINK, please confirm order” even when JBLINK is closed.</span>
         <div id="pushChecklist" style="margin-top:12px;line-height:1.9;font-size:1.02rem"></div>
         <div style="margin-top:10px"><button type="button" class="btn btn-blue" id="orderPushBtn">Turn On Order Notifications</button></div>
-        <p style="margin:10px 0 0">After turning on: close JBLINK completely, then place a test order. The pop-up must come even with the app closed. If an order is not accepted, JBLINK will remind again and again until Accept / Attend is tapped.</p>
+        <p style="margin:10px 0 0">After turning on: close JBLINK completely, then place a test order. The pop-up must come even with the app closed. The pop-up comes immediately when the order comes.</p>
       </div>
       <div id="orderAlarm" class="mode-note" hidden style="background:#7a1020;color:#fff;border-color:#7a1020">
         <strong style="font-size:1.15rem" id="orderAlarmTitle">JBLINK, please confirm order</strong><div id="orderAlarmBody" style="margin-top:4px"></div>
         <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
-        <button type="button" class="btn btn-blue" id="orderAccept">Accept / Attend</button>
-        <button type="button" class="btn btn-ghost" id="orderSnooze">Remind in 2 minutes</button></div></div>
+        <button type="button" class="btn btn-blue" id="orderAccept">Accept / Attend</button></div></div>
       <div class="admin-stats" id="adminStats"></div>
       <div style="display:flex;flex-wrap:wrap;gap:11px;margin-bottom:8px">
         <button type="button" class="btn btn-ghost" id="adminLogout">Admin Logout</button>
@@ -1007,7 +1006,6 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
     <p id="adminOrderPopupBody" style="color:var(--muted);line-height:1.65"></p>
     <p style="font-weight:800;font-size:1.1rem">JBLINK, please confirm order</p>
     <button type="button" class="btn btn-blue" id="adminOrderAccept" style="width:100%;margin-top:10px;font-size:1.1rem">Accept / Attend</button>
-    <button type="button" class="btn btn-ghost" id="adminOrderSnooze" style="width:100%;margin-top:10px">Remind in 2 minutes</button>
   </div>
 </div>
 
@@ -2781,7 +2779,7 @@ function checkNewOrders(){
 }
 
 /* Human voice alarm: "JBLINK, please confirm order" repeating
-   until the admin taps Accept / Attend (or snoozes 2 minutes).
+   until the admin taps Accept / Attend.
    Browsers only allow voice/sound loops while the app is open; the
    closed-app push stays persistent with vibration + Accept action,
    and this voice starts as soon as Admin opens from the pop-up. */
@@ -2855,14 +2853,8 @@ function acceptOrder(){
   var tab=document.querySelector('[data-atab="orders"]'); if(tab)tab.click();
   fetchRemoteOrders(renderAdminOrders);
 }
-function snoozeOrder(){
-  stopOrderAlarm(); toast("Reminder set for 2 minutes.");
-  setTimeout(function(){ startOrderAlarm(alarmInfo); },120000);
-}
 $("orderAccept").addEventListener("click",acceptOrder);
 $("adminOrderAccept").addEventListener("click",acceptOrder);
-$("orderSnooze").addEventListener("click",snoozeOrder);
-$("adminOrderSnooze").addEventListener("click",snoozeOrder);
 setInterval(checkNewOrders,5000);
 document.addEventListener("visibilitychange",function(){ if(!document.hidden)checkNewOrders(); });
 window.addEventListener("focus",checkNewOrders);

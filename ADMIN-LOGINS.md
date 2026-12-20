@@ -102,8 +102,7 @@ name]” with the ringing voice, Orders-tab badge and page-title alert
 
 Voice alarm: when a new order arrives while JBLINK Admin is open, the phone
 pops up “Order from [customer name]” and speaks “JBLINK, confirm order”
-with a ringing tone every 4.5 seconds until the admin taps **Accept / Attend**
-(or snoozes 2 minutes). Browser limit, plainly: no website can loop voice
+with a ringing tone every 4.5 seconds until the admin taps **Accept / Attend**. Browser limit, plainly: no website can loop voice
 while fully closed — closed-app alerts are persistent push notifications
 with strong vibration and an Accept / Attend button; tapping it opens
 Admin and starts the voice alarm.
@@ -163,4 +162,4 @@ secrets for order emails (see BROWSER-SUPABASE-STEPS.md).
 - Admin login is persistent on that phone/browser: login once, refresh/close/reopen and the dashboard restores automatically. Only tapping **Logout**, clearing Safari website data, or deleting the home-screen app removes it.
 - JBLINK now uses its own session storage key (`jblink-auth-token`), separate from Sanewise on the same domain, so the two apps no longer sign each other out. An existing admin login is migrated automatically on first load of v15.
 - iPhone: login **inside the home-screen app** (not Safari tab). Safari and the home-screen app have separate storage on iOS, so a Safari login does not carry into the app.
-- Closed-app order pop-up: data on, sound up, Silent switch OFF, Focus/Do Not Disturb OFF, notifications allowed, Turn On Order Notifications tapped inside the home-screen app, Send Test confirmed with app closed. Unaccepted orders repeat via the reminder cron (see BROWSER-SUPABASE-STEPS.md). The human voice "JBLINK, please confirm order" plays when Admin is open / when the pop-up is tapped; while fully closed iOS/Android play the phone notification sound + vibration (no website can play a custom voice or ring over Silent/Focus while closed).
+- Closed-app order pop-up: data on, sound up, Silent switch OFF, Focus/Do Not Disturb OFF, notifications allowed, Turn On Order Notifications tapped inside the home-screen app, Send Test confirmed with app closed. Pop-up comes immediately when the order comes only — no repeat alerts. The human voice "JBLINK, please confirm order" plays when Admin is open / when the pop-up is tapped; while fully closed iOS/Android play the phone notification sound + vibration (no website can play a custom voice or ring over Silent/Focus while closed).
