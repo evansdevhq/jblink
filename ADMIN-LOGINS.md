@@ -44,17 +44,24 @@ Changes save to Supabase (`jblink_products`) so every customer sees them;
 if the network or grant is missing, the app says "saved on this device
 only" instead of pretending.
 
-## Cart checkout: WhatsApp + email
+## Cart checkout: ONE Order button
 
 Checkout builds one professional order (ref, items, sizes, colours,
-picture links, unit prices, subtotals, total, customer name/phone/address):
+picture links, unit prices, subtotals, total, customer name/phone/address).
+There is a single **Order** button — no separate WhatsApp/email buttons.
+One tap, in order:
 
-- **WhatsApp:** deep link to Joshua **0802 434 7260**
-  (`wa.me/2348024347260`) with the full order pre-filled; customer taps Send.
-- **Email:** `mailto:cobblerjblink1@gmail.com` with subject/body pre-filled;
-  customer taps Send in their mail app.
-- The order is also saved to Supabase `jblink_orders` (rich columns added
-  by `admin-roles.sql`) and shows in Admin → Orders for printing.
+1. Saves the order to Supabase `jblink_orders` (shows in Admin → Orders).
+   That insert triggers the database webhook, which rings every JBLINK
+   admin phone immediately: "JBLINK, new order, kindly respond".
+2. Opens WhatsApp to Joshua **0802 434 7260** with the full order
+   pre-filled; customer taps Send there.
+3. Prepares the same order by email to `cobblerjblink1@gmail.com`
+   (subject/body pre-filled).
+
+Product-page **Order** adds the style to the cart and goes to checkout, so
+every order goes through this one button. Remaining server steps are in
+`BROWSER-SUPABASE-STEPS.md`.
 
 Limit, plainly: a static website cannot send email by itself. Fully
 automatic email to Joshua (no customer tap) needs a Supabase Edge Function
