@@ -1,0 +1,45 @@
+# JBLINK Admin Logins
+
+Live admin: https://evansdevhq.github.io/jblink/#/admin
+
+Two separate admins, no shared password:
+
+- **Joshua Augustine — Owner admin** — Cobblerjblink1@gmail.com
+- **Evans / Solomon Azubuike — Manager admin** — swissgunners@gmail.com
+
+## One-time setup
+
+1. Joshua opens JBLINK, taps **Register**, creates his account with
+   **Cobblerjblink1@gmail.com** and a password only he knows, then taps the
+   verification link in his email.
+2. Evans does the same with **swissgunners@gmail.com** and his own password
+   (skip if that account already exists and is verified).
+3. Evans opens Supabase Dashboard → project **sanewise**
+   (`ghgcrsjwpsywqwxfbhvx`) → **SQL Editor**, pastes all of
+   `supabase/admin-roles.sql`, and runs it. The result should list
+   Joshua as `owner` and Evans as `manager`. Re-run it any time after a
+   late registration; it is safe to re-run.
+4. Each admin then logs in at `#/admin` with their own email and password.
+   The dashboard header shows their name, role and email.
+
+Never share passwords. A customer account cannot become admin by itself:
+roles are granted only by that SQL, and row-level security checks the
+role against the signed-in email on the server.
+
+## What admins can do
+
+- **Products & Prices:** search, set/change a price, **Reduce 10%** in one
+  tap, **Edit** name / Men-Women / category / sizes / price, replace the
+  photo, apply a custom % reduction, hide or restore a style.
+- **Bulk prices:** reduce or raise many prices at once by percent
+  (e.g. `-10` = reduce 10%) for search results or all visible products.
+- **Upload Footwear:** new style with photo from phone gallery/camera,
+  name, category, sizes and price. Photos upload to Supabase Storage
+  bucket `jblink-product-images`.
+- **Reviews / Complaints:** approve or delete reviews, resolve complaints.
+- **Orders:** online + WhatsApp orders, Refresh, **Print Orders**.
+- **Print Catalogue:** printable price catalogue with photos, sizes, prices.
+
+Changes save to Supabase (`jblink_products`) so every customer sees them;
+if the network or grant is missing, the app says "saved on this device
+only" instead of pretending.
