@@ -1,4 +1,4 @@
-const C='jblink-v17-android-closed-push';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim()))});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
+const C='jblink-v18-lock-screen-popup';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim()))});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
 
 /* JBLINK order push: rings even when the app is closed (phone sound
    settings still apply; silent/DND cannot be overridden). */
@@ -14,7 +14,7 @@ self.addEventListener('push',function(event){
      to the plain form if the rich form is ever rejected. */
   var plain={body:body,tag:p.tag||'jblink-order',data:data};
   var rich={body:body,icon:'icon-192.png',badge:'icon-192.png',
-    tag:p.tag||'jblink-order',renotify:true,requireInteraction:true,
+    tag:(p.tag||'jblink-order')+'-'+Date.now(),renotify:true,requireInteraction:true,
     silent:false,vibrate:[700,250,700,250,700,250,700,250,700],
     timestamp:p.timestamp||Date.now(),data:data};
   try{
