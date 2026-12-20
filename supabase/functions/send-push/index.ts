@@ -204,6 +204,34 @@ Deno.serve(async (req) => {
     if (!authorised) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }
+    // Repeat reminders (pg_cron every minute, same webhook auth):
+    // unaccepted JBLINK orders re-alert until Accept / Attend.
+    // Age <10m: every minute. 10-60m: every 5m. 60-120m: every 15m.
+    if (body.reminder === true) {
+      const since = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+      const { data: orders } = await supabase.from("jblink_orders")
+        .select("id,order_ref,customer_name,total_text,status,created_at")
+        .eq("status", "new").gte("created_at", since)
+        .order("created_at", { ascending: false }).limit(10);
+      const minute = new Date().getUTCMinutes();
+      let reminded = 0, sentTotal = 0;
+      for (const r of orders || []) {
+        const ageMin = (Date.now() - new Date(r.created_at).getTime()) / 60000;
+        if (ageMin < 0.75) continue; // first alert already sent by webhook
+        const due = ageMin < 10 || (ageMin < 60 && minute % 5 === 0) ||
+          (ageMin < 120 && minute % 15 === 0);
+        if (!due) continue;
+        const plan = await recipientsFor("jblink_orders", r);
+        if (!plan) continue;
+        plan.payload = { ...plan.payload,
+          title: `Order from ${r.customer_name || "a customer"} — still waiting`,
+          body: `JBLINK, please confirm order · Order ${r.order_ref || ("#" + r.id)}${r.total_text ? " · " + r.total_text : ""}. Tap to open JBLINK Admin.`,
+          tag: `jblink-order-${r.id}-${Math.floor(Date.now() / 60000)}` };
+        const res = await sendToUsers(plan.ids, plan.payload, "high", 3600, "jblink");
+        reminded++; sentTotal += res.sent || 0;
+      }
+      return Response.json({ ok: true, reminder: true, orders: (orders || []).length, reminded, sent: sentTotal });
+    }
     const table = String(body.table || "");
     const record = body.record || {};
     if (body.type && body.type !== "INSERT") return Response.json({ ok: true, skipped: body.type });

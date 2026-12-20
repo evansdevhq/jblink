@@ -867,7 +867,9 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
       </div>
       <div id="orderPushBanner" class="mode-note live" hidden>
         <strong>New order alerts:</strong> <span id="orderPushNote">Tap the button, then tap Allow. This phone will pop up “Order from the customer” and ring “JBLINK, please confirm order” even when JBLINK is closed.</span>
+        <div id="pushChecklist" style="margin-top:12px;line-height:1.9;font-size:1.02rem"></div>
         <div style="margin-top:10px"><button type="button" class="btn btn-blue" id="orderPushBtn">Turn On Order Notifications</button></div>
+        <p style="margin:10px 0 0">After turning on: close JBLINK completely, then place a test order. The pop-up must come even with the app closed. If an order is not accepted, JBLINK will remind again and again until Accept / Attend is tapped.</p>
       </div>
       <div id="orderAlarm" class="mode-note" hidden style="background:#7a1020;color:#fff;border-color:#7a1020">
         <strong style="font-size:1.15rem" id="orderAlarmTitle">JBLINK, please confirm order</strong><div id="orderAlarmBody" style="margin-top:4px"></div>
@@ -2547,7 +2549,14 @@ function vapidKeyMatches(sub){
 }
 async function ensurePushSubscription(){
   var reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});
+  try{ await reg.update(); }catch(e){}
   await navigator.serviceWorker.ready;
+  if(reg.installing||reg.waiting){
+    await new Promise(function(res){ var t=setTimeout(res,4000);
+      var sw=reg.installing||reg.waiting;
+      sw.addEventListener("statechange",function(){
+        if(sw.state==="activated"){clearTimeout(t);res();} }); });
+  }
   var sub=await reg.pushManager.getSubscription();
   if(sub&&!vapidKeyMatches(sub)){ await sub.unsubscribe().catch(function(){}); sub=null; }
   if(!sub) sub=await reg.pushManager.subscribe(
@@ -2558,6 +2567,10 @@ async function ensurePushSubscription(){
      auth:j.keys.auth,app:"jblink",user_agent:navigator.userAgent},
     {onConflict:"endpoint"});
   if(res.error) throw res.error;
+  var check=await sb.from("push_subscriptions").select("id,app")
+    .eq("endpoint",sub.endpoint).maybeSingle();
+  if(check.error||!check.data)
+    throw new Error("phone registration did not save — tap Turn On again");
   lsSet("jblink_push_on",true);
   return sub;
 }
@@ -2578,6 +2591,16 @@ function isStandaloneApp(){
   return window.matchMedia("(display-mode: standalone)").matches||
     navigator.standalone===true;
 }
+function paintPushChecklist(registered){
+  var el=$("pushChecklist"); if(!el)return;
+  var ios=isIOSDevice(), standalone=isStandaloneApp();
+  var perm=("Notification" in window)?Notification.permission:"unsupported";
+  function line(ok,text){return (ok?"✅ ":"❌ ")+text+"<br>";}
+  el.innerHTML=
+    line(!ios||standalone, ios?(standalone?"Opened from Home Screen app":"NOT installed: Add to Home Screen, open from icon"):"Android/browser app ready")+
+    line(perm==="granted","Notifications allowed: "+perm)+
+    line(!!registered, registered?"This phone registered for closed-app orders":"This phone NOT registered yet — tap the big button");
+}
 function paintPushBanner(){
   var el=$("orderPushBanner"); if(!el) return;
   var iosBanner=$("iphoneSetupBanner");
@@ -2588,18 +2611,19 @@ function paintPushBanner(){
   btn.disabled=false;
   if(isIOSDevice()&&!isStandaloneApp()){
     btn.disabled=true;
-    note.textContent="iPhone: first Add JBLINK to Home Screen (steps above), open Jblink from the home-screen icon, login to Admin there, then Turn On Order Notifications and Allow. Pop-ups cannot work from a Safari tab.";
+    paintPushChecklist(false); note.textContent="iPhone: first Add JBLINK to Home Screen (steps above), open Jblink from the home-screen icon, login to Admin there, then Turn On Order Notifications and Allow. Pop-ups cannot work from a Safari tab.";
     return;}
   if(!("serviceWorker" in navigator)||!("PushManager" in window)){
     btn.disabled=true;note.textContent="This browser does not support closed-app notifications. Install JBLINK on the home screen and open it from there.";return;}
   if(Notification.permission==="denied"){
-    btn.disabled=true;note.textContent="Notifications are blocked for JBLINK on this phone. Allow notifications in phone/browser settings, then refresh.";return;}
+    btn.disabled=true;paintPushChecklist(false);note.textContent="Notifications are blocked for JBLINK on this phone. Allow notifications in phone/browser settings, then refresh.";return;}
   if(Notification.permission==="granted"){
     btn.textContent="Send Test Notification";
     note.textContent="Checking this phone's registration…";
     navigator.serviceWorker.getRegistration("./").then(function(reg){
       return reg?reg.pushManager.getSubscription():null;
     }).then(function(sub){
+      paintPushChecklist(!!(sub&&vapidKeyMatches(sub)));
       if(sub&&vapidKeyMatches(sub))
         note.textContent="On — this phone is registered. It will pop up Order from the customer and ring JBLINK, please confirm order, even when JBLINK is closed. Keep data on, sound up, and JBLINK notifications allowed.";
       else{
@@ -2609,6 +2633,7 @@ function paintPushBanner(){
     }).catch(function(){});
     refreshPushSubscription();
   }else{
+    paintPushChecklist(false);
     btn.textContent="Turn On Order Notifications";
     note.textContent="Tap the button, then tap Allow. This phone will pop up Order from the customer and ring JBLINK, please confirm order even when JBLINK is closed.";
   }
@@ -2628,7 +2653,7 @@ async function enableOrderPush(){
     btn.disabled=false;
     var d=res&&res.data;
     if(d&&d.sent>0)
-      toast("Test sent — check the pop-up on this phone now.");
+      toast("Test sent to "+d.sent+" phone(s) — close JBLINK and check the pop-up now.");
     else if(d&&d.subscriptions===0)
       toast("Registered, but no subscription was found. Tap Send Test Notification again.");
     else if(d&&d.failures&&d.failures.length)

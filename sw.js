@@ -1,19 +1,27 @@
-const C='jblink-v13-easy-admin-voice';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(clients.claim())});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
+const C='jblink-v14-closed-app-ring';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(clients.claim())});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
 
 /* JBLINK order push: rings even when the app is closed (phone sound
    settings still apply; silent/DND cannot be overridden). */
 self.addEventListener('push',function(event){
   var p={}; try{p=event.data?event.data.json():{};}catch(e){p={body:event.data?event.data.text():''};}
   var title=p.title||'Order from a customer';
-  event.waitUntil(self.registration.showNotification(title,{
+  var show=self.registration.showNotification(title,{
     body:p.body||'JBLINK, please confirm order. Tap to open JBLINK Admin.',
     icon:'icon-192.png',badge:'icon-192.png',tag:p.tag||'jblink-order',
-    renotify:true,requireInteraction:true,vibrate:[500,200,500,200,500,200,500,200,500],actions:[{action:'accept',title:'Accept / Attend'}],
+    renotify:true,requireInteraction:true,silent:false,vibrate:[500,200,500,200,500,200,500,200,500],actions:[{action:'accept',title:'Accept / Attend'}],
     timestamp:p.timestamp||Date.now(),data:{url:p.url||'./#/admin',title:title,body:p.body||''}
-  }));
+  });
+  /* If JBLINK is open, also start the human voice immediately. */
+  var tell=self.clients.matchAll({type:'window',includeUncontrolled:true})
+    .then(function(clients){clients.forEach(function(c){
+      c.postMessage({type:'jblink-order-notification',title:title,body:p.body||''});});})
+    .catch(function(){});
+  var badge=(self.navigator&&self.navigator.setAppBadge)?
+    self.navigator.setAppBadge(1).catch(function(){}):Promise.resolve();
+  event.waitUntil(Promise.all([show,tell,badge]));
 });
 self.addEventListener('notificationclick',function(event){
-  event.notification.close();
+  event.notification.close(); if(self.navigator&&self.navigator.clearAppBadge)self.navigator.clearAppBadge().catch(function(){});
   var target=new URL(((event.notification.data||{}).url||'./#/admin')+(event.action==='accept'?'?attend=1':''),self.registration.scope).href;
   event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(clients){
     for(var i=0;i<clients.length;i++){var c=clients[i];
