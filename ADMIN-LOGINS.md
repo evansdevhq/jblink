@@ -54,16 +54,17 @@ mail app. One tap, in order:
 
 1. Saves the order to Supabase `jblink_orders` (shows in Admin → Orders).
 2. That insert triggers the database webhook: every JBLINK admin phone
-   rings immediately ("JBLINK, new order, kindly respond") and the
-   `send-push` Edge Function emails the full order to Joshua
-   (cobblerjblink1@gmail.com) server-side.
+   rings immediately ("JBLINK, confirm order") and the
+   `send-push` Edge Function emails Joshua and the customer server-side.
 3. The customer stays on the website and sees an "Order received"
    confirmation with the order reference. The cart clears.
 
-Custom Order works the same way: one **Order** button saves in-app,
-rings admin, emails Joshua, and shows confirmation on site. WhatsApp
-links remain only for enquiries, refurbishing pictures and complaints —
-never as the order route.
+Custom Order works the same way (name, phone and email required):
+one **Order** button saves in-app, rings admin, emails both sides,
+and shows the Order received pop-up on site. WhatsApp is customer care / complaints only — never the order route.
+The customer gets an “Order received” pop-up and a confirmation email
+(“JBLINK has received your order”); Joshua gets the order pop-up,
+an admin email and the ringing voice alert.
 
 Email setup (one time, Evans/Joshua approval): add a `RESEND_API_KEY`
 secret in Supabase Edge Functions secrets, and ideally
@@ -76,7 +77,7 @@ adding secrets, redeploy `send-push` from
 
 ## New-order push notification
 
-Admins hear **“JBLINK, new order, kindly respond”** even when JBLINK is
+Admins hear **“JBLINK, confirm order”** even when JBLINK is
 closed, reusing the Sanewise push infrastructure (same Supabase project and
 VAPID keys) with separate `app='jblink'` subscriptions, so Sanewise and
 JBLINK alerts never mix.
@@ -95,12 +96,13 @@ One-time server steps for Evans (parent/browser can do with him signed in):
 3. Database Webhooks: add `send-push-jblink-orders` — table
    `jblink_orders`, INSERT only, type Supabase Edge Functions → `send-push`.
 
-While the admin page is open, new orders also trigger an in-app toast,
-beep, vibration, Orders-tab badge and page-title alert (30-second check).
+While the admin page is open, new orders pop up “Order from [customer
+name]” with the ringing voice, Orders-tab badge and page-title alert
+(15-second check, plus on focus).
 
 Voice alarm: when a new order arrives while JBLINK Admin is open, the phone
-speaks “JBLINK, new order, kindly respond” 5 times (every 4 seconds), then
-keeps ringing every 15 seconds until the admin taps **Accept / Attend**
+pops up “Order from [customer name]” and speaks “JBLINK, confirm order”
+with a ringing tone every 4.5 seconds until the admin taps **Accept / Attend**
 (or snoozes 2 minutes). Browser limit, plainly: no website can loop voice
 while fully closed — closed-app alerts are persistent push notifications
 with strong vibration and an Accept / Attend button; tapping it opens
@@ -139,3 +141,20 @@ should simply try logging in at https://evansdevhq.github.io/jblink/#/admin.
 If it says email not confirmed, that login attempt now triggers a new
 verification email; he opens the newest link after the dashboard step above
 is saved, then logs in.
+
+## Manage Admins (private, approval only)
+
+There is **no public admin link anywhere** on the website (no menu,
+footer, login or profile link, and no technical wording in customer
+screens). Admin is reached only by the direct private URL
+`https://evansdevhq.github.io/jblink/#/admin` (Evans / Joshua / Muse).
+
+Nobody can create an admin account publicly: registration always creates
+a **customer** account (enforced server-side). Inside the dashboard,
+**Manage Admins** lets an existing admin request/add a team member by
+name + verified account email, approve/reject pending requests, see
+current admins, and (Owner only) remove a Manager Admin. If the person
+has not registered and verified yet, the request stays pending until
+they do, then Approve grants access. One-time setup: run
+`supabase/manage-admins.sql`, redeploy `send-push`, and set the Resend
+secrets for order emails (see BROWSER-SUPABASE-STEPS.md).

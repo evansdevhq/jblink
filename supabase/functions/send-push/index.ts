@@ -1,7 +1,9 @@
 // Sanewise Web Push sender (Supabase Edge Function).
 // Secrets required: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT.
-// Optional order email: RESEND_API_KEY (+ JBLINK_ORDER_EMAIL_FROM with a
-// verified sender domain; JBLINK_ORDER_EMAIL_TO defaults to Joshua).
+// Order emails (Jumia style, no WhatsApp): RESEND_API_KEY (+
+// JBLINK_ORDER_EMAIL_FROM with a verified sender domain;
+// JBLINK_ORDER_EMAIL_TO defaults to Joshua). On each jblink_orders
+// insert the admin AND the customer are emailed.
 // WEBHOOK_SECRET is optional (see webhook auth below). SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided
 // by Supabase automatically. The private VAPID key must never be committed
 // to GitHub or placed in the browser code.
@@ -29,45 +31,61 @@ function snippet(record: any): string {
   return body.replace(/^\[reply\] [^:\n]+: [^\n]*\n/, "").slice(0, 120) || "New activity on Sanewise";
 }
 
-// Server-side email notification to Joshua for a new JBLINK order.
-// The customer never leaves the website and no mailto is used: this runs
-// in the Edge Function when the jblink_orders webhook fires. Without a
-// RESEND_API_KEY secret it is a no-op (push + in-app order still work),
-// and it never throws, so email can never block the ringing alert.
-async function emailJblinkOrder(r: any): Promise<{ email: string }> {
+// Server-side order emails. The customer never leaves the website and
+// no WhatsApp/mailto is used: this runs in the Edge Function when the
+// jblink_orders webhook fires. Without a RESEND_API_KEY secret email is
+// skipped (push pop-up + ringing still work), and it never throws, so
+// email can never block the ringing alert.
+function customerEmailOf(r: any): string {
+  const direct = String(r.customer_email || "").trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(direct)) return direct;
+  const m = String(r.details || "").match(/Email:\s*([^\s]+@[^\s]+\.[^\s]+)/i);
+  return m ? m[1].trim() : "";
+}
+async function sendResend(key: string, from: string, to: string, subject: string, text: string): Promise<string> {
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to: [to], subject, text }),
+    });
+    if (!res.ok) {
+      console.error("order email failed", to, res.status, await res.text().catch(() => ""));
+      return "failed-" + res.status;
+    }
+    return "sent";
+  } catch (e: any) {
+    console.error("order email error", e?.message || e);
+    return "failed";
+  }
+}
+async function emailJblinkOrder(r: any): Promise<{ email: string; email_admin: string; email_customer: string }> {
   const key = Deno.env.get("RESEND_API_KEY") || "";
-  if (!key) return { email: "skipped-no-resend-key" };
-  const to = Deno.env.get("JBLINK_ORDER_EMAIL_TO") || "cobblerjblink1@gmail.com";
+  if (!key) return { email: "skipped-no-resend-key", email_admin: "skipped-no-resend-key", email_customer: "skipped-no-resend-key" };
+  const adminTo = Deno.env.get("JBLINK_ORDER_EMAIL_TO") || "cobblerjblink1@gmail.com";
   const from = Deno.env.get("JBLINK_ORDER_EMAIL_FROM") || "JBLINK Footies <onboarding@resend.dev>";
   const ref = r.order_ref || ("#" + r.id);
+  const who = r.customer_name || "a customer";
   const details = String(r.details || "").replace(/\*/g, "");
-  const text = details || [
+  const orderText = details || [
     `Order ref: ${ref}`,
     r.customer_name ? `Customer: ${r.customer_name}` : "",
     r.customer_phone ? `Phone: ${r.customer_phone}` : "",
     r.delivery_address ? `Delivery address: ${r.delivery_address}` : "",
     r.total_text ? `Total: ${r.total_text}` : "",
-    "Open JBLINK Admin: https://evansdevhq.github.io/jblink/#/admin",
   ].filter(Boolean).join("\n");
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from, to: [to],
-        subject: `New JBLINK Order ${ref}${r.customer_name ? " \u2014 " + r.customer_name : ""}${r.total_text ? " \u2014 " + r.total_text : ""}`,
-        text: text + "\n\nOpen JBLINK Admin: https://evansdevhq.github.io/jblink/#/admin",
-      }),
-    });
-    if (!res.ok) {
-      console.error("order email failed", res.status, await res.text().catch(() => ""));
-      return { email: "failed-" + res.status };
-    }
-    return { email: "sent" };
-  } catch (e: any) {
-    console.error("order email error", e?.message || e);
-    return { email: "failed" };
-  }
+  // 1) Admin email: somebody has ordered — confirm it.
+  const email_admin = await sendResend(key, from, adminTo,
+    `Order from ${who} — JBLINK, confirm order ${ref}${r.total_text ? " — " + r.total_text : ""}`,
+    `JBLINK, confirm order.\n\nOrder from ${who}.\n\n${orderText}\n\nOpen JBLINK Admin: https://evansdevhq.github.io/jblink/#/admin`);
+  // 2) Customer email: JBLINK has received your order.
+  const custTo = customerEmailOf(r);
+  const email_customer = custTo ? await sendResend(key, from, custTo,
+    `JBLINK has received your order ${ref}`,
+    `Hello ${who},\n\nJBLINK Footies has received your order ${ref}${r.total_text ? " (" + r.total_text + ")" : ""}. ` +
+    `Joshua has been alerted and will contact you${r.customer_phone ? " on " + r.customer_phone : ""} to confirm availability, final price, production time and delivery. No payment until you agree.\n\n${orderText}\n\nThank you for ordering from JBLINK Footies.\nCustomer care (complaints/help): WhatsApp 0802 434 7260`)
+    : "skipped-no-customer-email";
+  return { email: email_admin, email_admin, email_customer };
 }
 
 async function recipientsFor(table: string, r: any): Promise<{ ids: string[]; payload: any; urgency: string; ttl: number; app?: string } | null> {
@@ -108,11 +126,10 @@ async function recipientsFor(table: string, r: any): Promise<{ ids: string[]; pa
       .in("role", ["owner", "manager"]);
     const ids = (data || []).map((p: any) => p.id);
     const ref = r.order_ref || ("#" + r.id);
-    const who = r.customer_name ? ` from ${r.customer_name}` : "";
     const total = r.total_text ? ` · ${r.total_text}` : "";
     return { ids, app: "jblink", urgency: "high", ttl: 86400, payload: {
-      type: "order", title: "JBLINK, new order, kindly respond",
-      body: `Order ${ref}${who}${total}. Tap to open JBLINK Admin.`,
+      type: "order", title: `Order from ${r.customer_name || "a customer"}`,
+      body: `JBLINK, confirm order · Order ${ref}${total}. Tap to open JBLINK Admin.`,
       tag: `jblink-order-${r.id}`, url: "https://evansdevhq.github.io/jblink/#/admin" } };
   }
   return null;
@@ -155,8 +172,8 @@ Deno.serve(async (req) => {
       if (!user) return Response.json({ error: "Sign in required" }, { status: 401 });
       const isJblink = body.app === "jblink";
       const result = await sendToUsers([user.id], isJblink ? {
-        type: "order", title: "JBLINK, new order, kindly respond",
-        body: "Test alert — closed-app order notifications are working on this phone.",
+        type: "order", title: "Order from Test Customer",
+        body: "JBLINK, confirm order — test alert. Closed-app order pop-ups are working on this phone.",
         tag: "jblink-order-test", url: "https://evansdevhq.github.io/jblink/#/admin",
       } : {
         type: "test", title: "Sanewise push test",

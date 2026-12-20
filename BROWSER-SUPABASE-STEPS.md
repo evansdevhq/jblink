@@ -2,7 +2,7 @@
 
 Goal: tapping the single **Order** button in JBLINK checkout saves the order
 to `jblink_orders`, and that insert immediately rings every JBLINK admin
-phone ("JBLINK, new order, kindly respond"), even with the app closed.
+phone ("JBLINK, confirm order"), even with the app closed.
 
 Project: **sanewise** (`ghgcrsjwpsywqwxfbhvx`) — JBLINK and Sanewise share it.
 Already done and verified earlier: admin-roles.sql ran (Joshua =
@@ -43,7 +43,7 @@ order email to Joshua (Resend, if RESEND_API_KEY secret is set).
 ## Step 3 — Test end to end
 
 1. Joshua: JBLINK Admin → **Send Test Notification**. A persistent
-   "JBLINK, new order, kindly respond" notification should arrive.
+   "JBLINK, confirm order" notification should arrive.
 2. Place a real test order from the shop cart with the single **Order**
    button while Joshua's JBLINK app is closed. His phone should ring/vibrate
    with the order alert; tapping it opens Admin and starts the voice alarm.
@@ -62,3 +62,27 @@ order email to Joshua (Resend, if RESEND_API_KEY secret is set).
   then redeploy send-push. Without the key, email is skipped and the
   push/in-app alert still rings. Customer stays on site and sees an
   "Order received" confirmation.
+
+## Step 4 — Manage Admins + customer email columns (new, 20 Dec 2026)
+
+1. SQL Editor: run `supabase/manage-admins.sql` from the repo. It adds
+   `jblink_profiles.email`, `jblink_orders.customer_email`, the
+   admins-only `jblink_admin_requests` table, and lets an existing admin
+   grant/remove Manager Admin access from Manage Admins. Public
+   registration stays customer-only. Verify the final select lists
+   Joshua (owner) and Evans (manager, once registered).
+2. Redeploy `send-push` again from the updated repo file (order pop-up
+   title “Order from [customer]”, voice line “JBLINK, confirm order”,
+   admin + customer Resend emails). Verify JWT stays off. The existing
+   `send-push-jblink-orders` webhook needs no change.
+3. Order emails actually send only with a `RESEND_API_KEY` secret
+   (plus `JBLINK_ORDER_EMAIL_FROM` verified sender domain; the Resend
+   test sender only delivers to the Resend account owner). Set with
+   Evans/Joshua approval, then redeploy. Until then the function reports
+   `email_admin/email_customer: skipped-no-resend-key` and the pop-up +
+   ringing still work — do not tell Joshua email is live until a test
+   order email arrives for both Joshua and the customer.
+4. Test: guest cart Order with a real customer email → customer sees
+   “Order received” pop-up and stays on site; Joshua (app closed) gets
+   “Order from [name]” pop-up notification, taps it, voice repeats
+   “JBLINK, confirm order” until Accept / Attend; both emails arrive.
