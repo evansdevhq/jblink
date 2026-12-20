@@ -121,3 +121,12 @@ alter table public.jblink_orders add column if not exists customer_phone text;
 alter table public.jblink_orders add column if not exists delivery_address text;
 alter table public.jblink_orders add column if not exists total_text text;
 alter table public.jblink_orders add column if not exists details text;
+
+-- JBLINK order push: separate subscriptions from Sanewise, same VAPID keys.
+alter table public.push_subscriptions add column if not exists app text not null default 'sanewise';
+create index if not exists push_subscriptions_app_idx on public.push_subscriptions(app);
+-- Guests/customers must be able to place a checkout order row (webhook then
+-- pushes admins). Admins read/update via policies above.
+drop policy if exists "checkout insert orders" on public.jblink_orders;
+create policy "checkout insert orders" on public.jblink_orders
+  for insert to anon, authenticated with check (true);

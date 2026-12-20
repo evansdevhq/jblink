@@ -836,6 +836,10 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
     </div>
     <div id="adminDash" hidden>
       <div class="mode-note live"><strong>Prices:</strong> every style already carries a starting price by category. Edit any price below and tap <strong>Save Price</strong> — your price replaces it everywhere (shop, product page and cart).</div>
+      <div id="orderPushBanner" class="mode-note live" hidden>
+        <strong>New order alerts:</strong> <span id="orderPushNote">Tap the button, then tap Allow. This phone will ring “JBLINK, new order, kindly respond” even when JBLINK is closed.</span>
+        <div style="margin-top:10px"><button type="button" class="btn btn-blue" id="orderPushBtn">Turn On Order Notifications</button></div>
+      </div>
       <div class="admin-stats" id="adminStats"></div>
       <div style="display:flex;flex-wrap:wrap;gap:11px;margin-bottom:8px">
         <button type="button" class="btn btn-ghost" id="adminLogout">Admin Logout</button>
@@ -1683,7 +1687,7 @@ function renderAdmin(){
     "<span><strong>Prices</strong> editable below</span>" +
     "<span><strong>" + getReviews().filter(function(r){ return !r.approved; }).length + "</strong> reviews awaiting approval</span>" +
     "<span><strong>" + getComplaints().filter(function(c){ return c.status === "open"; }).length + "</strong> open complaints</span>";
-  renderAdminList(); renderAdminReviews(); renderAdminComplaints(); renderAdminOrders(); fetchRemoteOrders(renderAdminOrders);
+  renderAdminList(); renderAdminReviews(); renderAdminComplaints(); renderAdminOrders(); fetchRemoteOrders(renderAdminOrders); paintPushBanner(); checkNewOrders();
 }
 $("adminLoginForm").addEventListener("submit", function(e){
   e.preventDefault();
@@ -2208,6 +2212,72 @@ $("checkoutEmail").addEventListener("click",function(){
     "&body="+encodeURIComponent(o.text.replace(/\*/g,""));
   msg("checkoutMsg","Email app opened for order "+o.ref+" — tap Send in your email app to deliver it to Joshua.",true);
 });
+
+/* ================= JBLINK ORDER PUSH (reuses Sanewise VAPID) ================= */
+var JBLINK_VAPID_PUBLIC_KEY="BBxk_TNVYO7-i_T8d47jBWDZ--1BpQjtcELjpXBrrk5_RsDos5kV_8PKuZM4Mf1lrZBy48n5wZOhRjGFwVY173Q";
+function urlB64ToU8(s){var pad="=".repeat((4-s.length%4)%4);var b=(s+pad).replace(/-/g,"+").replace(/_/g,"/");
+  var raw=atob(b),out=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
+function paintPushBanner(){
+  var el=$("orderPushBanner"); if(!el) return;
+  if(!isAdmin()){el.hidden=true;return;}
+  el.hidden=false;
+  var btn=$("orderPushBtn"),note=$("orderPushNote");
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){
+    btn.disabled=true;note.textContent="This browser does not support closed-app notifications. Install JBLINK on the home screen (Android Chrome / iPhone Safari) and open it from there.";return;}
+  if(Notification.permission==="denied"){
+    btn.disabled=true;note.textContent="Notifications are blocked. Allow JBLINK notifications in your phone/browser settings, then refresh.";return;}
+  if(lsGet("jblink_push_on",false)){
+    btn.textContent="Send Test Notification";
+    note.textContent="On — this phone will ring for new orders, even when JBLINK is closed. Keep data on and sound up.";}
+}
+async function enableOrderPush(){
+  if(!isAdmin()) return toast("Log in as admin first.");
+  try{
+    var perm=await Notification.requestPermission();
+    if(perm!=="granted") return toast("Please tap Allow so new orders can ring.");
+    var reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});
+    await navigator.serviceWorker.ready;
+    var sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToU8(JBLINK_VAPID_PUBLIC_KEY)});
+    var j=sub.toJSON();
+    var res=await sb.from("push_subscriptions").upsert(
+      {user_id:sbUser.id,endpoint:sub.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,app:"jblink",user_agent:navigator.userAgent},
+      {onConflict:"endpoint"});
+    if(res.error) throw res.error;
+    lsSet("jblink_push_on",true); paintPushBanner();
+    toast("Order notifications ON — this phone is registered.");
+    var t=await sb.functions.invoke("send-push",{body:{test:true,app:"jblink"}});
+    if(t.error) toast("Registered. Test needs the updated send-push function deployed in Supabase.");
+  }catch(e){ toast("Could not turn on notifications: "+(e.message||e)); }
+}
+$("orderPushBtn").addEventListener("click",enableOrderPush);
+if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message",function(e){
+  if(e.data&&e.data.type==="jblink-order-notification"){ location.hash="#/admin"; fetchRemoteOrders(renderAdminOrders); }
+});
+/* In-app alert: poll orders while admin, badge + sound + toast. */
+var lastOrderCount=lsGet("jblink_order_count",null);
+function orderBeep(){ try{var ctx=new (window.AudioContext||window.webkitAudioContext)();
+  [880,1174,880].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.value=f;o.connect(g);g.connect(ctx.destination);
+    o.start(ctx.currentTime+i*0.22);o.stop(ctx.currentTime+i*0.22+0.18);});}catch(e){}
+  if(navigator.vibrate)navigator.vibrate([300,120,300]); }
+function checkNewOrders(){
+  if(!isAdmin())return;
+  fetchRemoteOrders(function(){
+    var n=allAdminOrders().length;
+    var tab=document.querySelector('[data-atab="orders"]');
+    if(tab)tab.textContent="Orders"+(n?" ("+n+")":"");
+    if(lastOrderCount!==null&&n>lastOrderCount){
+      toast("JBLINK, new order, kindly respond"); orderBeep();
+      document.title="("+ (n-lastOrderCount) +") New JBLINK order";
+      if(Notification&&Notification.permission==="granted")
+        new Notification("JBLINK, new order, kindly respond",{body:"Tap to open JBLINK Admin orders.",icon:"icon-192.png"});
+      renderAdminOrders();
+    }
+    lastOrderCount=n; lsSet("jblink_order_count",n);
+  });
+}
+setInterval(checkNewOrders,30000);
 
 /* ================= INSTALL (PWA) ================= */
 var deferredInstall = null;

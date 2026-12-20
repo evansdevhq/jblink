@@ -62,3 +62,27 @@ plus a mail provider (e.g. Resend) with its API key stored as a Supabase
 secret — set that up only with Evans/Joshua approval and a verified sender
 domain. Until then WhatsApp is the reliable instant channel and email is
 one extra tap.
+
+## New-order push notification
+
+Admins hear **“JBLINK, new order, kindly respond”** even when JBLINK is
+closed, reusing the Sanewise push infrastructure (same Supabase project and
+VAPID keys) with separate `app='jblink'` subscriptions, so Sanewise and
+JBLINK alerts never mix.
+
+Setup tap (each admin, on their own phone):
+1. Open JBLINK Admin and log in (Joshua owner / Evans manager).
+2. Tap the green **Turn On Order Notifications** button.
+3. Tap **Allow**. A test notification should arrive.
+4. Keep mobile data on and sound up. No website can ring over silent mode
+   or Do Not Disturb. iPhone: install JBLINK to Home Screen first (iOS 16.4+).
+
+One-time server steps for Evans (parent/browser can do with him signed in):
+1. Run `supabase/admin-roles.sql` (adds `app` column + checkout insert).
+2. Redeploy Edge Function `send-push` from
+   `supabase/functions/send-push/index.ts` (Verify JWT off, secrets already set).
+3. Database Webhooks: add `send-push-jblink-orders` — table
+   `jblink_orders`, INSERT only, type Supabase Edge Functions → `send-push`.
+
+While the admin page is open, new orders also trigger an in-app toast,
+beep, vibration, Orders-tab badge and page-title alert (30-second check).
