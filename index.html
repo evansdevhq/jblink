@@ -1550,8 +1550,8 @@ function recordOrder(p, size, qty){
     if (sbMode === "live" && sbUser){
       var mine = lsGet("jblink_orders_" + sbUser.email, []); mine.push(order);
       lsSet("jblink_orders_" + sbUser.email, mine);
-      sb.from("jblink_orders").insert({ user_id: sbUser.id, product_id: p.id <= 280 ? p.id : null,
-        size: String(size) + " x" + (qty || 1), status: "new" }).then(function(){});
+      sb.from("jblink_orders").insert({ user_id: sbUser.id, status: "new",
+        details: p.name + " (" + styleNo(p) + ") size " + size + " x" + (qty || 1) }).then(function(){});
     } else {
       var users = getUsers(), me = users.filter(function(x){ return x.email === u.email; })[0];
       if (me){ me.orders = me.orders || []; me.orders.push(order); saveUsers(users); }
@@ -1610,13 +1610,13 @@ $("customForm").addEventListener("submit", function(e){
     }
   };
   if(sbMode==="live"&&sb){
-    sb.from("jblink_orders").insert({user_id:sbUser?sbUser.id:null,product_id:null,
-      size:v("cSize")+" x1",status:"new",order_ref:ref,customer_name:v("cName"),
+    sb.from("jblink_orders").insert({user_id:sbUser?sbUser.id:null,
+      status:"new",order_ref:ref,customer_name:v("cName"),
       customer_phone:"",delivery_address:"",total_text:"Price on request",details:text})
     .then(function(res){
       if(!res.error) return done(true);
-      return sb.from("jblink_orders").insert({user_id:sbUser?sbUser.id:null,product_id:null,
-        size:v("cSize")+" x1",status:"new"}).then(function(r2){ done(!r2.error); });
+      return sb.from("jblink_orders").insert({user_id:sbUser?sbUser.id:null,
+        status:"new",order_ref:ref,details:text}).then(function(r2){ done(!r2.error); });
     }).catch(function(){ done(false); });
   } else done(false);
 });
@@ -2221,16 +2221,15 @@ function saveCartOrder(o){
   }
   var all=lsGet("jblink_all_orders",[]);all.push(summary);lsSet("jblink_all_orders",all);
   if(sbMode==="live"&&sb){
-    var row={user_id:sbUser?sbUser.id:null,product_id:o.cart[0].id<=1000000000?o.cart[0].id:null,
-      size:o.cart.map(function(i){return i.size+" x"+i.qty;}).join(", "),status:"new",
+    var row={user_id:sbUser?sbUser.id:null,status:"new",
       order_ref:o.ref,customer_name:o.name,customer_phone:o.phone,
       delivery_address:composeAddress(o.addr),total_text:o.totalText,details:o.text};
     /* This insert is the instant alert trigger: the database webhook
        rings every JBLINK admin phone as soon as the row lands. */
     return sb.from("jblink_orders").insert(row).then(function(res){
       if(!res.error) return true;
-      return sb.from("jblink_orders").insert({user_id:row.user_id,product_id:row.product_id,
-        size:row.size,status:"new"}).then(function(r2){ return !r2.error; });
+      return sb.from("jblink_orders").insert({user_id:row.user_id,
+        status:"new",order_ref:row.order_ref,details:row.details}).then(function(r2){ return !r2.error; });
     }).catch(function(){ return false; });
   }
   return Promise.resolve(false);
