@@ -2623,10 +2623,10 @@ async function ensurePushSubscription(forceFresh){
      auth:j.keys.auth,app:"jblink",user_agent:navigator.userAgent},
     {onConflict:"endpoint"});
   if(res.error) throw res.error;
-  var check=await sb.from("push_subscriptions").select("id,app")
+  var check=await sb.from("push_subscriptions").select("id,app,user_id")
     .eq("endpoint",sub.endpoint).maybeSingle();
-  if(check.error||!check.data)
-    throw new Error("phone registration did not save — tap Turn On again");
+  if(check.error||!check.data||check.data.app!=="jblink"||check.data.user_id!==sbUser.id)
+    throw new Error("phone registration did not save for this admin — tap Turn On again");
   lsSet("jblink_push_on",true);
   return sub;
 }
@@ -2637,7 +2637,23 @@ function refreshPushSubscription(){
   if(pushRefreshDone||!isAdmin()||!("serviceWorker" in navigator)||
      !("PushManager" in window)||Notification.permission!=="granted")return;
   pushRefreshDone=true;
-  ensurePushSubscription().then(paintPushBanner).catch(function(){ paintPushBanner(); });
+  /* Never claim "On" from the local subscription alone: if saving the
+     registration to the server fails, closed-app push cannot reach
+     this phone (in-app polling still sounds, which hides the fault).
+     Surface the error and auto-repair once with a fresh subscription. */
+  ensurePushSubscription().catch(function(){
+    return ensurePushSubscription(true);
+  }).then(function(sub){
+    paintPushBanner();
+    var host=""; try{ host=new URL(sub.endpoint).host; }catch(e){}
+    pushDiagText("registered endpoint "+host+" · tap Send Test, then close JBLINK completely");
+  }).catch(function(e){
+    paintPushChecklist(false);
+    pushDiagText("registration FAILED: "+(e.message||e)+" · tap Turn On Order Notifications");
+    var note=$("orderPushNote");
+    if(note)note.textContent="This phone is NOT registered for closed-app orders yet. Tap Turn On Order Notifications below, then Allow. Android: also allow JBLINK/Chrome notifications with sound in phone Settings, volume up, Do Not Disturb off.";
+    var btn=$("orderPushBtn"); if(btn)btn.textContent="Turn On Order Notifications";
+  });
 }
 function isIOSDevice(){
   return /iPhone|iPad|iPod/.test(navigator.userAgent)||
