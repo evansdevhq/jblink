@@ -838,7 +838,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
 <section class="view" id="view-admin">
   <div class="page-head"><div class="wrap"><button type="button" class="page-back" data-back>← Back</button>
     <div class="eyebrow">Private</div><h1>Admin Dashboard</h1>
-    <p>Authorised JBLINK team only. Each admin logs in with their own email and password — never share passwords.</p></div></div>
+    <p>Authorised JBLINK team only. Each admin logs in once with their own email and password and stays logged in on that phone — never share passwords.</p></div></div>
   <section class="block"><div class="wrap">
     <div class="mode-note" data-mode-note></div>
     <div id="adminLoginBox" class="narrow">
@@ -863,7 +863,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
           <li>Login to Admin there, tap <strong>Turn On Order Notifications</strong>, then <strong>Allow</strong>.</li>
           <li>Tap <strong>Send Test Notification</strong> and confirm the pop-up arrives.</li>
         </ol>
-        <p style="margin:8px 0 0">Order pop-ups on iPhone only work from the installed home-screen app. Keep data on and sound up; no app can ring over Silent mode or Do Not Disturb / Focus.</p>
+        <p style="margin:8px 0 0">Order pop-ups on iPhone only work from the installed home-screen app. Keep data on, sound up, Silent switch OFF and Focus / Do Not Disturb OFF; no app can ring over Silent mode or Focus. <strong>Login once inside the home-screen app and you will stay logged in</strong> — do not delete the icon or clear Safari website data, or iPhone will remove the saved login and notification permission.</p>
       </div>
       <div id="orderPushBanner" class="mode-note live" hidden>
         <strong>New order alerts:</strong> <span id="orderPushNote">Tap the button, then tap Allow. This phone will pop up “Order from the customer” and ring “JBLINK, please confirm order” even when JBLINK is closed.</span>
@@ -1073,8 +1073,28 @@ var ADMIN_ROLES = {
 };
 var WA_MAIN = "2348024347260";
 /* sbMode: "checking" -> "live" (jblink_ tables exist) or "local" (fallback) */
-var sb = null, sbMode = "checking", sbUser = null, sbProfile = null;
-try { if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY); } catch (e) { sb = null; }
+var sb = null, sbMode = "checking", sbUser = null, sbProfile = null, authReady = false;
+/* Stay logged in: JBLINK gets its OWN persistent session storage.
+   Sanewise and JBLINK share the evansdevhq.github.io origin and the
+   same Supabase project, so the default storage key made the two apps
+   overwrite / sign out each other's login. A JBLINK-only key in
+   localStorage (not sessionStorage) survives refresh, app close and
+   phone restart until the admin taps Logout. */
+(function migrateJblinkSession(){
+  try{
+    if(localStorage.getItem("jblink-auth-token"))return;
+    var legacy=localStorage.getItem("sb-ghgcrsjwpsywqwxfbhvx-auth-token");
+    if(!legacy)return;
+    var parsed=JSON.parse(legacy);
+    var email=String((parsed&&parsed.user&&parsed.user.email)||"").toLowerCase();
+    /* Only carry over an admin login, never a Sanewise customer session. */
+    if(ADMIN_ROLES[email])localStorage.setItem("jblink-auth-token",legacy);
+  }catch(e){}
+})();
+try { if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true,
+          storage: window.localStorage, storageKey: "jblink-auth-token" }
+}); } catch (e) { sb = null; }
 
 /* ================= CATALOGUE (modern handmade Pam / cross / woven / suede / half-cut) ================= */
 var CATS = ["Pam Slides", "Cross Slides", "Woven Slides", "Suede Slides", "Half Shoes", "Loafers", "Corporate Shoes", "Flats", "Ankara Mix"];
@@ -1460,7 +1480,7 @@ $("pAddrBox").innerHTML = addressFieldsHTML("p"); wireAddress("p");
 function getUsers(){ return lsGet("jblink_users", []); }
 function saveUsers(u){ lsSet("jblink_users", u); }
 function currentUser(){
-  if (sbMode === "live" && sbUser){
+  if (sbUser){
     var m = sbUser.user_metadata || {};
     return { email: sbUser.email, name: (sbProfile && sbProfile.full_name) || m.full_name || sbUser.email,
       phone: (sbProfile && sbProfile.phone) || m.phone || "",
@@ -1581,11 +1601,32 @@ $("loginForm").addEventListener("submit", function(e){
   toast("Welcome back, " + u.name.split(" ")[0] + "!");
   location.hash = "#/profile";
 });
-function loadSbProfile(){
+function cachedAdminProfile(){
+  var c=lsGet("jblink_admin_profile",null);
+  if(c&&sbUser&&c.id===sbUser.id&&
+     String(c.email||"").toLowerCase()===String(sbUser.email||"").toLowerCase()&&
+     (c.role==="owner"||c.role==="manager")&&c.is_admin===true)return c;
+  return null;
+}
+function loadSbProfile(attempt){
   if (!sb || !sbUser) return Promise.resolve();
+  /* Instant restore on refresh: a verified admin profile cached on
+     this phone opens the dashboard immediately; the server copy
+     (and RLS on every write) remains the authority. */
+  if(!sbProfile)sbProfile=cachedAdminProfile();
   return sb.from("jblink_profiles").select("*").eq("id", sbUser.id).maybeSingle()
-    .then(function(res){ sbProfile = res.data || null; })
-    .catch(function(){ sbProfile = null; });
+    .then(function(res){
+      if(res.error)throw res.error;
+      sbProfile = res.data || cachedAdminProfile();
+      if(sbProfile&&(sbProfile.role==="owner"||sbProfile.role==="manager")&&sbProfile.is_admin===true)
+        lsSet("jblink_admin_profile",sbProfile);
+    })
+    .catch(function(){
+      if(!attempt)return loadSbProfile(1);
+      /* Network blip: keep the cached admin profile instead of
+         throwing Joshua back to the login form. */
+      sbProfile = cachedAdminProfile();
+    });
 }
 function renderProfile(){
   var u = currentUser();
@@ -1620,8 +1661,8 @@ $("profileForm").addEventListener("submit", function(e){
   toast("Profile saved.");
 });
 $("logoutBtn").addEventListener("click", function(){
-  lsSet("jblink_session", null);
-  if (sb) sb.auth.signOut().catch(function(){});
+  lsSet("jblink_session", null); lsSet("jblink_admin_profile", null);
+  if (sb) sb.auth.signOut({ scope: "local" }).catch(function(){});
   sbUser = null; sbProfile = null;
   toast("Logged out."); location.hash = "#/home";
 });
@@ -1791,7 +1832,9 @@ function prefillForms(){
 
 /* ================= ADMIN ================= */
 function adminRole(){
-  if (sbMode !== "live" || !sbUser || !sbUser.email || !sbProfile) return null;
+  /* A failed/slow catalogue probe must never log the admin out:
+     the restored session + profile decide, not sbMode. */
+  if (!sbUser || !sbUser.email || !sbProfile) return null;
   /* Server profile is the authority. Public registration always creates
      a customer; only an existing admin can grant owner/manager access
      (Manage Admins), enforced server-side as well. */
@@ -1803,6 +1846,16 @@ function adminRole(){
 function isAdmin(){ return !!adminRole(); }
 function renderAdmin(){
   var logged = isAdmin();
+  if(!logged && !authReady){
+    /* Session is being restored from this phone: show neither the
+       login form nor the dashboard, so Joshua is not asked to log
+       in again on every refresh / app reopen. */
+    $("adminLoginBox").hidden = true;
+    $("adminDash").hidden = true;
+    var note=$("adminFirstNote"); if(note){note.hidden=false;
+      note.textContent="Restoring your admin login on this phone\u2026";}
+    return;
+  }
   $("adminLoginBox").hidden = logged;
   $("adminDash").hidden = !logged;
   $("adminFirstNote").hidden = false;
@@ -1831,16 +1884,20 @@ $("adminLoginForm").addEventListener("submit", function(e){
     loadSbProfile().then(function(){
       if (!isAdmin()){
         msg("adminLoginMsg", "This account does not have admin access. Admin access is approved by an existing admin in Manage Admins.");
-        sb.auth.signOut().catch(function(){}); sbUser=null; sbProfile=null; return;
+        /* Do not sign out: that was destroying the saved login and
+           forcing repeated logins. Just refuse the dashboard. */
+        renderAdmin(); return;
       }
-      msg("adminLoginMsg", ""); toast("Welcome back, " + adminRole().name + "!"); renderAdmin();
+      authReady=true; msg("adminLoginMsg", ""); toast("Welcome back, " + adminRole().name + "! You will stay logged in on this phone."); renderAdmin();
     });
   }).catch(function(){ msg("adminLoginMsg", "Network problem. Please try again."); });
 });
 $("adminLogout").addEventListener("click", function(){
-  lsSet("jblink_admin", false);
-  if (sbMode === "live" && sb) sb.auth.signOut().catch(function(){});
-  if (sbMode === "live"){ sbUser = null; sbProfile = null; }
+  lsSet("jblink_admin", false); lsSet("jblink_admin_profile", null);
+  /* Local scope: logging out here must not revoke the admin login
+     on Joshua's other phone/app or disturb Sanewise. */
+  if (sb) sb.auth.signOut({ scope: "local" }).catch(function(){});
+  sbUser = null; sbProfile = null; authReady = true;
   renderAdmin(); toast("Admin logged out.");
 });
 $("adminTabs").addEventListener("click", function(e){
@@ -2827,6 +2884,67 @@ if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
   navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function(){});
 }
 
+/* ================= STAY LOGGED IN =================
+   Restore the saved session immediately on every load/refresh/app
+   reopen, before and independently of the catalogue probe. The
+   refresh token in localStorage is auto-refreshed by Supabase, so
+   Joshua logs in once and stays in until he taps Logout. */
+function paintRestoredSession(){
+  var page = parseHash().path.split("/")[0];
+  if (page === "profile" && sbUser) renderProfile();
+  if (page === "orders" && sbUser) renderOrders();
+  if (page === "cart") renderCart();
+  if (page === "admin") renderAdmin();
+  if (isAdmin()){ paintPushBanner(); refreshPushSubscription(); checkNewOrders(); }
+}
+function restoreJblinkSession(){
+  if(!sb){ authReady=true; paintRestoredSession(); return Promise.resolve(); }
+  return sb.auth.getSession().then(function(r){
+    var session=r&&r.data&&r.data.session;
+    if(session&&session.user){
+      sbUser=session.user;
+      if(sbMode==="checking")sbMode="live";
+      return loadSbProfile().then(function(){
+        authReady=true; paintRestoredSession();
+      });
+    }
+    authReady=true; paintRestoredSession();
+  }).catch(function(){
+    authReady=true; paintRestoredSession();
+  });
+}
+if(sb&&sb.auth&&sb.auth.onAuthStateChange){
+  sb.auth.onAuthStateChange(function(event,session){
+    if(event==="SIGNED_OUT"){
+      sbUser=null; sbProfile=null; authReady=true;
+      if(parseHash().path.split("/")[0]==="admin")renderAdmin();
+      return;
+    }
+    if(session&&session.user){
+      var changed=!sbUser||sbUser.id!==session.user.id;
+      sbUser=session.user;
+      if(sbMode==="checking")sbMode="live";
+      if(changed||event==="SIGNED_IN"||!sbProfile){
+        /* Defer out of the auth callback to avoid supabase-js lock stalls. */
+        setTimeout(function(){
+          loadSbProfile().then(function(){ authReady=true; paintRestoredSession(); });
+        },0);
+      }else{ authReady=true; }
+    }
+  });
+}
+/* iOS suspends timers in a closed PWA: on return, proactively
+   refresh the token instead of letting it expire. */
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden||!sb)return;
+  sb.auth.getSession().then(function(r){
+    var session=r&&r.data&&r.data.session;
+    if(session&&session.user&&(!sbUser||sbUser.id!==session.user.id)){
+      sbUser=session.user; loadSbProfile().then(paintRestoredSession);
+    }
+  }).catch(function(){});
+});
+
 /* ================= SUPABASE PROBE ================= */
 function paintModeNotes(){
   document.querySelectorAll("[data-mode-note]").forEach(function(el){
@@ -2840,7 +2958,14 @@ function probeSupabase(){
   paintModeNotes();
   if (!sb){ sbMode = "local"; paintModeNotes(); return; }
   sb.from("jblink_products").select("id").limit(1).then(function(res){
-    if (res.error){ sbMode = "local"; paintModeNotes(); return; }
+    if (res.error){
+      /* A transient probe failure must not log out a restored admin
+         session or switch the app to local mode under him. */
+      if(!sbUser)sbMode = "local";
+      paintModeNotes();
+      if(!probeSupabase.retried){probeSupabase.retried=true;
+        setTimeout(probeSupabase,3000);}
+      return; }
     sbMode = "live"; paintModeNotes();
     /* pull live catalogue overrides, approved reviews, session */
     sb.from("jblink_products").select("*").then(function(r2){
@@ -2867,19 +2992,8 @@ function probeSupabase(){
       if (!r3.error && r3.data) remoteReviews = r3.data;
       renderReviews();
     }).catch(function(){});
-    sb.auth.getSession().then(function(r4){
-      if (r4.data && r4.data.session){
-        sbUser = r4.data.session.user;
-        loadSbProfile().then(function(){
-          var page = parseHash().path.split("/")[0];
-          if (page === "profile") renderProfile();
-          if (page === "orders") renderOrders();
-          if (page === "cart") renderCart();
-          if (page === "admin") renderAdmin();
-        });
-      }
-    }).catch(function(){});
-  }).catch(function(){ sbMode = "local"; paintModeNotes(); });
+    restoreJblinkSession();
+  }).catch(function(){ if(!sbUser)sbMode = "local"; paintModeNotes(); });
 }
 
 /* ================= ROUTER (history — back button stays in app) ================= */
@@ -2965,6 +3079,7 @@ paintCartBadge();
 paintModeNotes();
 window.addEventListener("hashchange", route);
 route();
+restoreJblinkSession();
 probeSupabase();
 </script>
 </body>

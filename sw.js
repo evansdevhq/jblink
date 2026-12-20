@@ -1,4 +1,4 @@
-const C='jblink-v14-closed-app-ring';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(clients.claim())});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
+const C='jblink-v15-stay-logged-in';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim()))});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
 
 /* JBLINK order push: rings even when the app is closed (phone sound
    settings still apply; silent/DND cannot be overridden). */
@@ -8,7 +8,7 @@ self.addEventListener('push',function(event){
   var show=self.registration.showNotification(title,{
     body:p.body||'JBLINK, please confirm order. Tap to open JBLINK Admin.',
     icon:'icon-192.png',badge:'icon-192.png',tag:p.tag||'jblink-order',
-    renotify:true,requireInteraction:true,silent:false,vibrate:[500,200,500,200,500,200,500,200,500],actions:[{action:'accept',title:'Accept / Attend'}],
+    renotify:true,requireInteraction:true,silent:false,vibrate:[700,250,700,250,700,250,700,250,700,250,700],actions:[{action:'accept',title:'Accept / Attend'},{action:'view',title:'Open Orders'}],
     timestamp:p.timestamp||Date.now(),data:{url:p.url||'./#/admin',title:title,body:p.body||''}
   });
   /* If JBLINK is open, also start the human voice immediately. */
