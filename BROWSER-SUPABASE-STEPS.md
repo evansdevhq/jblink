@@ -15,7 +15,8 @@ Joshua's phone registered for JBLINK order alerts.
 ## Step 1 — Redeploy the send-push Edge Function (updated code)
 
 The deployed function is the older Sanewise-only version. The updated code
-adds the `jblink_orders` case and the JBLINK test alert.
+adds the `jblink_orders` case, the JBLINK test alert, and server-side
+order email to Joshua (Resend, if RESEND_API_KEY secret is set).
 
 1. Open https://supabase.com/dashboard/project/ghgcrsjwpsywqwxfbhvx/functions/send-push
 2. Replace the function code with the full contents of
@@ -53,8 +54,11 @@ adds the `jblink_orders` case and the JBLINK test alert.
 - No website can ring over silent mode / Do Not Disturb, and voice cannot
   loop while the app is fully closed: closed-app alert is a persistent push
   with strong vibration + Accept / Attend; voice starts when Admin opens.
-- Email: the Order button prepares the email order (mailto to
-  cobblerjblink1@gmail.com). Fully automatic email with no customer tap
-  needs a mail provider (e.g. Resend) + verified sender domain + API key as
-  a Supabase secret — only with Evans/Joshua approval. WhatsApp + in-app
-  order + push alert are the instant channels.
+- Email: server-side only. The Order button never opens WhatsApp or the
+  customer's mail app. On the jblink_orders webhook, send-push emails
+  Joshua (cobblerjblink1@gmail.com) via Resend if a RESEND_API_KEY secret
+  is set (plus JBLINK_ORDER_EMAIL_FROM with a verified sender domain for
+  reliable delivery) — set those secrets only with Evans/Joshua approval,
+  then redeploy send-push. Without the key, email is skipped and the
+  push/in-app alert still rings. Customer stays on site and sees an
+  "Order received" confirmation.

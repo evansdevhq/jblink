@@ -37,38 +37,42 @@ role against the signed-in email on the server.
   name, category, sizes and price. Photos upload to Supabase Storage
   bucket `jblink-product-images`.
 - **Reviews / Complaints:** approve or delete reviews, resolve complaints.
-- **Orders:** online + WhatsApp orders, Refresh, **Print Orders**.
+- **Orders:** online orders, Refresh, **Print Orders**.
 - **Print Catalogue:** printable price catalogue with photos, sizes, prices.
 
 Changes save to Supabase (`jblink_products`) so every customer sees them;
 if the network or grant is missing, the app says "saved on this device
 only" instead of pretending.
 
-## Cart checkout: ONE Order button
+## Cart checkout: ONE Order button, customer stays on site
 
 Checkout builds one professional order (ref, items, sizes, colours,
 picture links, unit prices, subtotals, total, customer name/phone/address).
-There is a single **Order** button — no separate WhatsApp/email buttons.
-One tap, in order:
+There is a single **Order** button — no separate WhatsApp/email buttons,
+and tapping it does **not** take the customer to WhatsApp or open their
+mail app. One tap, in order:
 
 1. Saves the order to Supabase `jblink_orders` (shows in Admin → Orders).
-   That insert triggers the database webhook, which rings every JBLINK
-   admin phone immediately: "JBLINK, new order, kindly respond".
-2. Opens WhatsApp to Joshua **0802 434 7260** with the full order
-   pre-filled; customer taps Send there.
-3. Prepares the same order by email to `cobblerjblink1@gmail.com`
-   (subject/body pre-filled).
+2. That insert triggers the database webhook: every JBLINK admin phone
+   rings immediately ("JBLINK, new order, kindly respond") and the
+   `send-push` Edge Function emails the full order to Joshua
+   (cobblerjblink1@gmail.com) server-side.
+3. The customer stays on the website and sees an "Order received"
+   confirmation with the order reference. The cart clears.
 
-Product-page **Order** adds the style to the cart and goes to checkout, so
-every order goes through this one button. Remaining server steps are in
-`BROWSER-SUPABASE-STEPS.md`.
+Custom Order works the same way: one **Order** button saves in-app,
+rings admin, emails Joshua, and shows confirmation on site. WhatsApp
+links remain only for enquiries, refurbishing pictures and complaints —
+never as the order route.
 
-Limit, plainly: a static website cannot send email by itself. Fully
-automatic email to Joshua (no customer tap) needs a Supabase Edge Function
-plus a mail provider (e.g. Resend) with its API key stored as a Supabase
-secret — set that up only with Evans/Joshua approval and a verified sender
-domain. Until then WhatsApp is the reliable instant channel and email is
-one extra tap.
+Email setup (one time, Evans/Joshua approval): add a `RESEND_API_KEY`
+secret in Supabase Edge Functions secrets, and ideally
+`JBLINK_ORDER_EMAIL_FROM` with a verified sender domain (until then the
+Resend test sender is used, which only delivers to the Resend account
+owner). Without the key, push + in-app order still work and email is
+skipped — the function reports `email: skipped-no-resend-key`. After
+adding secrets, redeploy `send-push` from
+`supabase/functions/send-push/index.ts` (Verify JWT off).
 
 ## New-order push notification
 

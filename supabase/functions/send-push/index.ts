@@ -1,5 +1,7 @@
 // Sanewise Web Push sender (Supabase Edge Function).
 // Secrets required: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT.
+// Optional order email: RESEND_API_KEY (+ JBLINK_ORDER_EMAIL_FROM with a
+// verified sender domain; JBLINK_ORDER_EMAIL_TO defaults to Joshua).
 // WEBHOOK_SECRET is optional (see webhook auth below). SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided
 // by Supabase automatically. The private VAPID key must never be committed
 // to GitHub or placed in the browser code.
@@ -25,6 +27,47 @@ function snippet(record: any): string {
   if (body.startsWith("data:image/")) return "Photo";
   if (body.startsWith("__SANE_GROUP_REQUEST__")) return "Requested to join your group";
   return body.replace(/^\[reply\] [^:\n]+: [^\n]*\n/, "").slice(0, 120) || "New activity on Sanewise";
+}
+
+// Server-side email notification to Joshua for a new JBLINK order.
+// The customer never leaves the website and no mailto is used: this runs
+// in the Edge Function when the jblink_orders webhook fires. Without a
+// RESEND_API_KEY secret it is a no-op (push + in-app order still work),
+// and it never throws, so email can never block the ringing alert.
+async function emailJblinkOrder(r: any): Promise<{ email: string }> {
+  const key = Deno.env.get("RESEND_API_KEY") || "";
+  if (!key) return { email: "skipped-no-resend-key" };
+  const to = Deno.env.get("JBLINK_ORDER_EMAIL_TO") || "cobblerjblink1@gmail.com";
+  const from = Deno.env.get("JBLINK_ORDER_EMAIL_FROM") || "JBLINK Footies <onboarding@resend.dev>";
+  const ref = r.order_ref || ("#" + r.id);
+  const details = String(r.details || "").replace(/\*/g, "");
+  const text = details || [
+    `Order ref: ${ref}`,
+    r.customer_name ? `Customer: ${r.customer_name}` : "",
+    r.customer_phone ? `Phone: ${r.customer_phone}` : "",
+    r.delivery_address ? `Delivery address: ${r.delivery_address}` : "",
+    r.total_text ? `Total: ${r.total_text}` : "",
+    "Open JBLINK Admin: https://evansdevhq.github.io/jblink/#/admin",
+  ].filter(Boolean).join("\n");
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from, to: [to],
+        subject: `New JBLINK Order ${ref}${r.customer_name ? " \u2014 " + r.customer_name : ""}${r.total_text ? " \u2014 " + r.total_text : ""}`,
+        text: text + "\n\nOpen JBLINK Admin: https://evansdevhq.github.io/jblink/#/admin",
+      }),
+    });
+    if (!res.ok) {
+      console.error("order email failed", res.status, await res.text().catch(() => ""));
+      return { email: "failed-" + res.status };
+    }
+    return { email: "sent" };
+  } catch (e: any) {
+    console.error("order email error", e?.message || e);
+    return { email: "failed" };
+  }
 }
 
 async function recipientsFor(table: string, r: any): Promise<{ ids: string[]; payload: any; urgency: string; ttl: number; app?: string } | null> {
@@ -145,7 +188,8 @@ Deno.serve(async (req) => {
     const plan = await recipientsFor(table, record);
     if (!plan) return Response.json({ ok: true, skipped: table });
     const result = await sendToUsers(plan.ids, plan.payload, plan.urgency, plan.ttl, plan.app || "sanewise");
-    return Response.json({ ok: true, table, ...result });
+    const email = table === "jblink_orders" ? await emailJblinkOrder(record) : {};
+    return Response.json({ ok: true, table, ...result, ...email });
   } catch (e: any) {
     console.error(e);
     return Response.json({ error: String(e?.message || e) }, { status: 500 });

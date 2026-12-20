@@ -483,10 +483,10 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
       <img data-logo alt="JBLINK Footies logo" class="hero-logo">
       <div class="eyebrow">Handmade Leather Footwear · Port Harcourt</div>
       <h1>Handmade leather.<br><em>Built to last.</em></h1>
-      <p class="lead">Modern handmade Pam slides, cross slides, woven and suede slides, half-cut shoes and loafers — crafted in real leather and made to your exact size. Pick your style, order on WhatsApp, step out in confidence.</p>
+      <p class="lead">Modern handmade Pam slides, cross slides, woven and suede slides, half-cut shoes and loafers — crafted in real leather and made to your exact size. Pick your style, order here on the website, step out in confidence.</p>
       <div class="hero-cta">
         <a class="btn btn-gold" href="#/shop">Shop Now</a>
-        <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/2348024347260?text=Hello%20JBLINK%20Footies%2C%20I%20want%20to%20order%20handmade%20leather%20footwear.">Order on WhatsApp</a>
+        <a class="btn btn-wa" href="#/shop">Order Online</a>
       </div>
       <div class="trust">
         <span><i>✓</i> 100% Handmade</span><span><i>✓</i> Custom Sizes 37–46</span>
@@ -538,11 +538,11 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
 <section class="view" id="view-custom">
   <div class="page-head"><div class="wrap"><button type="button" class="page-back" data-back>← Back</button>
     <div class="eyebrow">Custom Order</div><h1>Custom made for your feet</h1>
-    <p>Seen a style somewhere else? Send the picture on WhatsApp, or fill this form — we confirm price and production time before we start.</p></div></div>
+    <p>Seen a style somewhere else? Fill this form here — we confirm price and production time before we start.</p></div></div>
   <section class="block"><div class="wrap">
     <div class="steps" style="margin-bottom:26px">
       <div class="step"><div class="n">1</div><h3>Describe it</h3><p>Style, leather, colour and your size — men 40–46, women 37–42. A picture helps most.</p></div>
-      <div class="step"><div class="n">2</div><h3>Confirm on WhatsApp</h3><p>We reply with the price, production time and delivery arrangement. No payment until you agree.</p></div>
+      <div class="step"><div class="n">2</div><h3>We confirm with you</h3><p>Joshua is alerted immediately and replies with the price, production time and delivery arrangement. No payment until you agree.</p></div>
       <div class="step"><div class="n">3</div><h3>We handmake it</h3><p>Your pair is cut, stitched and finished by hand in Port Harcourt, then delivered to you.</p></div>
     </div>
     <form class="form-card narrow" id="customForm">
@@ -556,9 +556,11 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
         <div class="field"><label for="cSize">Size</label><select id="cSize"></select></div>
         <div class="field"><label for="cColour">Preferred colour / leather</label><input id="cColour" placeholder="e.g. Black pure leather"></div>
         <div class="field"><label for="cWhen">When do you need it?</label><input id="cWhen" placeholder="e.g. Before month end"></div>
-        <div class="field full"><label for="cDesc">Describe the style</label><textarea id="cDesc" placeholder="Tell us about the style you want. If you have a picture, mention it — you can attach it in the WhatsApp chat."></textarea></div>
+        <div class="field full"><label for="cDesc">Describe the style</label><textarea id="cDesc" placeholder="Tell us about the style you want, including colour and any picture details."></textarea></div>
       </div>
-      <button type="submit" class="btn btn-wa" style="width:100%;margin-top:18px">Send Custom Order on WhatsApp</button>
+      <div class="form-msg" id="customMsg" role="status"></div>
+      <button type="submit" id="customOrderBtn" class="btn btn-wa" style="width:100%;margin-top:18px">Order</button>
+      <p class="auth-alt">One tap saves your custom order here and alerts Joshua immediately. You stay on this website.</p>
     </form>
   </div></section>
 </section>
@@ -650,7 +652,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
         <h2 style="margin-top:8px">Made by hand, made for your feet</h2>
         <p>JBLINK Footies is the handmade leather footwear brand of <strong>Joshua Augustine</strong>, based at Big Tree Junction, Opp. Chicken Republic, Iwofe Road, Rumuolumeni, Port Harcourt.</p>
         <p>Every pair is produced to order — cut, stitched and finished by hand in leather, suede, woven leather and Ankara mix. Men sizes 40–46, women sizes 37–42, in the colour you choose. We also refurbish worn footwear back to a clean, strong finish.</p>
-        <p>Browse the shop, order on WhatsApp, or send a picture of any style you have seen anywhere — if it is leather, we can produce it for you.</p>
+        <p>Browse the shop and order here, or describe any style you have seen anywhere — if it is leather, we can produce it for you.</p>
         <div style="display:flex;flex-wrap:wrap;gap:11px;margin-top:18px">
           <a class="btn btn-gold" href="#/shop">Shop the Collection</a>
           <a class="btn btn-ghost" href="#/contact">Contact Us</a>
@@ -669,7 +671,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
 <section class="view" id="view-contact">
   <div class="page-head"><div class="wrap"><button type="button" class="page-back" data-back>← Back</button>
     <div class="eyebrow">Contact</div><h1>Talk to JBLINK</h1>
-    <p>Orders, custom styles, refurbishing and enquiries — WhatsApp is fastest.</p></div></div>
+    <p>Orders are placed here on the website. For refurbishing and enquiries, WhatsApp is fastest.</p></div></div>
   <section class="block"><div class="wrap"><div class="duo">
     <div class="panel"><div class="eyebrow">WhatsApp / Call</div><h3>Order &amp; enquiries</h3>
       <a class="big-num" href="tel:+2348024347260">0802 434 7260</a>
@@ -700,7 +702,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
 <section class="view" id="view-login">
   <div class="page-head"><div class="wrap"><button type="button" class="page-back" data-back>← Back</button>
     <div class="eyebrow">Customer Account</div><h1>Welcome back</h1>
-    <p>Login to order faster — your name, phone and address fill into your WhatsApp order automatically.</p></div></div>
+    <p>Login to order faster — your name, phone and address fill into your order automatically.</p></div></div>
   <section class="block"><div class="wrap narrow">
     <div class="mode-note" data-mode-note></div>
     <form class="form-card" id="loginForm">
@@ -760,7 +762,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
 <section class="view" id="view-profile">
   <div class="page-head"><div class="wrap"><button type="button" class="page-back" data-back>← Back</button>
     <div class="eyebrow">My Account</div><h1 id="profileTitle">My Profile</h1>
-    <p>Your saved details are added to every WhatsApp order automatically.</p></div></div>
+    <p>Your saved details are added to every order automatically.</p></div></div>
   <section class="block"><div class="wrap narrow">
     <div class="mode-note" data-mode-note></div>
     <form class="form-card" id="profileForm">
@@ -785,7 +787,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
 <section class="view" id="view-orders">
   <div class="page-head"><div class="wrap"><button type="button" class="page-back" data-back>← Back</button>
     <div class="eyebrow">My Account</div><h1>My Orders</h1>
-    <p>Orders you started on WhatsApp, saved to your account history.</p></div></div>
+    <p>Orders you placed here, saved to your account history.</p></div></div>
   <section class="block"><div class="wrap narrow">
     <div class="form-card"><div id="orderHistory"></div></div>
     <div style="display:flex;flex-wrap:wrap;gap:11px;margin-top:18px">
@@ -903,7 +905,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
       <div class="cart-total" id="cartTotal"></div>
       <form class="form-card" id="checkoutForm">
         <h3 class="serif" style="margin:0 0 6px;font-size:1.45rem;color:var(--gold2)">Checkout details</h3>
-        <p style="color:var(--muted);line-height:1.65;margin:0 0 18px">Tap Order once: your order is saved, Joshua is alerted immediately, WhatsApp opens with the full order, and the email order is prepared for cobblerjblink1@gmail.com. Final price and delivery are confirmed before production — no payment until you agree.</p>
+        <p style="color:var(--muted);line-height:1.65;margin:0 0 18px">Tap Order once: your order is saved here, Joshua is alerted immediately in the JBLINK app and by email, and you stay on this website. Final price and delivery are confirmed before production — no payment until you agree.</p>
         <div class="form-grid">
           <div class="field"><label for="kName">Full name</label><input id="kName" autocomplete="name" required placeholder="Full name"></div>
           <div class="field"><label for="kPhone">Phone / WhatsApp number</label><input id="kPhone" type="tel" autocomplete="tel" required placeholder="e.g. 0803 000 0000"></div>
@@ -912,7 +914,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
         </div>
         <div class="form-msg" id="checkoutMsg" role="status"></div>
         <button type="submit" id="checkoutOrder" class="btn btn-wa" style="width:100%;margin-top:10px;font-size:1.15rem">Order</button>
-        <p class="auth-alt">One tap sends this order to JBLINK, alerts Joshua, opens WhatsApp with the order ready, and prepares the email order.</p>
+        <p class="auth-alt">One tap sends this order to JBLINK and alerts Joshua. You will see your confirmation here.</p>
         <p class="auth-alt">Logged in? This order is saved to <a href="#/orders">My Orders</a> automatically.</p>
       </form>
     </div>
@@ -1080,7 +1082,7 @@ function cardHTML(p){
 /* ================= HOME ================= */
 var SLIDES = [
   { id: 1,  k: "Cross Slides \u00b7 Signature Style", h: "Burgundy Cross Slides, Made by Hand",
-    p: "Wide crossing straps, a cushioned insole and a durable sole. Order in your exact size on WhatsApp." },
+    p: "Wide crossing straps, a cushioned insole and a durable sole. Order in your exact size here." },
   { id: 2,  k: "Woven Slides \u00b7 Premium Leather", h: "Woven Leather That Stands Out",
     p: "Rich woven uppers finished by hand in Port Harcourt \u2014 made for your feet, men 40\u201346 and women 37\u201342." },
   { id: 3,  k: "Suede Slides \u00b7 Relaxed Luxury", h: "Soft Suede. Strong Finish.",
@@ -1090,7 +1092,7 @@ var SLIDES = [
   { id: 59, k: "Cross Slides \u00b7 Best Sellers", h: "Luxury You Can Walk In",
     p: "Modern handmade cross slides in soft brown suede \u2014 comfort and confidence in every step." },
   { id: 61, k: "JBLINK Footies \u00b7 Port Harcourt", h: "Your Satisfaction, Our Priority",
-    p: "Handmade Pam slides, cross slides, half-cut shoes and loafers. Order today on WhatsApp." }
+    p: "Handmade Pam slides, cross slides, half-cut shoes and loafers. Order today here." }
 ];
 var carIdx = 0, carTimer = null;
 function slideHTML(i){
@@ -1156,7 +1158,7 @@ var colState = { mode: "shop", q: "", gender: "All", category: "All", colour: "A
 function collectionTitle(mode){
   return mode === "men" ? ["Men's Collection", "Handmade leather for men — sizes 40–46, produced to order."]
     : mode === "women" ? ["Women's Collection", "Handmade leather for women — sizes 37–42, produced to order."]
-    : ["Shop All Styles", "Modern handmade Pam slides, cross slides, half-cut shoes and loafers. Pick your size and order on WhatsApp."];
+    : ["Shop All Styles", "Modern handmade Pam slides, cross slides, half-cut shoes and loafers. Pick your size and order here."];
 }
 function renderCollection(mode, params){
   var keep = params && params.__keep;
@@ -1265,7 +1267,7 @@ function renderProduct(id){
       (p.colours && p.colours.length ? ' Shown in ' + esc(p.colours.join(" / ")) + ' \u2014 other colours available on request.' : '') +
       ' Your Satisfaction Our Priority.</p>' +
     '<p class="price-big">' + esc(priceOf(p)) + '</p>' +
-    '<p class="price-note">' + 'Final price confirmed on WhatsApp before production — no payment until you agree.' + '</p>' +
+    '<p class="price-note">' + 'Final price confirmed by Joshua before production — no payment until you agree.' + '</p>' +
     (p.colours && p.colours.length > 1
       ? '<div class="opt-label">Colour</div><div class="sizes" id="pdColours">' +
         p.colours.map(function(c, i){ return '<button type="button" class="size' + (i === 0 ? " on" : "") +
@@ -1530,7 +1532,7 @@ $("profileForm").addEventListener("submit", function(e){
   if (!me) return;
   me.name = name; me.phone = phone; me.addr = addr; me.address = composeAddress(addr);
   saveUsers(users);
-  msg("profileMsg", "Profile saved. Your next WhatsApp order will use these details.", true);
+  msg("profileMsg", "Profile saved. Your next order will use these details.", true);
   toast("Profile saved.");
 });
 $("logoutBtn").addEventListener("click", function(){
@@ -1541,7 +1543,7 @@ $("logoutBtn").addEventListener("click", function(){
 });
 function recordOrder(p, size, qty){
   var u = currentUser();
-  var order = { id: Date.now(), status: "Sent via WhatsApp", name: p.name, style: styleNo(p),
+  var order = { id: Date.now(), status: "New order", name: p.name, style: styleNo(p),
     size: size, qty: qty || 1, price: priceOf(p),
     date: new Date().toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) };
   if (u){
@@ -1549,7 +1551,7 @@ function recordOrder(p, size, qty){
       var mine = lsGet("jblink_orders_" + sbUser.email, []); mine.push(order);
       lsSet("jblink_orders_" + sbUser.email, mine);
       sb.from("jblink_orders").insert({ user_id: sbUser.id, product_id: p.id <= 280 ? p.id : null,
-        size: String(size) + " x" + (qty || 1), status: "whatsapp" }).then(function(){});
+        size: String(size) + " x" + (qty || 1), status: "new" }).then(function(){});
     } else {
       var users = getUsers(), me = users.filter(function(x){ return x.email === u.email; })[0];
       if (me){ me.orders = me.orders || []; me.orders.push(order); saveUsers(users); }
@@ -1564,7 +1566,7 @@ function orderRowHTML(o, showCustomer){
     esc(o.style) + ' · Size ' + esc(o.size) + (o.qty && o.qty > 1 ? ' · Qty ' + o.qty : '') + ' · ' + esc(o.price) +
     (showCustomer && o.customer ? '<br>' + esc(o.customer) : '') + '</span></div>' +
     '<span class="order-date">' + esc(o.date) + '<br><span class="status-pill">' +
-    esc(o.status || "Sent via WhatsApp") + '</span></span></div>';
+    esc(o.status || "New order") + '</span></span></div>';
 }
 function renderOrders(){
   var u = currentUser();
@@ -1572,7 +1574,7 @@ function renderOrders(){
   var orders = u.orders || [];
   $("orderHistory").innerHTML = orders.length
     ? orders.slice().reverse().map(function(o){ return orderRowHTML(o, false); }).join("")
-    : '<div class="empty"><h3>No orders yet</h3><p>When you order a style on WhatsApp while logged in, it appears here.</p>' +
+    : '<div class="empty"><h3>No orders yet</h3><p>When you order a style here while logged in, it appears here.</p>' +
       '<a class="btn btn-gold" href="#/shop" style="margin-top:12px">Browse the Shop</a></div>';
 }
 
@@ -1587,14 +1589,36 @@ $("cGender").addEventListener("change", fillCustomSizes); fillCustomSizes();
 $("customForm").addEventListener("submit", function(e){
   e.preventDefault();
   var v = function(id){ return $(id).value.trim(); };
-  var text = "Hello JBLINK Footies, I want a CUSTOM ORDER:\n" +
+  var ref="JBL-CUSTOM-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+String(Date.now()).slice(-4);
+  var text = "CUSTOM ORDER \u2014 JBLINK FOOTIES\nOrder ref: " + ref + "\n" +
     "Name: " + v("cName") + "\nFor: " + v("cGender") + "\nType: " + v("cType") +
     "\nSize: " + v("cSize") + "\nColour / leather: " + (v("cColour") || "Advise me") +
     "\nNeeded: " + (v("cWhen") || "No rush") +
     (v("cDesc") ? "\nDescription: " + v("cDesc") : "") +
     "\nPlease confirm price and production time. Thank you.";
-  window.open(waLink(text), "_blank");
-  toast("Opening WhatsApp — attach your picture there if you have one.");
+  var btn=$("customOrderBtn"); btn.disabled=true; btn.textContent="Sending order\u2026";
+  /* Saving to jblink_orders rings the admin phones and emails Joshua
+     server-side. The customer stays on this website. */
+  var done=function(ok){
+    btn.disabled=false; btn.textContent="Order";
+    if(ok){
+      msg("customMsg","Custom order "+ref+" received. Joshua has been alerted and will contact you to confirm price and production time. Thank you!",true);
+      toast("Custom order received. Thank you!");
+      $("customForm").reset(); fillCustomSizes(); prefillForms();
+    } else {
+      msg("customMsg","Your custom order could not be sent just now. Please check your connection and tap Order again, or call 0802 434 7260.");
+    }
+  };
+  if(sbMode==="live"&&sb){
+    sb.from("jblink_orders").insert({user_id:sbUser?sbUser.id:null,product_id:null,
+      size:v("cSize")+" x1",status:"new",order_ref:ref,customer_name:v("cName"),
+      customer_phone:"",delivery_address:"",total_text:"Price on request",details:text})
+    .then(function(res){
+      if(!res.error) return done(true);
+      return sb.from("jblink_orders").insert({user_id:sbUser?sbUser.id:null,product_id:null,
+        size:v("cSize")+" x1",status:"new"}).then(function(r2){ done(!r2.error); });
+    }).catch(function(){ done(false); });
+  } else done(false);
 });
 
 /* ================= REVIEWS & COMPLAINTS ================= */
@@ -1962,14 +1986,14 @@ function fetchRemoteOrders(cb){
   sb.from("jblink_orders").select("*").order("created_at",{ascending:false}).limit(200).then(function(res){
     if(!res.error&&res.data) remoteOrders=res.data.map(function(r){ return {id:"sb-"+r.id,
       date:r.created_at?new Date(r.created_at).toLocaleDateString("en-NG"):"", name:"Order #"+r.id,
-      style:r.size||"", price:"", status:r.status||"whatsapp", customer:r.customer||r.user_id||""}; });
+      style:r.size||"", price:"", status:r.status||"new", customer:r.customer||r.user_id||""}; });
     if(cb)cb();
   }).catch(function(){ if(cb)cb(); });
 }
 function renderAdminOrders(){
   var list=allAdminOrders();
   $("adminOrders").innerHTML=list.length?list.slice().reverse().map(function(o){return orderRowHTML(o,true);}).join("")
-   :'<div class="empty"><h3>No orders recorded yet</h3><p>WhatsApp orders and online orders appear here.</p></div>';
+   :'<div class="empty"><h3>No orders recorded yet</h3><p>Online orders appear here.</p></div>';
 }
 function printHTML(title, body){
   var w=window.open("","_blank"); if(!w){ toast("Allow pop-ups to print."); return; }
@@ -2086,7 +2110,7 @@ function renderCart(){
       '<div><h3><a href="#/product/' + p.id + '" style="text-decoration:none">' + esc(p.name) + '</a></h3>' +
       '<div class="meta">' + styleNo(p) + ' · ' + esc(p.gender) + ' ' + esc(p.category) +
       (item.colour ? ' · ' + esc(item.colour) : '') + '<br>' +
-      (unit === null ? '<strong>Price on request</strong> — confirmed on WhatsApp'
+      (unit === null ? '<strong>Price on request</strong> — confirmed by Joshua'
                      : '<strong>' + money(unit) + '</strong> each · Line total <strong>' + money(unit * item.qty) + '</strong>') +
       '</div></div>' +
       '<div class="cart-controls">' +
@@ -2102,10 +2126,10 @@ function renderCart(){
     '<div class="row"><span>Items</span><b>' + cartCount() + ' pair' + (cartCount() === 1 ? "" : "s") + '</b></div>' +
     (knownTotal ? '<div class="row"><span>Priced items subtotal</span><b>' + money(knownTotal) + '</b></div>' : '') +
     (unpriced ? '<div class="row"><span>' + unpriced + ' item' + (unpriced === 1 ? "" : "s") +
-      ' — Price on request</span><b>Confirmed on WhatsApp</b></div>' : '') +
+      ' — Price on request</span><b>Confirmed by Joshua</b></div>' : '') +
     '<div class="row grand"><span>Total to confirm</span><b>' +
       (knownTotal ? money(knownTotal) + (unpriced ? " + on-request items" : "") : "Price on request") + '</b></div>' +
-    '<div class="row"><span>Delivery</span><span>Pickup at Iwofe Road or nationwide delivery arranged on WhatsApp</span></div>';
+    '<div class="row"><span>Delivery</span><span>Pickup at Iwofe Road or nationwide delivery arranged with Joshua</span></div>';
   var u = currentUser();
   if (u){
     if (!$("kName").value) $("kName").value = u.name || "";
@@ -2214,26 +2238,29 @@ function saveCartOrder(o){
 $("checkoutForm").addEventListener("submit",function(e){
   e.preventDefault();
   var o=buildCartOrder(); if(!o)return;
-  var btn=$("checkoutOrder"); btn.disabled=true; btn.textContent="Sending order…";
-  /* Open the WhatsApp tab inside the tap so the browser allows it,
-     then fill it once the order has saved and Joshua has been alerted. */
-  var waWin=window.open("about:blank","_blank");
-  var waUrl="https://wa.me/2348024347260?text="+encodeURIComponent(o.text);
-  var mailUrl="mailto:cobblerjblink1@gmail.com?subject="+encodeURIComponent(o.subject)+
-    "&body="+encodeURIComponent(o.text.replace(/\*/g,""));
+  var btn=$("checkoutOrder"); btn.disabled=true; btn.textContent="Sending order\u2026";
+  /* One Order tap only: save in-app. That insert rings every JBLINK
+     admin phone and emails Joshua server-side. WhatsApp/email are
+     admin notifications only \u2014 the customer stays on this website,
+     with no wa.me or mailto redirect. */
+  var confirmText="Order "+o.ref+" received. Joshua has been alerted immediately and will contact you on "+o.phone+" to confirm availability, final price and delivery. Thank you, "+o.name.split(" ")[0]+"!";
   saveCartOrder(o).then(function(saved){
-    if(waWin&&!waWin.closed) waWin.location.href=waUrl; else window.open(waUrl,"_blank");
-    /* Prepare the same order by email in the background. */
-    var frame=document.createElement("iframe");
-    frame.style.display="none"; frame.src=mailUrl; document.body.appendChild(frame);
-    setTimeout(function(){ frame.remove(); },4000);
-    msg("checkoutMsg","Order "+o.ref+" sent. Joshua has been alerted, WhatsApp is open with your order — tap Send there — and the email order is prepared.",true);
-    toast("Order sent. Thank you, "+o.name.split(" ")[0]+"!");
     btn.disabled=false; btn.textContent="Order";
+    if(saved){
+      toast("Order received. Thank you, "+o.name.split(" ")[0]+"!");
+      saveCart([]); window.__lastOrder=null; savedOrderRef="";
+      renderCart();
+      /* Success screen on this website after the cart empties. */
+      $("cartItems").innerHTML='<div class="empty"><h3>Order received</h3><p>'+esc(confirmText)+'</p>'+
+        '<a class="btn btn-gold" href="#/shop" style="margin-top:14px">Continue Shopping</a></div>';
+      $("cartItems").scrollIntoView({behavior:"smooth",block:"center"});
+    } else {
+      savedOrderRef="";
+      msg("checkoutMsg","Your order could not be sent just now. Please check your connection and tap Order again, or call 0802 434 7260.");
+    }
   }).catch(function(){
-    if(waWin&&!waWin.closed) waWin.location.href=waUrl;
-    msg("checkoutMsg","Order "+o.ref+" is ready in WhatsApp — tap Send there. Please also confirm with Joshua.",true);
-    btn.disabled=false; btn.textContent="Order";
+    btn.disabled=false; btn.textContent="Order"; savedOrderRef="";
+    msg("checkoutMsg","Your order could not be sent just now. Please check your connection and tap Order again, or call 0802 434 7260.");
   });
 });
 
