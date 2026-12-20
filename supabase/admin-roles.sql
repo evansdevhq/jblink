@@ -113,3 +113,11 @@ create policy "admin delete jblink images" on storage.objects
 select u.email, p.role, p.is_admin
 from public.jblink_profiles p join auth.users u on u.id=p.id
 where p.role in ('owner','manager') order by p.role;
+
+-- Rich cart orders (WhatsApp/email checkout details for admin print).
+alter table public.jblink_orders add column if not exists order_ref text;
+alter table public.jblink_orders add column if not exists customer_name text;
+alter table public.jblink_orders add column if not exists customer_phone text;
+alter table public.jblink_orders add column if not exists delivery_address text;
+alter table public.jblink_orders add column if not exists total_text text;
+alter table public.jblink_orders add column if not exists details text;

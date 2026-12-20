@@ -894,7 +894,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
       <div class="cart-total" id="cartTotal"></div>
       <form class="form-card" id="checkoutForm">
         <h3 class="serif" style="margin:0 0 6px;font-size:1.45rem;color:var(--gold2)">Checkout details</h3>
-        <p style="color:var(--muted);line-height:1.65;margin:0 0 18px">Your full order list is sent to JBLINK on WhatsApp. Final price and delivery are confirmed there before production — no payment until you agree.</p>
+        <p style="color:var(--muted);line-height:1.65;margin:0 0 18px">Your full order — items, picture links, prices, total and your details — goes to Joshua on WhatsApp (0802 434 7260), or by email to cobblerjblink1@gmail.com. Final price and delivery are confirmed there before production — no payment until you agree.</p>
         <div class="form-grid">
           <div class="field"><label for="kName">Full name</label><input id="kName" autocomplete="name" required placeholder="Full name"></div>
           <div class="field"><label for="kPhone">Phone / WhatsApp number</label><input id="kPhone" type="tel" autocomplete="tel" required placeholder="e.g. 0803 000 0000"></div>
@@ -902,7 +902,9 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
           <div class="field full"><label for="kNote">Note (optional)</label><input id="kNote" placeholder="e.g. Needed before month end"></div>
         </div>
         <div class="form-msg" id="checkoutMsg" role="status"></div>
-        <button type="submit" class="btn btn-wa" style="width:100%;margin-top:10px">Submit Order on WhatsApp</button>
+        <button type="submit" class="btn btn-wa" style="width:100%;margin-top:10px">Submit Order on WhatsApp to Joshua</button>
+        <button type="button" id="checkoutEmail" class="btn btn-blue" style="width:100%;margin-top:10px">Email Order to Joshua</button>
+        <p class="auth-alt">WhatsApp opens with your order ready to send. Email opens your mail app addressed to cobblerjblink1@gmail.com — tap Send there. Automatic email without that tap needs a mail server (see ADMIN-LOGINS.md).</p>
         <p class="auth-alt">Logged in? This order is saved to <a href="#/orders">My Orders</a> automatically.</p>
       </form>
     </div>
@@ -2128,65 +2130,83 @@ $("cartItems").addEventListener("change", function(e){
   toast("Size updated to " + sel.value + ".");
 });
 $("kAddrBox").innerHTML = addressFieldsHTML("k"); wireAddress("k");
-$("checkoutForm").addEventListener("submit", function(e){
-  e.preventDefault();
-  var cart = getCart().filter(function(i){ return byId(i.id); });
-  if (!cart.length) return msg("checkoutMsg", "Your cart is empty. Add a style first.");
-  var name = $("kName").value.trim(), phone = $("kPhone").value.trim(),
-      addr = readAddress("k"), note = $("kNote").value.trim();
-  var knownTotal = 0, unpriced = 0, lines = [];
-  cart.forEach(function(item, i){
-    var p = byId(item.id), unit = priceNumber(p);
-    if (unit === null) unpriced += item.qty; else knownTotal += unit * item.qty;
-    lines.push((i + 1) + ". " + p.name + " (" + styleNo(p) + ")\n" +
-      "   Size: " + item.size + " · Qty: " + item.qty +
-      (item.colour ? " · Colour: " + item.colour : "") + "\n" +
-      "   Price: " + (unit === null ? "Price on request" : money(unit) + " × " + item.qty + " = " + money(unit * item.qty)));
+function productPictureLink(p){
+  if (p.img && p.img.indexOf("http")===0) return p.img;
+  return "https://evansdevhq.github.io/jblink/#/product/" + p.id;
+}
+function buildCartOrder(){
+  var cart=getCart().filter(function(i){return byId(i.id);});
+  if(!cart.length) return null;
+  var name=$("kName").value.trim(), phone=$("kPhone").value.trim(),
+      addr=readAddress("k"), note=$("kNote").value.trim();
+  if(!name||!phone){ msg("checkoutMsg","Please enter your full name and phone / WhatsApp number."); return null; }
+  var sig=JSON.stringify(cart)+name+phone; if(window.__lastOrder&&window.__lastOrder.sig===sig) return window.__lastOrder.o;
+  var ref="JBL-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+String(Date.now()).slice(-4);
+  var knownTotal=0,unpriced=0,lines=[];
+  cart.forEach(function(item,i){
+    var p=byId(item.id),unit=priceNumber(p);
+    if(unit===null)unpriced+=item.qty;else knownTotal+=unit*item.qty;
+    lines.push((i+1)+". *"+p.name+"* ("+styleNo(p)+")\n"+
+      "   Category: "+p.gender+" · "+p.category+"\n"+
+      "   Size: "+item.size+" · Quantity: "+item.qty+(item.colour?" · Colour: "+item.colour:"")+"\n"+
+      "   Unit price: "+(unit===null?"Price on request":money(unit))+
+      (unit===null?"":"\n   Subtotal: "+money(unit*item.qty))+"\n"+
+      "   Picture: "+productPictureLink(p));
   });
-  var totalText = knownTotal ? money(knownTotal) + (unpriced ? " + " + unpriced + " on-request item(s)" : "")
-                             : "Price on request";
-  var text = "Hello JBLINK Footies, I want to order:\n\n" + lines.join("\n") +
-    "\n\nTotal: " + totalText +
-    "\nName: " + name + "\nPhone: " + phone +
-    "\nDelivery address: " + composeAddress(addr) +
-    (note ? "\nNote: " + note : "") +
-    "\nPlease confirm availability, final price, production time and delivery. Thank you.";
-  /* save to order history + admin + Supabase */
-  var summary = { id: Date.now(), status: "Sent via WhatsApp",
-    name: "Cart order — " + cartCount() + " pair" + (cartCount() === 1 ? "" : "s"),
-    style: cart.map(function(i){ var p = byId(i.id); return styleNo(p) + " size " + i.size + " ×" + i.qty; }).join(", "),
-    size: cart.map(function(i){ return i.size; }).join(", "), qty: cartCount(), price: totalText,
-    date: new Date().toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) };
-  var u = currentUser();
-  if (u){
-    if (sbMode === "live" && sbUser){
-      var mine = lsGet("jblink_orders_" + sbUser.email, []); mine.push(summary);
-      lsSet("jblink_orders_" + sbUser.email, mine);
-      cart.forEach(function(item){
-        sb.from("jblink_orders").insert({ user_id: sbUser.id,
-          product_id: item.id <= 280 ? item.id : null,
-          size: String(item.size) + " x" + item.qty, status: "whatsapp" }).then(function(){});
-      });
-    } else {
-      var users = getUsers(), me = users.filter(function(x){ return x.email === u.email; })[0];
-      if (me){ me.orders = me.orders || []; me.orders.push(summary); saveUsers(users); }
-    }
-  } else if (sbMode === "live" && sb){
-    cart.forEach(function(item){
-      sb.from("jblink_orders").insert({ user_id: null,
-        product_id: item.id <= 280 ? item.id : null,
-        size: String(item.size) + " x" + item.qty, status: "whatsapp" }).then(function(){});
-    });
+  var totalText=knownTotal?money(knownTotal)+(unpriced?" + "+unpriced+" on-request item(s)":""):"Price on request";
+  var text="*NEW ORDER — JBLINK FOOTIES*\nOrder ref: "+ref+"\nDate: "+
+    new Date().toLocaleString("en-NG")+"\n\n*Items*\n"+lines.join("\n\n")+
+    "\n\n*TOTAL: "+totalText+"*\n(Delivery fee to be confirmed)\n\n*Customer*\nName: "+name+
+    "\nPhone / WhatsApp: "+phone+"\nDelivery address: "+composeAddress(addr)+
+    (note?"\nNote: "+note:"")+
+    "\n\nPlease confirm availability, final price, production time and delivery. Thank you.";
+  var o={cart:cart,name:name,phone:phone,addr:addr,note:note,ref:ref,totalText:totalText,
+    text:text,subject:"New JBLINK Order "+ref+" — "+name+" — "+totalText};
+  window.__lastOrder={sig:sig,o:o}; return o;
+}
+var savedOrderRef="";
+function saveCartOrder(o){
+  if(savedOrderRef===o.ref) return; savedOrderRef=o.ref;
+  var summary={id:Date.now(),ref:o.ref,status:"Sent via WhatsApp / Email",
+    name:"Cart order "+o.ref+" — "+cartCount()+" pair"+(cartCount()===1?"":"s"),
+    style:o.cart.map(function(i){var p=byId(i.id);return styleNo(p)+" size "+i.size+" ×"+i.qty;}).join(", "),
+    size:o.cart.map(function(i){return i.size;}).join(", "),qty:cartCount(),price:o.totalText,
+    customer:o.name+" ("+o.phone+")",details:o.text,
+    date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"})};
+  var u=currentUser();
+  if(u&&sbMode==="live"&&sbUser){
+    var mine=lsGet("jblink_orders_"+sbUser.email,[]);mine.push(summary);
+    lsSet("jblink_orders_"+sbUser.email,mine);
+  } else if(u){
+    var users=getUsers(),me=users.filter(function(x){return x.email===u.email;})[0];
+    if(me){me.orders=me.orders||[];me.orders.push(summary);saveUsers(users);}
   }
-  var all = lsGet("jblink_all_orders", []);
-  all.push(Object.assign({ customer: name + " (" + phone + ")" }, summary));
-  lsSet("jblink_all_orders", all);
-  saveCart([]);
-  window.open(waLink(text), "_blank");
-  msg("checkoutMsg", "Order submitted — complete it by sending the WhatsApp message. Your cart is now empty.", true);
-  toast("Order sent to WhatsApp. Thank you, " + name.split(" ")[0] + "!");
-  renderCart();
-  if (u) setTimeout(function(){ location.hash = "#/orders"; }, 700);
+  if(sbMode==="live"&&sb){
+    var row={user_id:sbUser?sbUser.id:null,product_id:o.cart[0].id<=1000000000?o.cart[0].id:null,
+      size:o.cart.map(function(i){return i.size+" x"+i.qty;}).join(", "),status:"new",
+      order_ref:o.ref,customer_name:o.name,customer_phone:o.phone,
+      delivery_address:composeAddress(o.addr),total_text:o.totalText,details:o.text};
+    sb.from("jblink_orders").insert(row).then(function(res){
+      if(res.error) sb.from("jblink_orders").insert({user_id:row.user_id,product_id:row.product_id,
+        size:row.size,status:"whatsapp"}).then(function(){});
+    }).catch(function(){});
+  }
+  var all=lsGet("jblink_all_orders",[]);all.push(summary);lsSet("jblink_all_orders",all);
+}
+$("checkoutForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var o=buildCartOrder(); if(!o)return;
+  saveCartOrder(o);
+  window.open("https://wa.me/2348024347260?text="+encodeURIComponent(o.text),"_blank");
+  msg("checkoutMsg","Order "+o.ref+" ready in WhatsApp — tap Send there to complete it. You can also tap Email Order to Joshua below.",true);
+  toast("Order ready on WhatsApp. Thank you, "+o.name.split(" ")[0]+"!");
+});
+$("checkoutEmail").addEventListener("click",function(){
+  var o=buildCartOrder(); if(!o)return;
+  saveCartOrder(o);
+  window.location.href="mailto:cobblerjblink1@gmail.com?subject="+encodeURIComponent(o.subject)+
+    "&body="+encodeURIComponent(o.text.replace(/\*/g,""));
+  msg("checkoutMsg","Email app opened for order "+o.ref+" — tap Send in your email app to deliver it to Joshua.",true);
 });
 
 /* ================= INSTALL (PWA) ================= */

@@ -43,3 +43,22 @@ role against the signed-in email on the server.
 Changes save to Supabase (`jblink_products`) so every customer sees them;
 if the network or grant is missing, the app says "saved on this device
 only" instead of pretending.
+
+## Cart checkout: WhatsApp + email
+
+Checkout builds one professional order (ref, items, sizes, colours,
+picture links, unit prices, subtotals, total, customer name/phone/address):
+
+- **WhatsApp:** deep link to Joshua **0802 434 7260**
+  (`wa.me/2348024347260`) with the full order pre-filled; customer taps Send.
+- **Email:** `mailto:cobblerjblink1@gmail.com` with subject/body pre-filled;
+  customer taps Send in their mail app.
+- The order is also saved to Supabase `jblink_orders` (rich columns added
+  by `admin-roles.sql`) and shows in Admin → Orders for printing.
+
+Limit, plainly: a static website cannot send email by itself. Fully
+automatic email to Joshua (no customer tap) needs a Supabase Edge Function
+plus a mail provider (e.g. Resend) with its API key stored as a Supabase
+secret — set that up only with Evans/Joshua approval and a verified sender
+domain. Until then WhatsApp is the reliable instant channel and email is
+one extra tap.
