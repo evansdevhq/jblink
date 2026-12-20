@@ -1405,6 +1405,15 @@ function currentUser(){
   return getUsers().filter(function(x){ return x.email === email && x.verified; })[0] || null;
 }
 var pendingEmail = null;
+function resendJblinkVerification(email, msgId){
+  sb.auth.resend({ type: "signup", email: email,
+    options: { emailRedirectTo: "https://evansdevhq.github.io/jblink/" } })
+  .then(function(res){
+    msg(msgId, res.error
+      ? "Please verify your email first. A new verification email could not be sent just now: " + res.error.message
+      : "Your email is not verified yet, so we have sent a new verification link to " + email + ". Open it, then login again.", !res.error);
+  }).catch(function(){ msg(msgId, "Please verify your email first — check your inbox for the verification link."); });
+}
 function showLocalCode(code){
   var box = $("demoCodeBox"); box.hidden = false;
   box.innerHTML = "<strong>Offline mode:</strong> we could not reach the account server just now, so no email was sent. " +
@@ -1418,8 +1427,9 @@ $("registerForm").addEventListener("submit", function(e){
   if (pass !== pass2) return msg("registerMsg", "Passwords do not match. Please check and try again.");
   if (sbMode === "live" && sb){
     msg("registerMsg", "Creating your account…", true);
-    sb.auth.signUp({ email: email, password: pass, options: { data: {
-      full_name: name, phone: phone, address: composeAddress(addr), addr: addr } } })
+    sb.auth.signUp({ email: email, password: pass, options: {
+      emailRedirectTo: "https://evansdevhq.github.io/jblink/",
+      data: { full_name: name, phone: phone, address: composeAddress(addr), addr: addr } } })
     .then(function(res){
       if (res.error) return msg("registerMsg", res.error.message);
       if (res.data && res.data.user){
@@ -1470,8 +1480,10 @@ $("loginForm").addEventListener("submit", function(e){
   if (sbMode === "live" && sb){
     msg("loginMsg", "Logging in…", true);
     sb.auth.signInWithPassword({ email: email, password: pass }).then(function(res){
-      if (res.error) return msg("loginMsg", /confirm/i.test(res.error.message)
-        ? "Please verify your email first — check your inbox for the verification link." : res.error.message);
+      if (res.error){
+        if (/confirm/i.test(res.error.message)) return resendJblinkVerification(email, "loginMsg");
+        return msg("loginMsg", res.error.message);
+      }
       sbUser = res.data.user;
       loadSbProfile().then(function(){
         toast("Welcome back!");
@@ -1704,8 +1716,10 @@ $("adminLoginForm").addEventListener("submit", function(e){
     "Admin login needs the live Supabase connection. Check your internet and refresh — there is no shared or device-only admin password.");
   msg("adminLoginMsg", "Logging in…", true);
   sb.auth.signInWithPassword({ email: email, password: pass }).then(function(res){
-    if (res.error) return msg("adminLoginMsg", /confirm/i.test(res.error.message)
-      ? "Please verify your email first — check your inbox for the verification link." : res.error.message);
+    if (res.error){
+      if (/confirm/i.test(res.error.message)) return resendJblinkVerification(email, "adminLoginMsg");
+      return msg("adminLoginMsg", res.error.message);
+    }
     sbUser = res.data.user;
     loadSbProfile().then(function(){
       if (!isAdmin()) return msg("adminLoginMsg",

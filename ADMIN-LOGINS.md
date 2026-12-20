@@ -94,3 +94,37 @@ keeps ringing every 15 seconds until the admin taps **Accept / Attend**
 while fully closed — closed-app alerts are persistent push notifications
 with strong vibration and an Accept / Attend button; tapping it opens
 Admin and starts the voice alarm.
+
+## Email verification redirect (localhost fix, 20 Dec 2026)
+
+Cause: JBLINK and Sanewise share one Supabase project (`sanewise`,
+`ghgcrsjwpsywqwxfbhvx`). Neither app passed `emailRedirectTo`, so Supabase
+used its default Site URL, `http://localhost:3000`, and the verification
+link landed on "localhost refused to connect" on Joshua's phone.
+
+Frontend fix (deployed): JBLINK signup/resend now passes
+`emailRedirectTo: "https://evansdevhq.github.io/jblink/"`, and Sanewise
+signup/resend passes `https://evansdevhq.github.io/sanewise/`. If a login
+fails with "email not confirmed", JBLINK automatically resends a fresh
+verification email with the correct link.
+
+Dashboard step still required (Evans signed in to Supabase, or parent
+browser task): Dashboard → project **sanewise** → **Authentication → URL
+Configuration**:
+
+- **Site URL** (only one is allowed — use the main app):
+  `https://evansdevhq.github.io/sanewise/`
+- **Redirect URLs** — add both, one per line:
+  - `https://evansdevhq.github.io/sanewise/**`
+  - `https://evansdevhq.github.io/jblink/**`
+- Save. Remove any `localhost` entries.
+
+Without the Redirect URLs allow-list, Supabase ignores `emailRedirectTo`
+and falls back to the Site URL.
+
+Joshua's already-sent link: Supabase verifies the email before redirecting,
+so his account may already be confirmed despite the localhost page — he
+should simply try logging in at https://evansdevhq.github.io/jblink/#/admin.
+If it says email not confirmed, that login attempt now triggers a new
+verification email; he opens the newest link after the dashboard step above
+is saved, then logs in.
