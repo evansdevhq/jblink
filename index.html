@@ -840,6 +840,11 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
         <strong>New order alerts:</strong> <span id="orderPushNote">Tap the button, then tap Allow. This phone will ring “JBLINK, new order, kindly respond” even when JBLINK is closed.</span>
         <div style="margin-top:10px"><button type="button" class="btn btn-blue" id="orderPushBtn">Turn On Order Notifications</button></div>
       </div>
+      <div id="orderAlarm" class="mode-note" hidden style="background:#7a1020;color:#fff;border-color:#7a1020">
+        <strong style="font-size:1.15rem">JBLINK, new order, kindly respond</strong>
+        <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn btn-blue" id="orderAccept">Accept / Attend</button>
+        <button type="button" class="btn btn-ghost" id="orderSnooze">Remind in 2 minutes</button></div></div>
       <div class="admin-stats" id="adminStats"></div>
       <div style="display:flex;flex-wrap:wrap;gap:11px;margin-bottom:8px">
         <button type="button" class="btn btn-ghost" id="adminLogout">Admin Logout</button>
@@ -2252,7 +2257,7 @@ async function enableOrderPush(){
 }
 $("orderPushBtn").addEventListener("click",enableOrderPush);
 if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message",function(e){
-  if(e.data&&e.data.type==="jblink-order-notification"){ location.hash="#/admin"; fetchRemoteOrders(renderAdminOrders); }
+  if(e.data&&e.data.type==="jblink-order-notification"){ location.hash="#/admin"; fetchRemoteOrders(renderAdminOrders); startOrderAlarm(); }
 });
 /* In-app alert: poll orders while admin, badge + sound + toast. */
 var lastOrderCount=lsGet("jblink_order_count",null);
@@ -2268,7 +2273,7 @@ function checkNewOrders(){
     var tab=document.querySelector('[data-atab="orders"]');
     if(tab)tab.textContent="Orders"+(n?" ("+n+")":"");
     if(lastOrderCount!==null&&n>lastOrderCount){
-      toast("JBLINK, new order, kindly respond"); orderBeep();
+      toast("JBLINK, new order, kindly respond"); startOrderAlarm();
       document.title="("+ (n-lastOrderCount) +") New JBLINK order";
       if(Notification&&Notification.permission==="granted")
         new Notification("JBLINK, new order, kindly respond",{body:"Tap to open JBLINK Admin orders.",icon:"icon-192.png"});
@@ -2277,6 +2282,45 @@ function checkNewOrders(){
     lastOrderCount=n; lsSet("jblink_order_count",n);
   });
 }
+
+/* Voice alarm: repeats 5 times, then keeps ringing until Accept/Attend.
+   Browsers only allow voice/sound loops while the app is open (or after
+   the admin has interacted); closed-app push stays persistent with
+   vibration + Accept action, and the voice starts when admin taps it. */
+var alarmTimer=null,alarmCount=0;
+function speakOrder(){
+  try{ if(!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance("JBLINK, new order, kindly respond");
+    u.rate=0.92;u.volume=1;speechSynthesis.speak(u);
+  }catch(e){}
+}
+function startOrderAlarm(){
+  var el=$("orderAlarm"); if(el)el.hidden=false;
+  alarmCount=0; stopOrderAlarm(true);
+  function ring(){
+    alarmCount++; speakOrder(); orderBeep();
+    if(navigator.vibrate)navigator.vibrate([400,150,400]);
+    /* first 5 rings every 4s, then persistent every 15s until Accept */
+    alarmTimer=setTimeout(ring, alarmCount<5?4000:15000);
+  }
+  ring();
+}
+function stopOrderAlarm(keepBanner){
+  if(alarmTimer){clearTimeout(alarmTimer);alarmTimer=null;}
+  try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
+  if(!keepBanner){var el=$("orderAlarm");if(el)el.hidden=true;document.title="Jblink — JBLINK Footies";}
+}
+$("orderAccept").addEventListener("click",function(){
+  stopOrderAlarm(); toast("Order accepted — attend to the customer now.");
+  location.hash="#/admin";
+  document.querySelector('[data-atab="orders"]').click();
+  fetchRemoteOrders(renderAdminOrders);
+});
+$("orderSnooze").addEventListener("click",function(){
+  stopOrderAlarm(); toast("Reminder set for 2 minutes.");
+  setTimeout(startOrderAlarm,120000);
+});
 setInterval(checkNewOrders,30000);
 
 /* ================= INSTALL (PWA) ================= */

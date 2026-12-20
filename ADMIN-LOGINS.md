@@ -86,3 +86,11 @@ One-time server steps for Evans (parent/browser can do with him signed in):
 
 While the admin page is open, new orders also trigger an in-app toast,
 beep, vibration, Orders-tab badge and page-title alert (30-second check).
+
+Voice alarm: when a new order arrives while JBLINK Admin is open, the phone
+speaks “JBLINK, new order, kindly respond” 5 times (every 4 seconds), then
+keeps ringing every 15 seconds until the admin taps **Accept / Attend**
+(or snoozes 2 minutes). Browser limit, plainly: no website can loop voice
+while fully closed — closed-app alerts are persistent push notifications
+with strong vibration and an Accept / Attend button; tapping it opens
+Admin and starts the voice alarm.
