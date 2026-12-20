@@ -138,19 +138,22 @@ async function recipientsFor(table: string, r: any): Promise<{ ids: string[]; pa
 
 async function sendToUsers(ids: string[], payload: any, urgency: string, ttl: number, app = "sanewise") {
   const unique = [...new Set(ids.filter(Boolean))];
-  if (!unique.length) return { sent: 0, removed: 0 };
+  if (!unique.length) return { sent: 0, removed: 0, subscriptions: 0, recipients: 0, endpointHosts: [], failures: [] };
   const { data: subs, error } = await supabase.from("push_subscriptions")
     .select("id,endpoint,p256dh,auth,app").in("user_id", unique)
     .or(app === "jblink" ? "app.eq.jblink" : "app.eq.sanewise,app.is.null");
   if (error) throw error;
   let sent = 0, removed = 0;
-  const failures: { status: number }[] = [];
+  const failures: { status: number; host: string; reason: string }[] = [];
+  const endpointHosts = [...new Set((subs || []).map((s: any) => {
+    try { return new URL(s.endpoint).host; } catch { return "unknown"; }
+  }))];
   await Promise.all((subs || []).map(async (s: any) => {
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
         JSON.stringify({ ...payload, timestamp: Date.now() }),
-        { urgency, TTL: ttl },
+        { urgency, TTL: ttl, contentEncoding: "aes128gcm" },
       );
       sent++;
     } catch (e: any) {
@@ -158,12 +161,22 @@ async function sendToUsers(ids: string[], payload: any, urgency: string, ttl: nu
         await supabase.from("push_subscriptions").delete().eq("id", s.id);
         removed++;
       } else {
-        failures.push({ status: e?.statusCode || 0 });
-        console.error("push failed", e?.statusCode, e?.body || e?.message);
+        // Surface the push service's own reason (e.g. Apple
+        // VapidPkHashMismatch / BadJwtToken) so a 401/403 is
+        // diagnosable from the admin Push check line, not just logs.
+        let reason = "";
+        try { reason = String(JSON.parse(e?.body || "{}").reason || ""); } catch { reason = ""; }
+        let host = "unknown";
+        try { host = new URL(s.endpoint).host; } catch { /* keep unknown */ }
+        failures.push({ status: e?.statusCode || 0, host, reason });
+        console.error("push failed", host, e?.statusCode, reason, e?.body || e?.message);
       }
     }
   }));
-  return { sent, removed, subscriptions: (subs || []).length, failures };
+  console.log("push result", JSON.stringify({ app, recipients: unique.length,
+    subscriptions: (subs || []).length, sent, removed, endpointHosts, failures }));
+  return { sent, removed, subscriptions: (subs || []).length,
+    recipients: unique.length, endpointHosts, failures };
 }
 
 Deno.serve(async (req) => {

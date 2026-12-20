@@ -1,3 +1,26 @@
+# URGENT 20 Dec 11:26 — Joshua iPhone: nothing came (closed app)
+
+Frontend v16 + send-push diagnostics are in the repo. Parent browser, in order:
+1. Redeploy `send-push` from repo `supabase/functions/send-push/index.ts`
+   (Verify JWT OFF). Deployed copy still has the removed reminder block;
+   new copy returns `sent/subscriptions/endpointHosts/failures[{status,host,reason}]`.
+2. SQL Editor: run `supabase/push-diagnostics.sql` (read-only). Read:
+   - No `app='jblink'` row / host not `web.push.apple.com` = Joshua never
+     subscribed from the installed home-screen app (or row was auto-deleted
+     after a 410). Fix is on his phone, step 3.
+   - Webhook response `sent:0, subscriptions:0` = row/linkage problem.
+   - `failures 401/403 VapidPkHashMismatch/BadJwtToken` = VAPID secret pair
+     does not match the public key in the app — rotate/re-paste secrets.
+   - `sent>=1` via web.push.apple.com = Apple accepted it; problem is on
+     the phone (not home-screen app, notifications off for Jblink, Focus/
+     Silent, or iOS <16.4). SW v16 now shows an iOS-safe plain
+     notification first with fallback.
+3. Joshua: open Jblink FROM HOME-SCREEN ICON → Admin (stays logged in) →
+   tap **Send Test Notification** once. It auto-repairs a stale
+   subscription and leaves a permanent **Push check:** line — screenshot it.
+   Then close app completely, Evans places test order.
+4. Check Edge Function logs for `push result` / `push failed` lines.
+
 # JBLINK order ringing — parent browser steps (Evans signed in to Supabase)
 
 Goal: tapping the single **Order** button in JBLINK checkout saves the order

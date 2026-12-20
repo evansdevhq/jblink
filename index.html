@@ -868,6 +868,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
       <div id="orderPushBanner" class="mode-note live" hidden>
         <strong>New order alerts:</strong> <span id="orderPushNote">Tap the button, then tap Allow. This phone will pop up “Order from the customer” and ring “JBLINK, please confirm order” even when JBLINK is closed.</span>
         <div id="pushChecklist" style="margin-top:12px;line-height:1.9;font-size:1.02rem"></div>
+        <div id="pushDiag" style="margin-top:8px;font-size:.95rem;word-break:break-word"></div>
         <div style="margin-top:10px"><button type="button" class="btn btn-blue" id="orderPushBtn">Turn On Order Notifications</button></div>
         <p style="margin:10px 0 0">After turning on: close JBLINK completely, then place a test order. The pop-up must come even with the app closed. The pop-up comes immediately when the order comes.</p>
       </div>
@@ -2602,18 +2603,18 @@ function vapidKeyMatches(sub){
     return true;
   }catch(e){return false;}
 }
-async function ensurePushSubscription(){
-  var reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});
-  try{ await reg.update(); }catch(e){}
-  await navigator.serviceWorker.ready;
-  if(reg.installing||reg.waiting){
-    await new Promise(function(res){ var t=setTimeout(res,4000);
-      var sw=reg.installing||reg.waiting;
-      sw.addEventListener("statechange",function(){
-        if(sw.state==="activated"){clearTimeout(t);res();} }); });
-  }
+async function ensurePushSubscription(forceFresh){
+  /* Subscribe as early as possible inside the tap: iOS only allows
+     pushManager.subscribe() during the user gesture, so no slow
+     update checks before it. The SW is already registered on load. */
+  var reg=await navigator.serviceWorker.getRegistration("./");
+  if(!reg) reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});
   var sub=await reg.pushManager.getSubscription();
-  if(sub&&!vapidKeyMatches(sub)){ await sub.unsubscribe().catch(function(){}); sub=null; }
+  if(sub&&(forceFresh||!vapidKeyMatches(sub))){
+    var oldEndpoint=sub.endpoint;
+    await sub.unsubscribe().catch(function(){}); sub=null;
+    try{ await sb.from("push_subscriptions").delete().eq("endpoint",oldEndpoint); }catch(e){}
+  }
   if(!sub) sub=await reg.pushManager.subscribe(
     {userVisibleOnly:true,applicationServerKey:urlB64ToU8(JBLINK_VAPID_PUBLIC_KEY)});
   var j=sub.toJSON();
@@ -2693,29 +2694,57 @@ function paintPushBanner(){
     note.textContent="Tap the button, then tap Allow. This phone will pop up Order from the customer and ring JBLINK, please confirm order even when JBLINK is closed.";
   }
 }
+function pushDiagText(extra){
+  var el=$("pushDiag"); if(!el)return;
+  var perm=("Notification" in window)?Notification.permission:"unsupported";
+  el.textContent="Push check: "+(isIOSDevice()?(isStandaloneApp()?"iPhone home-screen app":"iPhone NOT home-screen app"):"not iPhone")+
+    " · permission "+perm+(extra?" · "+extra:"");
+}
+async function runPushTest(){
+  var res=await sb.functions.invoke("send-push",{body:{test:true,app:"jblink"}})
+    .catch(function(e){ return {error:e}; });
+  return (res&&res.data)||null;
+}
+function describePushResult(d){
+  if(!d)return "server gave no result (function may need redeploy)";
+  var t="sent "+(d.sent||0)+" of "+(d.subscriptions||0)+" subscription(s)";
+  if(d.endpointHosts&&d.endpointHosts.length)t+=" via "+d.endpointHosts.join(", ");
+  if(d.failures&&d.failures.length)
+    t+=" · failed: "+d.failures.map(function(f){
+      return (f.host||"push service")+" error "+f.status+(f.reason?" ("+f.reason+")":"");
+    }).join("; ");
+  return t;
+}
 async function enableOrderPush(){
   unlockOrderVoice();
   if(!isAdmin()) return toast("Log in as admin first.");
   var btn=$("orderPushBtn"); btn.disabled=true;
   try{
     var perm=await Notification.requestPermission();
-    if(perm!=="granted"){ btn.disabled=false;
+    if(perm!=="granted"){ btn.disabled=false; pushDiagText("permission not granted");
       return toast("Please tap Allow so order pop-ups can ring."); }
-    await ensurePushSubscription();
+    var sub=await ensurePushSubscription(false);
     paintPushBanner();
-    var res=await sb.functions.invoke("send-push",{body:{test:true,app:"jblink"}})
-      .catch(function(e){ return {error:e}; });
+    var host=""; try{ host=new URL(sub.endpoint).host; }catch(e){}
+    var d=await runPushTest();
+    /* Auto-repair once: a stale/revoked iPhone subscription (or a row
+       pointing at a dead endpoint) shows as sent 0 or a failure.
+       Replace it with a brand-new subscription and test again. */
+    if(!d||!(d.sent>0)){
+      pushDiagText(describePushResult(d)+" · repairing with a fresh subscription…");
+      sub=await ensurePushSubscription(true);
+      try{ host=new URL(sub.endpoint).host; }catch(e){}
+      d=await runPushTest();
+    }
     btn.disabled=false;
-    var d=res&&res.data;
+    pushDiagText("endpoint "+host+" · "+describePushResult(d));
     if(d&&d.sent>0)
-      toast("Test sent to "+d.sent+" phone(s) — close JBLINK and check the pop-up now.");
-    else if(d&&d.subscriptions===0)
-      toast("Registered, but no subscription was found. Tap Send Test Notification again.");
-    else if(d&&d.failures&&d.failures.length)
-      toast("Test could not deliver (error "+d.failures[0].status+"). Check JBLINK notifications are allowed and sound is on, then test again.");
+      toast("Test sent — close JBLINK completely and check the pop-up now.");
+    else if(d&&d.failures&&d.failures.length&&(d.failures[0].status===401||d.failures[0].status===403))
+      toast("Push key mismatch on the server (error "+d.failures[0].status+"). Tell Evans this exact message.");
     else
-      toast("Registered. If no test pop-up arrives, allow JBLINK notifications in phone settings and tap Send Test Notification again.");
-  }catch(e){ btn.disabled=false;
+      toast("Test did not deliver. Screenshot the Push check line above and send it to Evans.");
+  }catch(e){ btn.disabled=false; pushDiagText("error: "+(e.message||e));
     toast("Could not turn on notifications: "+(e.message||e)); }
 }
 $("orderPushBtn").addEventListener("click",enableOrderPush);

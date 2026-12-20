@@ -1,24 +1,36 @@
-const C='jblink-v15-stay-logged-in';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim()))});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
+const C='jblink-v16-ios-push-fix';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim()))});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
 
 /* JBLINK order push: rings even when the app is closed (phone sound
    settings still apply; silent/DND cannot be overridden). */
 self.addEventListener('push',function(event){
   var p={}; try{p=event.data?event.data.json():{};}catch(e){p={body:event.data?event.data.text():''};}
   var title=p.title||'Order from a customer';
-  var show=self.registration.showNotification(title,{
-    body:p.body||'JBLINK, please confirm order. Tap to open JBLINK Admin.',
-    icon:'icon-192.png',badge:'icon-192.png',tag:p.tag||'jblink-order',
-    renotify:true,requireInteraction:true,silent:false,vibrate:[700,250,700,250,700,250,700,250,700,250,700],actions:[{action:'accept',title:'Accept / Attend'},{action:'view',title:'Open Orders'}],
-    timestamp:p.timestamp||Date.now(),data:{url:p.url||'./#/admin',title:title,body:p.body||''}
-  });
-  /* If JBLINK is open, also start the human voice immediately. */
+  var body=p.body||'JBLINK, please confirm order. Tap to open JBLINK Admin.';
+  var data={url:p.url||'./#/admin',title:title,body:body};
+  /* iOS-safe first: Safari ignores actions/vibrate/requireInteraction and
+     must show a notification for every push or it revokes the
+     subscription. Show the plain notification FIRST, alone; only add
+     Chromium extras where the platform reports support, and fall back
+     to the plain form if the rich form is ever rejected. */
+  var plain={body:body,tag:p.tag||'jblink-order',data:data};
+  var rich={body:body,icon:'icon-192.png',badge:'icon-192.png',
+    tag:p.tag||'jblink-order',renotify:true,requireInteraction:true,
+    silent:false,vibrate:[700,250,700,250,700,250,700,250,700],
+    timestamp:p.timestamp||Date.now(),data:data};
+  try{
+    var max=(typeof Notification!=='undefined'&&Notification.maxActions)||0;
+    if(max>0)rich.actions=[{action:'accept',title:'Accept / Attend'},
+      {action:'view',title:'Open Orders'}].slice(0,max);
+  }catch(e){}
+  var show=self.registration.showNotification(title,rich)
+    .catch(function(){return self.registration.showNotification(title,plain);});
   var tell=self.clients.matchAll({type:'window',includeUncontrolled:true})
     .then(function(clients){clients.forEach(function(c){
-      c.postMessage({type:'jblink-order-notification',title:title,body:p.body||''});});})
+      try{c.postMessage({type:'jblink-order-notification',title:title,body:body});}catch(e){}});})
     .catch(function(){});
   var badge=(self.navigator&&self.navigator.setAppBadge)?
     self.navigator.setAppBadge(1).catch(function(){}):Promise.resolve();
-  event.waitUntil(Promise.all([show,tell,badge]));
+  event.waitUntil(show.then(function(){return Promise.all([tell,badge]);}));
 });
 self.addEventListener('notificationclick',function(event){
   event.notification.close(); if(self.navigator&&self.navigator.clearAppBadge)self.navigator.clearAppBadge().catch(function(){});
