@@ -527,6 +527,13 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
 .jb-catstrip a{transition:.25s}.jb-catstrip a:hover,.jb-catstrip a:active{color:#fdba74;transform:translateY(-2px)}
 .card,.cat-card{transition:transform .3s,box-shadow .3s}.card:hover,.cat-card:hover{transform:translateY(-5px);box-shadow:0 18px 36px rgba(0,0,0,.16)}
 @media(prefers-reduced-motion:reduce){.hero *{animation:none!important}}
+
+/* v28 Pam popups */
+.jb-pam-pop{position:fixed;left:14px;bottom:86px;z-index:90;background:#fff;color:#111827;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.28);padding:12px 14px;display:flex;gap:12px;align-items:center;max-width:min(330px,calc(100vw - 28px));transform:translateY(24px);opacity:0;transition:.45s}
+.jb-pam-pop.on{transform:none;opacity:1}
+.jb-pam-pop b{font-size:15px}.jb-pam-pop span{display:block;color:#6b7280;font-size:13px}
+.jb-pam-pop a{background:#f97316;color:#fff;font-weight:900;padding:9px 14px;border-radius:999px;text-decoration:none}
+.jb-pam-pop button{border:none;background:#f3f4f6;border-radius:50%;width:28px;height:28px}
 </style>
 
 <style id="jblink-premium-v22">
@@ -2514,7 +2521,18 @@ function renderAdminOrders(){
 }
 function printHTML(title, body){
   var w=window.open("","_blank"); if(!w){ toast("Allow pop-ups to print."); return; }
-  w.document.write("<html><head><title>"+esc(title)+"</title><style>body{font-family:Arial,sans-serif;color:#111;padding:24px}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:13px}img{width:64px;height:64px;object-fit:cover}@media print{button{display:none}}</style></head><body><h1>JBLINK Footies</h1><div>"+esc(title)+" · "+new Date().toLocaleString("en-NG")+"</div>"+body+"<p>Big Tree Junction, Opp. Chicken Republic, Iwofe Road, Rumuolumeni, Port Harcourt · 0802 434 7260 · 0704 379 7948</p><button onclick='window.print()'>Print</button></body></html>");
+  w.document.write("<html><head><title>"+esc(title)+"</title><style>body{font-family:Arial,sans-serif;color:#111;padding:24px}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:13px}img{width:64px;height:64px;object-fit:cover}@media print{button{display:none}}</style></head><body><h1>JBLINK Footies</h1><div>"+esc(title)+" · "+new Date().toLocaleString("en-NG")+"</div>"+body+"<p>Big Tree Junction, Opp. Chicken Republic, Iwofe Road, Rumuolumeni, Port Harcourt · 0802 434 7260 · 0704 379 7948</p><button onclick='window.print()'>Print</button>
+<script>/* v28 Pam popups: few, home only, once per session */
+(function(){if(sessionStorage.getItem('jbPamPops'))return;var items=[['Pam Slides','Handmade leather · Order yours'],['Cross Pam','Made to your size'],['Half-Cut Shoes','Custom made for you']];var i=0;
+function show(){if(i>=items.length||location.hash.indexOf('admin')>-1)return;sessionStorage.setItem('jbPamPops','1');
+var d=document.createElement('div');d.className='jb-pam-pop';d.innerHTML='<div><b>'+items[i][0]+'</b><span>'+items[i][1]+'</span></div><a href="#/shop">Order</a><button aria-label="Close">✕</button>';
+document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add('on')});
+function bye(){d.classList.remove('on');setTimeout(function(){d.remove();i++;setTimeout(show,3500)},450)}
+d.querySelector('button').onclick=bye;d.querySelector('a').onclick=function(){d.remove()};
+setTimeout(bye,4200)}
+setTimeout(show,3200)})();
+</script>
+</body></html>");
   w.document.close(); w.focus(); setTimeout(function(){w.print();},400);
 }
 function printCatalogue(){
