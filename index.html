@@ -505,6 +505,14 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
 .admin-bulk{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
 @media(max-width:640px){.admin-row{grid-template-columns:72px 1fr}.admin-actions{grid-column:1/-1;grid-template-columns:1fr 1fr}.admin-actions .admin-price{grid-column:1/-1}}
 @media print{body>*{display:none!important}}
+
+/* v26 clean hero: image only carousel, no overlapping copy */
+.hero .car-copy{display:none!important}
+.hero .carousel{pointer-events:none}
+.hero .car-btn{pointer-events:auto}
+.hero .hero-grid{z-index:3}
+.hero h1{font-size:clamp(40px,9vw,64px)}
+@media(max-width:720px){.hero{min-height:440px}.hero .hero-grid{padding:34px 24px 64px}.hero .lead{font-size:17px;max-width:75%}.hero-cta .btn{padding:14px 22px!important}}
 </style>
 
 <style id="jblink-premium-v22">
@@ -804,15 +812,9 @@ header .h-wa{display:none!important}
       <img data-logo alt="JBLINK Footies logo" class="hero-logo">
       <div class="eyebrow jb-hero-pill">HANDMADE FOOTWEAR · PORT HARCOURT</div>
       <h1>Step sharp,<br><em>walk proud.</em></h1>
-      <p class="lead">Fresh handmade Pam slides, half-cut shoes and loafers, made to your exact size in real leather.</p>
+      <p class="lead">Handmade Pam slides &amp; half-cut shoes.</p>
       <div class="hero-cta">
         <a class="btn btn-gold" href="#/shop">Shop Footwear →</a>
-        <a class="btn btn-wa" href="#/shop">Order Online</a>
-        <button type="button" class="btn btn-outline-light" data-watch-tutorial>▶ Watch How to Order</button>
-      </div>
-      <div class="trust">
-        <span><i>✓</i> 100% Handmade</span><span><i>✓</i> Custom Sizes 37–46</span>
-        <span><i>✓</i> Nationwide Delivery</span><span><i>✓</i> Refurbishing Available</span>
       </div>
     </div>
     <div class="carousel" id="heroCarousel" aria-label="Featured JBLINK footwear showcase">
@@ -828,8 +830,8 @@ header .h-wa{display:none!important}
     <div class="cats" id="homeCats"></div>
   </div></section>
   <section class="block" style="padding-top:6px"><div class="wrap">
-    <div class="sec-head"><div><div class="eyebrow">Best Sellers</div><h2>Styles customers ask for</h2>
-    <p>Every pair produced to order in your size and preferred colour.</p></div>
+    <div class="sec-head"><div><div class="eyebrow">Best Sellers</div><h2>Best sellers</h2>
+    </div>
     <a class="link-arrow" href="#/shop">Open the shop →</a></div>
     <div class="grid" id="homeBest"></div>
   </div></section>
@@ -839,7 +841,7 @@ header .h-wa{display:none!important}
       <div>
         <div class="eyebrow">JBLINK Footies · Joshua Augustine</div>
         <h2>Your satisfaction, our priority.</h2>
-        <p>From Big Tree Junction, Iwofe Road, Port Harcourt, we handmake modern leather Pam slides, cross slides, half-cut shoes and loafers for men and women — and refurbish your favourite pair back to life. No mass production. Your pair is made for your feet.</p>
+        <p>Big Tree Junction, Iwofe Road, Port Harcourt.</p>
         <div class="row">
           <a class="btn btn-gold" href="#/about">About JBLINK</a>
           <a class="btn btn-outline-light" href="#/custom">Custom Order</a>
