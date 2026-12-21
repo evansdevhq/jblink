@@ -731,6 +731,25 @@ button,a.btn,.jb-cats a,.bottomnav a{min-height:44px}
 .modal:not(.open),#tutVideo:not(.open){display:none!important;pointer-events:none!important}
 .jb-pam-pop{pointer-events:auto}
 body::after{pointer-events:none!important}
+
+/* v32 hero contrast: light cream background so brown/black Pam slides stand out clearly (red hid them) */
+.hero{background:radial-gradient(circle at 82% 38%,#ffffff 0,#fff7ed 42%,#ffedd5 78%,#fed7aa 100%)!important;box-shadow:0 18px 42px rgba(154,52,18,.16);border:1px solid #fed7aa}
+.hero h1{color:#111827;text-shadow:none}
+.hero h1 em{color:#c2410c;background:none;-webkit-text-fill-color:#c2410c}
+.hero .lead{color:#374151}
+.hero .trust{color:#7c2d12}
+.hero .carousel{inset:24px 24px 24px 46%;border-radius:22px;overflow:hidden;box-shadow:0 24px 50px rgba(69,26,3,.28)}
+.hero .carousel::after{background:linear-gradient(90deg,rgba(255,247,237,.28),rgba(255,247,237,0) 34%)!important}
+.hero .carousel img{filter:brightness(1.08) saturate(1.12) contrast(1.05)}
+.hero .car-slide.on img{animation:jbZoom 5s ease both}
+@media(max-width:760px){
+ .hero{min-height:660px}
+ .hero .hero-grid{padding:34px 26px 330px}
+ .hero h1{font-size:48px}
+ .hero .carousel{inset:auto 16px 16px 16px;height:300px;opacity:1}
+ .hero .carousel::after{background:none!important}
+ .hero .car-dots{left:50%;right:auto;transform:translateX(-50%);bottom:28px}
+}
 </style>
 </head>
 <body>
@@ -3243,7 +3262,7 @@ if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
   var jbReloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",function(){
     if(jbReloaded) return; jbReloaded=true;
-    try{ if(sessionStorage.getItem("jb_sw_v31")==="1") return; sessionStorage.setItem("jb_sw_v31","1"); }catch(e){}
+    try{ if(sessionStorage.getItem("jb_sw_v32")==="1") return; sessionStorage.setItem("jb_sw_v32","1"); }catch(e){}
     location.reload();
   });
   navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" })
