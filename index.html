@@ -2434,80 +2434,7 @@ function renderAdminOrders(){
 }
 function printHTML(title, body){
   var w=window.open("","_blank"); if(!w){ toast("Allow pop-ups to print."); return; }
-  w.document.write("<html><head><title>"+esc(title)+"</title><style>body{font-family:Arial,sans-serif;color:#111;padding:24px}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:13px}img{width:64px;height:64px;object-fit:cover}@media print{button{display:none}}</style></head><body><h1>JBLINK Footies</h1><div>"+esc(title)+" · "+new Date().toLocaleString("en-NG")+"</div>"+body+"<p>Big Tree Junction, Opp. Chicken Republic, Iwofe Road, Rumuolumeni, Port Harcourt · 0802 434 7260 · 0704 379 7948</p><button onclick='window.print()'>Print</button>
-<script>
-/* First-open animated VIDEO tutorial: finger taps the exact buttons. */
-(function(){
-  var box=document.getElementById("tutVideo"); if(!box) return;
-  var scenes=[].slice.call(box.querySelectorAll(".tut-scene"));
-  var bars=[].slice.call(box.querySelectorAll(".tut-progress i"));
-  var finger=document.getElementById("tutFinger"), ripple=document.getElementById("tutRipple");
-  var cap=document.getElementById("tutCap"), sub=document.getElementById("tutSub");
-  var next=document.getElementById("tutNext"), play=document.getElementById("tutPlay");
-  var i=0,timer=null,playing=true,lastFocus=null;
-  var logo=document.getElementById("tutLogo"); if(logo&&window.LOGO_IMG)logo.src=window.LOGO_IMG;
-  box.querySelectorAll("[data-tutpic]").forEach(function(el){
-    var id=parseInt(el.dataset.tutpic,10)||0;
-    if(window.SHEETS&&SHEETS[0]){el.style.backgroundImage="url("+SHEETS[0]+")";el.style.backgroundSize="500% 500%";
-      el.style.backgroundPosition=((id%5)*25)+"% "+(Math.floor(id/5)*25)+"%";}
-  });
-  function seen(){try{localStorage.setItem("jblink_video_tutorial_seen","1");}catch(e){}}
-  function place(){
-    var t=scenes[i].querySelector(".tut-target");
-    finger.style.display=t?"block":"none"; ripple.style.display=t?"block":"none";
-    if(!t)return;
-    var x=t.dataset.fx+"%",y=t.dataset.fy+"%";
-    finger.style.left="82%";finger.style.top="88%";
-    ripple.style.left=x;ripple.style.top=y;
-    finger.classList.remove("tap");ripple.classList.remove("go");
-    void finger.offsetWidth;
-    requestAnimationFrame(function(){finger.style.left=x;finger.style.top=y;
-      finger.classList.add("tap");ripple.classList.add("go");});
-  }
-  function show(n){
-    i=Math.max(0,Math.min(scenes.length-1,n));
-    scenes.forEach(function(sc,k){sc.classList.toggle("on",k===i);});
-    bars.forEach(function(b,k){b.className=k<i?"done":(k===i?"now":"");
-      if(k===i){var f=b.querySelector("b");f.style.animation="none";void f.offsetWidth;f.style.animation="";}});
-    cap.textContent=scenes[i].dataset.cap; sub.textContent=scenes[i].dataset.sub;
-    next.textContent=i===scenes.length-1?"Start Shopping →":"Next →";
-    place(); restart();
-  }
-  function restart(){clearTimeout(timer); if(playing&&box.classList.contains("open"))
-    timer=setTimeout(function(){ if(i<scenes.length-1)show(i+1); },3200);}
-  function open(){
-    lastFocus=document.activeElement; box.classList.add("open");
-    document.body.style.overflow="hidden"; playing=true; box.classList.remove("paused");
-    play.textContent="❚❚"; play.setAttribute("aria-label","Pause tutorial");
-    show(0); document.getElementById("tutSkip").focus();
-  }
-  function close(shop){
-    seen(); clearTimeout(timer); box.classList.remove("open");
-    document.body.style.overflow="";
-    if(shop) location.hash="#/shop";
-    else if(lastFocus&&lastFocus.focus) lastFocus.focus();
-  }
-  document.getElementById("tutSkip").addEventListener("click",function(){close(false);});
-  next.addEventListener("click",function(){ if(i<scenes.length-1)show(i+1); else close(true); });
-  play.addEventListener("click",function(){
-    playing=!playing; box.classList.toggle("paused",!playing);
-    play.textContent=playing?"❚❚":"▶"; play.setAttribute("aria-label",playing?"Pause tutorial":"Play tutorial");
-    if(playing)restart(); else clearTimeout(timer);
-  });
-  document.addEventListener("click",function(e){
-    var b=e.target.closest&&e.target.closest("[data-watch-tutorial]");
-    if(b){e.preventDefault();open();}
-  });
-  document.addEventListener("keydown",function(e){
-    if(e.key==="Escape"&&box.classList.contains("open"))close(false);});
-  window.jblinkWatchTutorial=open;
-  var first=false; try{first=localStorage.getItem("jblink_video_tutorial_seen")!=="1";}catch(e){first=true;}
-  var h=(location.hash||"").toLowerCase();
-  if(h.indexOf("#/howto")===0){ history.replaceState(null,"","#/home"); open(); }
-  else if(first && h.indexOf("#/admin")!==0){ open(); }
-})();
-</script>
-</body></html>");
+  w.document.write("<html><head><title>"+esc(title)+"</title><style>body{font-family:Arial,sans-serif;color:#111;padding:24px}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:13px}img{width:64px;height:64px;object-fit:cover}@media print{button{display:none}}</style></head><body><h1>JBLINK Footies</h1><div>"+esc(title)+" · "+new Date().toLocaleString("en-NG")+"</div>"+body+"<p>Big Tree Junction, Opp. Chicken Republic, Iwofe Road, Rumuolumeni, Port Harcourt · 0802 434 7260 · 0704 379 7948</p><button onclick='window.print()'>Print</button></body></html>");
   w.document.close(); w.focus(); setTimeout(function(){w.print();},400);
 }
 function printCatalogue(){
@@ -3437,6 +3364,79 @@ window.addEventListener("hashchange", route);
 route();
 restoreJblinkSession();
 probeSupabase();
+</script>
+
+<script>
+/* First-open animated VIDEO tutorial: finger taps the exact buttons. */
+(function(){
+  var box=document.getElementById("tutVideo"); if(!box) return;
+  var scenes=[].slice.call(box.querySelectorAll(".tut-scene"));
+  var bars=[].slice.call(box.querySelectorAll(".tut-progress i"));
+  var finger=document.getElementById("tutFinger"), ripple=document.getElementById("tutRipple");
+  var cap=document.getElementById("tutCap"), sub=document.getElementById("tutSub");
+  var next=document.getElementById("tutNext"), play=document.getElementById("tutPlay");
+  var i=0,timer=null,playing=true,lastFocus=null;
+  var logo=document.getElementById("tutLogo"); if(logo&&window.LOGO_IMG)logo.src=window.LOGO_IMG;
+  box.querySelectorAll("[data-tutpic]").forEach(function(el){
+    var id=parseInt(el.dataset.tutpic,10)||0;
+    if(window.SHEETS&&SHEETS[0]){el.style.backgroundImage="url("+SHEETS[0]+")";el.style.backgroundSize="500% 500%";
+      el.style.backgroundPosition=((id%5)*25)+"% "+(Math.floor(id/5)*25)+"%";}
+  });
+  function seen(){try{localStorage.setItem("jblink_video_tutorial_seen","1");}catch(e){}}
+  function place(){
+    var t=scenes[i].querySelector(".tut-target");
+    finger.style.display=t?"block":"none"; ripple.style.display=t?"block":"none";
+    if(!t)return;
+    var x=t.dataset.fx+"%",y=t.dataset.fy+"%";
+    finger.style.left="82%";finger.style.top="88%";
+    ripple.style.left=x;ripple.style.top=y;
+    finger.classList.remove("tap");ripple.classList.remove("go");
+    void finger.offsetWidth;
+    requestAnimationFrame(function(){finger.style.left=x;finger.style.top=y;
+      finger.classList.add("tap");ripple.classList.add("go");});
+  }
+  function show(n){
+    i=Math.max(0,Math.min(scenes.length-1,n));
+    scenes.forEach(function(sc,k){sc.classList.toggle("on",k===i);});
+    bars.forEach(function(b,k){b.className=k<i?"done":(k===i?"now":"");
+      if(k===i){var f=b.querySelector("b");f.style.animation="none";void f.offsetWidth;f.style.animation="";}});
+    cap.textContent=scenes[i].dataset.cap; sub.textContent=scenes[i].dataset.sub;
+    next.textContent=i===scenes.length-1?"Start Shopping →":"Next →";
+    place(); restart();
+  }
+  function restart(){clearTimeout(timer); if(playing&&box.classList.contains("open"))
+    timer=setTimeout(function(){ if(i<scenes.length-1)show(i+1); },3200);}
+  function open(){
+    lastFocus=document.activeElement; box.classList.add("open");
+    document.body.style.overflow="hidden"; playing=true; box.classList.remove("paused");
+    play.textContent="❚❚"; play.setAttribute("aria-label","Pause tutorial");
+    show(0); document.getElementById("tutSkip").focus();
+  }
+  function close(shop){
+    seen(); clearTimeout(timer); box.classList.remove("open");
+    document.body.style.overflow="";
+    if(shop) location.hash="#/shop";
+    else if(lastFocus&&lastFocus.focus) lastFocus.focus();
+  }
+  document.getElementById("tutSkip").addEventListener("click",function(){close(false);});
+  next.addEventListener("click",function(){ if(i<scenes.length-1)show(i+1); else close(true); });
+  play.addEventListener("click",function(){
+    playing=!playing; box.classList.toggle("paused",!playing);
+    play.textContent=playing?"❚❚":"▶"; play.setAttribute("aria-label",playing?"Pause tutorial":"Play tutorial");
+    if(playing)restart(); else clearTimeout(timer);
+  });
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-watch-tutorial]");
+    if(b){e.preventDefault();open();}
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&box.classList.contains("open"))close(false);});
+  window.jblinkWatchTutorial=open;
+  var first=false; try{first=localStorage.getItem("jblink_video_tutorial_seen")!=="1";}catch(e){first=true;}
+  var h=(location.hash||"").toLowerCase();
+  if(h.indexOf("#/howto")===0){ history.replaceState(null,"","#/home"); open(); }
+  else if(first && h.indexOf("#/admin")!==0){ open(); }
+})();
 </script>
 
 <script id="jblink-premium-v22-js">
