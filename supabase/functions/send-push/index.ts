@@ -77,7 +77,7 @@ async function emailJblinkOrder(r: any): Promise<{ email: string; email_admin: s
   // 1) Admin email: somebody has ordered — confirm it.
   const email_admin = await sendResend(key, from, adminTo,
     `Order from ${who} — JBLINK, please confirm order ${ref}${r.total_text ? " — " + r.total_text : ""}`,
-    `JBLINK, please confirm order.\n\nOrder from ${who}.\n\n${orderText}\n\nOpen JBLINK Admin: https://evansdevhq.github.io/jblink/#/admin`);
+    `JBLINK, please confirm order.\n\nOrder from ${who}.\n\n${orderText}\n\nOpen JBLINK Admin: https://jblinkfooties.com.ng/#/admin`);
   // 2) Customer email: JBLINK has received your order.
   const custTo = customerEmailOf(r);
   const email_customer = custTo ? await sendResend(key, from, custTo,
@@ -130,7 +130,7 @@ async function recipientsFor(table: string, r: any): Promise<{ ids: string[]; pa
     return { ids, app: "jblink", urgency: "high", ttl: 86400, payload: {
       type: "order", title: `Order from ${r.customer_name || "a customer"}`,
       body: `JBLINK, please confirm order · Order ${ref}${total}. Tap to open JBLINK Admin.`,
-      tag: `jblink-order-${r.id}`, url: "https://evansdevhq.github.io/jblink/#/admin",
+      tag: `jblink-order-${r.id}`, url: "https://jblinkfooties.com.ng/#/admin",
       customerName: r.customer_name || "", ref } };
   }
   return null;
@@ -192,7 +192,7 @@ Deno.serve(async (req) => {
       const result = await sendToUsers([user.id], isJblink ? {
         type: "order", title: "Order from Test Customer",
         body: "JBLINK, please confirm order — test alert. Closed-app order pop-ups are working on this phone.",
-        tag: "jblink-order-test", url: "https://evansdevhq.github.io/jblink/#/admin",
+        tag: "jblink-order-test", url: "https://jblinkfooties.com.ng/#/admin",
       } : {
         type: "test", title: "Sanewise push test",
         body: "Closed-app notifications are working on this phone.",

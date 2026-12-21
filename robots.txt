@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /supabase/
+Disallow: /ADMIN-LOGINS.md
+Disallow: /BROWSER-SUPABASE-STEPS.md
+
+Sitemap: https://jblinkfooties.com.ng/sitemap.xml
