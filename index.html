@@ -244,6 +244,27 @@ nav.main a:hover,nav.main a.on{background:rgba(255,255,255,.13);color:#fff}
 .admin-help{font-size:1.02rem;line-height:1.6;color:#c6cede;margin:0 0 16px}
 .admin-actions .btn{min-height:56px;font-size:1rem}
 
+/* First-timer tutorial */
+.guide-card{background:linear-gradient(150deg,#fff,#fff8e8);border:2px solid var(--gold);border-radius:24px;padding:24px;box-shadow:var(--shadow)}
+.guide-card h2{color:#071633;font-size:clamp(1.7rem,5vw,2.5rem);margin:8px 0}
+.guide-card>p{color:#40506a;line-height:1.7;font-size:1.05rem;margin:0 0 18px}
+.guide-steps{display:grid;gap:12px;margin:18px 0}
+@media(min-width:760px){.guide-steps{grid-template-columns:repeat(2,1fr)}}
+.guide-step{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:18px}
+.guide-step .n{flex:none;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#231a05;font-size:1.25rem;font-weight:900;display:grid;place-items:center}
+.guide-step h3{color:#071633;font-size:1.25rem;margin:2px 0 6px}
+.guide-step p{color:#40506a;line-height:1.65;margin:0;font-size:1rem}
+.guide-actions{display:grid;gap:12px;margin-top:18px}
+@media(min-width:640px){.guide-actions{grid-template-columns:1fr 1fr}}
+.guide-actions .btn{min-height:62px;font-size:1.08rem;width:100%}
+.guide-note{background:#e9f7ee;border:1.5px solid #8fd0a5;color:#0f4d28;border-radius:16px;padding:16px 18px;line-height:1.65;font-weight:700;margin-top:16px}
+.guide-strip{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#fff8e8;border:1.5px solid var(--gold);border-radius:18px;padding:16px;margin-bottom:20px;color:#071633}
+.guide-strip b{font-size:1.05rem}.guide-strip .btn{min-height:54px}
+.first-steps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+@media(min-width:760px){.first-steps{grid-template-columns:repeat(4,1fr)}}
+.first-steps span{background:#071633;color:#fff;border-radius:16px;padding:16px 12px;text-align:center;font-weight:800;line-height:1.45}
+.first-steps b{display:block;color:var(--gold2);font-size:1.35rem;margin-bottom:5px}
+
 .preview-img{width:120px;height:120px;object-fit:cover;border-radius:14px;border:1px solid var(--line);margin-top:10px}
 footer{background:var(--navy);color:#cdd9ee;margin-top:10px;border-top:3px solid var(--gold)}
 footer .cols{display:grid;gap:30px;padding-top:44px;padding-bottom:30px}
@@ -470,7 +491,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
       <span><b>JBLINK</b><small>Footies · Your Satisfaction Our Priority</small></span>
     </a>
     <nav class="main" aria-label="Main">
-      <a href="#/home" data-nav="home">Home</a><a href="#/shop" data-nav="shop">Shop</a>
+      <a href="#/home" data-nav="home">Home</a><a href="#/shop" data-nav="shop">Shop</a><a href="#/howto" data-nav="howto">How to Order</a>
       <a href="#/men" data-nav="men">Men</a><a href="#/women" data-nav="women">Women</a>
       <a href="#/custom" data-nav="custom">Custom Order</a>
       <a href="#/refurbishing" data-nav="refurbishing">Refurbishing</a>
@@ -482,7 +503,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">☰</button>
   </div>
   <div class="drawer" id="drawer">
-    <a href="#/home">Home</a><a href="#/shop">Shop All Styles</a><a href="#/men">Men</a>
+    <a href="#/home">Home</a><a href="#/howto">First Time? How to Order</a><a href="#/shop">Shop All Styles</a><a href="#/men">Men</a>
     <a href="#/women">Women</a><a href="#/custom">Custom Order</a>
     <a href="#/refurbishing">Footwear Refurbishing</a><a href="#/reviews">Reviews &amp; Testimonies</a>
     <a href="#/complaints">Complaints</a><a href="#/about">About JBLINK</a><a href="#/contact">Contact</a>
@@ -501,6 +522,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
       <div class="hero-cta">
         <a class="btn btn-gold" href="#/shop">Shop Now</a>
         <a class="btn btn-wa" href="#/shop">Order Online</a>
+        <a class="btn btn-outline-light" href="#/howto">First Time? How to Order</a>
       </div>
       <div class="trust">
         <span><i>✓</i> 100% Handmade</span><span><i>✓</i> Custom Sizes 37–46</span>
@@ -515,6 +537,12 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
     </div>
   </div></div>
   <div class="strip"><div class="wrap"><span>Pam Slides</span><span>Cross Slides</span><span>Half-Cut Shoes</span><span>Loafers</span><span>Footwear Refurbishing</span></div></div>
+  <section class="block" style="padding-bottom:6px"><div class="wrap"><div class="guide-card">
+    <div class="eyebrow">Welcome to JBLINK</div><h2>First time here? Ordering is easy.</h2>
+    <p>Follow these four simple steps. You do not need to leave this website to order.</p>
+    <div class="first-steps"><span><b>1</b>Choose a style</span><span><b>2</b>Select your size</span><span><b>3</b>Tap Order</span><span><b>4</b>Fill your details</span></div>
+    <div class="guide-actions"><a class="btn btn-gold" href="#/shop">Start Shopping</a><a class="btn btn-blue" href="#/howto">See Full Tutorial</a></div>
+  </div></div></section>
   <section class="block"><div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">Collections</div><h2>Shop by category</h2></div>
     <a class="link-arrow" href="#/shop">View all styles →</a></div>
@@ -547,6 +575,27 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
 <section class="view" id="view-collection"></section>
 <!-- PRODUCT -->
 <section class="view" id="view-product"><div class="wrap" id="productWrap"></div></section>
+
+<!-- HOW TO ORDER -->
+<section class="view" id="view-howto">
+  <div class="page-head"><div class="wrap"><button type="button" class="page-back" data-back>← Back</button>
+    <div class="eyebrow">First-Time Tutorial</div><h1>How to order from JBLINK</h1>
+    <p>New here? Follow the steps below slowly. Each button is big and easy to tap on your phone.</p></div></div>
+  <section class="block"><div class="wrap narrow" style="max-width:900px">
+    <div class="guide-steps">
+      <div class="guide-step"><span class="n">1</span><div><h3>Choose your style</h3><p>Tap <strong>Shop</strong>, <strong>Men</strong> or <strong>Women</strong> below. Tap the picture of the Pam slides, cross slides, half-cut shoes or loafers you like.</p></div></div>
+      <div class="guide-step"><span class="n">2</span><div><h3>Select colour and size</h3><p>On the product page, tap your colour if shown, then tap your size. Men: 40–46. Women: 37–42. Use <strong>+</strong> if you want more than one pair.</p></div></div>
+      <div class="guide-step"><span class="n">3</span><div><h3>Tap the green Order button</h3><p>For one style, tap <strong>Order</strong>. If you want different styles, tap <strong>Add to Cart</strong> for each one, then open <strong>Cart</strong> below.</p></div></div>
+      <div class="guide-step"><span class="n">4</span><div><h3>Check your order</h3><p>Confirm the style, size and quantity are correct. You can change the size, add more, reduce, or remove an item before you finish.</p></div></div>
+      <div class="guide-step"><span class="n">5</span><div><h3>Fill your details</h3><p>Write your full name, phone number, email address and delivery address carefully. Add a note if you need it before a special date.</p></div></div>
+      <div class="guide-step"><span class="n">6</span><div><h3>Tap Order once and wait</h3><p>Tap the big green <strong>Order</strong> button once. Wait for the <strong>“Order received”</strong> message on your screen. Do not tap many times.</p></div></div>
+    </div>
+    <div class="guide-note">After your order, Joshua will confirm the final price, production time and delivery with you. No payment until you agree. WhatsApp is only for customer care or complaints — your order stays here on the website.</div>
+    <div class="guide-card" style="margin-top:18px"><div class="eyebrow">Need a special style?</div><h2>Custom order or refurbishing</h2><p>If you have a picture of a style you want, use Custom Order. If your old pair needs repair and fresh finishing, use Refurbishing.</p>
+    <div class="guide-actions"><a class="btn btn-gold" href="#/custom">Custom Order</a><a class="btn btn-blue" href="#/refurbishing">Refurbishing</a></div></div>
+    <div class="guide-actions"><a class="btn btn-gold" href="#/shop">Start Shopping Now</a><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/2348024347260?text=Hello%20JBLINK%20Footies%20customer%20care%2C%20I%20need%20help%20ordering.">Customer Care Help</a></div>
+  </div></section>
+</section>
 
 <!-- CUSTOM ORDER -->
 <section class="view" id="view-custom">
@@ -1019,7 +1068,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
     </div>
     <div><h4>Shop</h4>
       <a href="#/shop">All Styles</a><a href="#/men">Men</a><a href="#/women">Women</a>
-      <a href="#/custom">Custom Order</a><a href="#/refurbishing">Refurbishing</a>
+      <a href="#/howto">How to Order</a><a href="#/custom">Custom Order</a><a href="#/refurbishing">Refurbishing</a>
       <a href="#/reviews">Reviews</a><a href="#/complaints">Complaints</a></div>
     <div><h4>Contact</h4>
       <a href="tel:+2348024347260">0802 434 7260</a><a href="tel:+2347043797948">0704 379 7948</a>
@@ -1270,6 +1319,7 @@ function renderCollection(mode, params){
     '<div class="page-head"><div class="wrap"><button type="button" class="page-back" data-back>← Back</button>' +
     '<div class="eyebrow">JBLINK Footies</div><h1>' + t[0] + '</h1><p>' + t[1] + '</p></div></div>' +
     '<section class="block"><div class="wrap">' +
+    '<div class="guide-strip"><span><b>First time here?</b><br>Tap a picture, choose your size, then tap Order.</span><a class="btn btn-gold" href="#/howto">How to Order</a></div>' +
     '<div class="tools">' +
       '<div class="field"><label for="colSearch">Search styles</label><input id="colSearch" placeholder="Search e.g. cross slides, JB-003…" value="' + esc(colState.q) + '"></div>' +
       '<div class="field"><label for="colColour">Colour</label><select id="colColour"><option>All</option>' +
@@ -1373,6 +1423,7 @@ function renderProduct(id){
     '<div class="cta"><button type="button" class="btn btn-gold" id="pdAddCart">Add to Cart</button>' +
     '<button type="button" class="btn btn-wa" id="pdOrder">Order</button>' +
     '<a class="btn btn-ghost" href="#/custom">Customise This Style</a></div>' +
+    '<p style="margin:14px 0 0"><a href="#/howto" style="color:var(--blue);font-weight:900">First time ordering? Tap here for the simple tutorial →</a></p>' +
     '<div class="facts">' +
       '<div class="fact"><b>100% Handmade</b><span>Cut, stitched and finished by hand in Port Harcourt.</span></div>' +
       '<div class="fact"><b>Custom sizes</b><span>Men 40–46 · Women 37–42, made for your feet.</span></div>' +
@@ -2386,7 +2437,7 @@ function renderCart(){
   if (!cart.length){
     $("cartItems").innerHTML = '<div class="empty"><h3>Your cart is empty</h3>' +
       '<p>Add handmade styles from the shop — choose size and quantity for each pair, then checkout once.</p>' +
-      '<a class="btn btn-gold" href="#/shop" style="margin-top:14px">Shop the Collection</a></div>';
+      '<a class="btn btn-gold" href="#/shop" style="margin-top:14px">Shop the Collection</a> <a class="btn btn-blue" href="#/howto" style="margin-top:14px">How to Order</a></div>';
     $("cartCheckout").hidden = true;
     return;
   }
@@ -3036,12 +3087,12 @@ function probeSupabase(){
 /* ================= ROUTER (history — back button stays in app) ================= */
 var TITLES = { home: "Jblink — JBLINK Footies · Handmade Leather Footwear",
   shop: "Shop All Styles — Jblink", men: "Men's Collection — Jblink", women: "Women's Collection — Jblink",
-  custom: "Custom Order — Jblink", refurbishing: "Footwear Refurbishing — Jblink",
+  howto: "How to Order — Jblink", custom: "Custom Order — Jblink", refurbishing: "Footwear Refurbishing — Jblink",
   reviews: "Reviews & Testimonies — Jblink", complaints: "Complaints — Jblink",
   about: "About JBLINK Footies", contact: "Contact — Jblink", login: "Login — Jblink",
   register: "Create Account — Jblink", verify: "Verify Email — Jblink", profile: "My Profile — Jblink",
   orders: "My Orders — Jblink", cart: "My Cart — Jblink", admin: "Admin Dashboard — Jblink", install: "Install Jblink App" };
-var PAGES = ["home","shop","men","women","product","custom","refurbishing","reviews","complaints",
+var PAGES = ["home","shop","men","women","product","howto","custom","refurbishing","reviews","complaints",
   "about","contact","login","register","verify","profile","orders","cart","admin","install"];
 var navDepth = 0, prevPage = "", scrollMem = {}, lastKey = "";
 function parseHash(){
