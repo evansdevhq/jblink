@@ -638,25 +638,63 @@ footer{border-top:1px solid var(--hair);background:radial-gradient(800px 360px a
 <style id="jblink-commerce-skin">
 :root{--acc:#f97316;--acc2:#ea580c;--teal:#0d9488;--ink2:#0f172a}
 body{background:#f4f6fb}
-.jb-topbar{background:linear-gradient(90deg,#0f172a,#134e4a);color:#fff;font-size:12.5px;padding:7px 16px;text-align:center}
-.jb-topbar b{color:#fdba74}
-header{background:rgba(255,255,255,.97)!important;color:#0f172a!important;box-shadow:0 2px 18px rgba(15,23,42,.10)}
-header .brand b{color:#0f172a}header .brand small{color:#ea580c}
+.jb-topbar{background:linear-gradient(90deg,#082f2e,#0f3d3a 55%,#134e4a);color:#fff;font-size:14px;line-height:1.35;padding:9px 16px;text-align:left;font-weight:600}
+.jb-topbar b{color:#fdba74;font-weight:900}
+header{position:sticky;top:0;z-index:60;background:#fff!important;color:#0f172a!important;box-shadow:0 2px 18px rgba(15,23,42,.08)}
+header .hbar{display:flex;align-items:center;gap:14px;padding-top:14px;padding-bottom:10px}
+header .brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+header .brand img{width:58px;height:58px;object-fit:contain;border-radius:16px;background:linear-gradient(135deg,#fbbf24,#f97316);padding:5px;box-shadow:0 8px 20px rgba(249,115,22,.28)}
+.jb-brand-text{display:flex;flex-direction:column;line-height:1}
+.jb-brand-text b{color:#f97316!important;font-size:30px;font-weight:900;letter-spacing:-.03em}
+.jb-brand-text small{color:#334155!important;font-size:12px;font-weight:800;letter-spacing:.42em;margin-top:4px}
 header nav.main a{color:#334155}header nav.main a:hover{color:#ea580c}
-.jb-search{display:flex;max-width:760px;margin:0 auto 12px;padding:0 16px}
-.jb-search input{flex:1;min-width:0;border:2px solid #0f172a;border-right:0;border-radius:999px 0 0 999px;padding:11px 16px;font:inherit;outline:0}
-.jb-search button{background:#0f172a;color:#fff;border:0;border-radius:0 999px 999px 0;padding:0 22px;font-weight:800;cursor:pointer}
+header .h-ico{color:#0f172a;width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;position:relative}
+header .h-ico svg{width:29px;height:29px}
+header .h-ico[href="#/profile"]{color:#2563eb}.jb-orders-ico{color:#b45309!important}
+header .h-wa{display:none!important}
+.jb-search{display:flex;max-width:1240px;margin:2px auto 14px;padding:0 16px}
+.jb-search input{flex:1;min-width:0;border:2.5px solid #0f172a;border-right:0;border-radius:999px 0 0 999px;padding:14px 20px;font:inherit;font-size:17px;outline:0;background:#fff}
+.jb-search button{background:#0f172a;color:#fff;border:0;border-radius:0 999px 999px 0;padding:0 30px;font-size:17px;font-weight:900;cursor:pointer}
 .jb-cats{background:#0f172a;overflow-x:auto;scrollbar-width:none}
-.jb-cats .wrap{display:flex;gap:4px}
-.jb-cats a{color:#e2e8f0;padding:11px 14px;font-size:13.5px;font-weight:700;white-space:nowrap;text-decoration:none;border-bottom:3px solid transparent}
+.jb-cats::-webkit-scrollbar{display:none}
+.jb-cats .wrap{display:flex;gap:6px;max-width:1240px;margin:auto;padding:0 10px}
+.jb-cats a{color:#e2e8f0;padding:13px 15px;font-size:15px;font-weight:800;white-space:nowrap;text-decoration:none;border-bottom:3px solid transparent}
 .jb-cats a:hover{color:#fff;border-color:#f97316}
-.hero{margin:18px auto;max-width:1240px;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.12)}
-.btn-gold{background:linear-gradient(135deg,#f97316,#ea580c)!important;color:#fff!important;box-shadow:0 10px 22px rgba(249,115,22,.35)!important}
-.card{border-radius:16px!important;box-shadow:0 10px 30px rgba(15,23,42,.08)!important}
+.hero{position:relative;margin:22px auto;max-width:1240px;min-height:520px;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 78% 42%,#991b1b 0,#7f1d1d 38%,#450a0a 100%)!important;box-shadow:0 16px 38px rgba(69,10,10,.22)}
+.hero .hero-grid{display:block;position:relative;z-index:2;padding:54px 58px;max-width:640px}
+.hero .hero-logo{display:none!important}
+.hero .carousel{position:absolute;inset:0 0 0 38%;z-index:1}
+.hero .carousel img,.hero #carSlides,.hero .car-slide{width:100%;height:100%;object-fit:cover}
+.hero .carousel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#450a0a 0%,rgba(69,10,10,.55) 28%,rgba(69,10,10,0) 62%)}
+.hero .car-btn{z-index:4}.hero .car-dots{z-index:4;left:58px;right:auto;bottom:28px}
+.jb-hero-pill{display:inline-block;background:#f97316;color:#fff!important;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.14em}
+.hero h1{color:#fff;font-size:clamp(44px,6vw,76px);line-height:.98;letter-spacing:-.04em;margin:22px 0 18px}
+.hero h1 em{color:#fff;font-style:normal}
+.hero .lead{color:#fee2e2;font-size:20px;line-height:1.45;max-width:520px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn-gold{background:linear-gradient(135deg,#fb923c,#f97316)!important;color:#fff!important;border-radius:999px!important;padding:16px 30px!important;font-weight:900;box-shadow:0 12px 26px rgba(249,115,22,.38)!important}
+.hero .btn-wa,.hero .btn-outline-light{border-radius:999px!important;padding:15px 24px!important}
+.hero .trust{display:flex;gap:14px;flex-wrap:wrap;color:#fecaca;margin-top:26px;font-size:13px;font-weight:700}
+.card{border-radius:18px!important;box-shadow:0 10px 30px rgba(15,23,42,.08)!important}
 .card:hover{transform:translateY(-4px)}
-.eyebrow{color:#ea580c!important}
-.strip{background:linear-gradient(90deg,#7c2d12,#f97316)!important;color:#fff!important}
-@media(max-width:760px){.hero{margin:12px;border-radius:18px}.jb-search button{padding:0 16px}}
+.eyebrow{color:#ea580c!important}.jb-hero-pill{color:#fff!important}
+@media(max-width:760px){
+ .jb-topbar{font-size:15px;padding:10px 14px}
+ header .hbar{gap:6px;padding:12px 14px 8px}
+ header .brand img{width:52px;height:52px;border-radius:15px}
+ .jb-brand-text b{font-size:27px}.jb-brand-text small{font-size:10.5px;letter-spacing:.38em}
+ header nav.main{display:none!important}
+ header .h-ico{width:36px;height:36px}header .h-ico svg{width:27px;height:27px}
+ .jb-search{padding:0 14px;margin-bottom:12px}.jb-search input{padding:13px 16px;font-size:16px}.jb-search button{padding:0 22px;font-size:16px}
+ .jb-cats a{padding:12px 13px;font-size:15px}
+ .hero{margin:16px 14px;min-height:500px;border-radius:24px}
+ .hero .hero-grid{padding:38px 28px 74px;max-width:100%}
+ .hero .carousel{inset:0;opacity:.92}
+ .hero .carousel::after{background:linear-gradient(90deg,rgba(69,10,10,.94) 0%,rgba(127,29,29,.78) 52%,rgba(127,29,29,.18) 100%)}
+ .hero h1{font-size:52px}.hero .lead{font-size:18px;max-width:88%}
+ .hero .car-dots{left:28px;bottom:24px}
+ .hero .trust{display:none}
+}
 </style>
 </head>
 <body>
@@ -728,12 +766,12 @@ header nav.main a{color:#334155}header nav.main a:hover{color:#ea580c}
   <div class="tut-controls"><button type="button" id="tutPlay" aria-label="Pause tutorial">❚❚</button>
     <button type="button" id="tutNext">Next →</button></div>
 </div>
-<div class="jb-topbar">🚚 <b>Handmade to your size</b> · Pam slides &amp; half-cut shoes · Port Harcourt · Nationwide delivery</div>
+<div class="jb-topbar">🚚 <b>Free Delivery</b> within Iwofe Rumuolumeni</div>
 <header>
   <div class="wrap hbar">
     <a class="brand" href="#/home" aria-label="Jblink home">
       <img data-logo alt="JBLINK Footies logo">
-      <span><b>JBLINK</b><small>Footies · Your Satisfaction Our Priority</small></span>
+      <span class="jb-brand-text"><b>JBLINK</b><small>FOOTIES</small></span>
     </a>
     <nav class="main" aria-label="Main">
       <a href="#/home" data-nav="home">Home</a><a href="#/shop" data-nav="shop">Shop</a><a href="#" data-watch-tutorial>▶ Watch How to Order</a>
@@ -743,11 +781,12 @@ header nav.main a{color:#334155}header nav.main a:hover{color:#ea580c}
       <a href="#/about" data-nav="about">About</a><a href="#/contact" data-nav="contact">Contact</a>
     </nav>
     <a class="btn btn-wa h-wa" target="_blank" rel="noopener" href="https://wa.me/2348024347260?text=Hello%20JBLINK%20Footies%20customer%20care%2C%20I%20need%20help."><span>Customer Care</span></a>
+    <a class="h-ico jb-orders-ico" href="#/orders" aria-label="My orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></a>
     <a class="h-ico" href="#/cart" aria-label="My cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg><span class="cart-badge" data-cart-badge hidden>0</span></a>
     <a class="h-ico" href="#/profile" aria-label="My account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></a>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">☰</button>
   </div>
-  <form class="jb-search" id="jbSearch"><input id="jbSearchInput" placeholder="Search Pam slides, half-cut shoes, loafers…" aria-label="Search JBLINK footwear"><button type="submit">Search</button></form>
+  <form class="jb-search" id="jbSearch"><input id="jbSearchInput" placeholder="Search Pam slides, half-cut shoes, loafers" aria-label="Search JBLINK footwear"><button type="submit">Search</button></form>
   <div class="drawer" id="drawer">
     <a href="#/home">Home</a><a href="#" data-watch-tutorial>▶ Watch How to Order</a><a href="#/shop">Shop All Styles</a><a href="#/men">Men</a>
     <a href="#/women">Women</a><a href="#/custom">Custom Order</a>
@@ -757,17 +796,17 @@ header nav.main a{color:#334155}header nav.main a:hover{color:#ea580c}
     <a href="#/install">Install Jblink App</a>
   </div>
 </header>
-<nav class="jb-cats" aria-label="Footwear categories"><div class="wrap"><a href="#/shop">☰ All Footwear</a><a href="#/shop">Pam Slides</a><a href="#/shop">Cross Slides</a><a href="#/shop">Woven Slides</a><a href="#/shop">Half-Cut Shoes</a><a href="#/shop">Loafers</a><a href="#/men">Men</a><a href="#/women">Women</a><a href="#/custom">Custom Order</a><a href="#/refurbishing">Refurbishing</a></div></nav>
+<nav class="jb-cats" aria-label="Footwear categories"><div class="wrap"><a href="#/shop">☰ All Footwear</a><a href="#/shop">👞 Pam Slides</a><a href="#/shop">🩴 Cross Slides</a><a href="#/shop">🧶 Woven Slides</a><a href="#/shop">👟 Half-Cut Shoes</a><a href="#/shop">👞 Loafers</a><a href="#/men">Men</a><a href="#/women">Women</a><a href="#/custom">Custom Order</a><a href="#/refurbishing">Refurbishing</a></div></nav>
 <main id="app">
 <section class="view" id="view-home">
   <div class="hero"><div class="wrap hero-grid">
     <div class="hero-copy">
       <img data-logo alt="JBLINK Footies logo" class="hero-logo">
-      <div class="eyebrow">Handmade Leather Footwear · Port Harcourt</div>
-      <h1>Handmade leather.<br><em>Built to last.</em></h1>
-      <p class="lead">Modern handmade Pam slides, cross slides, woven and suede slides, half-cut shoes and loafers — crafted in real leather and made to your exact size. Pick your style, order here on the website, step out in confidence.</p>
+      <div class="eyebrow jb-hero-pill">HANDMADE FOOTWEAR · PORT HARCOURT</div>
+      <h1>Step sharp,<br><em>walk proud.</em></h1>
+      <p class="lead">Fresh handmade Pam slides, half-cut shoes and loafers, made to your exact size in real leather.</p>
       <div class="hero-cta">
-        <a class="btn btn-gold" href="#/shop">Shop Now</a>
+        <a class="btn btn-gold" href="#/shop">Shop Footwear →</a>
         <a class="btn btn-wa" href="#/shop">Order Online</a>
         <button type="button" class="btn btn-outline-light" data-watch-tutorial>▶ Watch How to Order</button>
       </div>
@@ -783,7 +822,6 @@ header nav.main a{color:#334155}header nav.main a:hover{color:#ea580c}
       <div class="car-dots" id="carDots"></div>
     </div>
   </div></div>
-  <div class="strip"><div class="wrap"><span>Pam Slides</span><span>Cross Slides</span><span>Half-Cut Shoes</span><span>Loafers</span><span>Footwear Refurbishing</span></div></div>
   <section class="block"><div class="wrap">
     <div class="sec-head"><div><div class="eyebrow">Collections</div><h2>Shop by category</h2></div>
     <a class="link-arrow" href="#/shop">View all styles →</a></div>
@@ -1284,7 +1322,7 @@ header nav.main a{color:#334155}header nav.main a:hover{color:#ea580c}
   <div class="wrap cols">
     <div>
       <div class="f-brand"><img data-logo alt="JBLINK Footies logo" loading="lazy">
-        <span><b>JBLINK</b><small>Footies · Your Satisfaction Our Priority</small></span></div>
+        <span class="jb-brand-text"><b>JBLINK</b><small>FOOTIES</small></span></div>
       <p>Modern handmade leather Pam slides, cross slides, half-cut shoes and loafers, plus footwear refurbishing — produced to order in Port Harcourt, delivered nationwide.</p>
     </div>
     <div><h4>Shop</h4>
