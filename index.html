@@ -1313,6 +1313,7 @@ body::after{pointer-events:none!important}
           <div class="field"><label for="kPhone">Phone number</label><input id="kPhone" type="tel" autocomplete="tel" required placeholder="e.g. 0803 000 0000"></div>
           <div class="field full"><label for="kEmail">Email address</label><input id="kEmail" type="email" autocomplete="email" required placeholder="For your order confirmation email"></div>
           <div class="field full"><label>Delivery address</label><div id="kAddrBox"></div></div>
+          <div class="field full"><label for="kPickup">Pickup junction in Port Harcourt</label><select id="kPickup"><option selected>Rumuolumeni / Iwofe (JBLINK base)</option><option>Rumuola</option><option>Rumuokoro</option><option>Rumuigbo</option><option>Rumudara / Rumuodara</option><option>Choba</option><option>Alakahia</option><option>Igwuruta</option><option>Omagwa</option><option>Eleme Junction</option><option>Oil Mill</option><option>Garrison</option><option>Waterlines</option><option>Mile 1</option><option>Mile 3</option><option>Diobu</option><option>D/Line</option><option>GRA</option><option>Trans Amadi</option><option>Woji</option><option>Elekahia</option><option>Rumuomasi</option><option>Artillery</option><option>Rukpokwu</option><option>Eliozu</option><option>Nkpolu</option><option>Ozuoba</option><option>Ada George</option><option>Iwofe</option><option>Wimpey</option><option>Agip</option><option>Borokiri</option><option>Old GRA</option><option>Town</option><option>Big Tree Junction</option><option>Rumuokwuta</option><option>Rumueme</option><option>Rumuagholu</option><option>Rumuobiakani</option><option>Oginigba</option><option>Slaughter</option><option>YKC</option><option>Stadium Road</option><option>Bori Camp</option><option>Air Force</option><option>Eagle Island</option><option>Iloabuchi</option><option>Creek Road</option><option>Abuloma</option><option>Amadi Ama</option><option>Odili Road</option><option>Peter Odili</option><option>Sars Road</option><option>Airport Road</option><option>Obiri Ikwerre</option><option>Tank</option><option>Elimgbu</option><option>Eneka</option><option>Igbo Etche</option><option>Oyigbo</option><option>Akpajo</option><option>Refinery Junction</option><option>Elelenwo</option><option>Okuru</option><option>Ozuboko</option><option>Marine Base</option><option>Nkpogu</option><option>Ogbunabali</option><option>Rumuibekwe</option><option>Rumuoke</option><option>Mgbuoba</option><option>NTA</option><option>Ozuoba / NTA</option><option>Rumuekini</option><option>Aluu</option><option>Uniport</option><option>RSU</option><option>Mile 2</option><option>Mile 4</option><option>Ikwerre Road</option><option>UPE</option><option>School of Nursing</option><option>CFC</option><option>First Bank Bus Stop</option></select><small style="color:var(--muted)">Default is JBLINK base, Rumuolumeni / Iwofe. Admin will confirm your pickup junction.</small></div>
           <div class="field full"><label for="kNote">Note (optional)</label><input id="kNote" placeholder="e.g. Needed before month end"></div>
         </div>
         <div class="form-msg" id="checkoutMsg" role="status"></div>
@@ -2024,11 +2025,11 @@ function orderRowHTML(o, showCustomer){
     [o.style, o.size ? 'Size ' + o.size : '', o.qty && o.qty > 1 ? 'Qty ' + o.qty : '',
      o.price && o.price !== o.style ? o.price : ''].filter(Boolean).map(esc).join(' · ') +
     (showCustomer && o.customer ? '<br>' + esc(o.customer) : '') +
-    (showCustomer && o.customerEmail ? '<br>' + esc(o.customerEmail) : '') + '</span>' +
+    (showCustomer && o.customerEmail ? '<br>' + esc(o.customerEmail) : '') + (o.pickup_junction?'<br><strong>Pickup junction:</strong> '+esc(o.pickup_junction):'') + '</span>' +
     (showCustomer && o.details ? '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">View full order</summary><pre style="white-space:pre-wrap;font:inherit;font-size:.85rem;line-height:1.55">' + esc(o.details) + '</pre></details>' : '') +
     '</div>' +
     '<span class="order-date">' + esc(o.date) + '<br><span class="status-pill">' +
-    esc(trackLabel(o.status)) + '</span>'+(o.ref?'<br><a href="#/track">Track '+esc(o.ref)+'</a>':'')+'</span></div>'+(showCustomer&&o.rawId?'<div class="track-actions">'+TRACK_STATUSES.map(function(x){return '<button type="button" class="btn '+(trackCode(o.status)===x[0]?'btn-gold':'btn-ghost')+'" data-track-status="'+x[0]+'" data-order-id="'+o.rawId+'">'+esc(x[1])+'</button>';}).join('')+'</div>':'');
+    esc(trackLabel(o.status)) + '</span>'+(o.ref?'<br><a href="#/track">Track '+esc(o.ref)+'</a>':'')+'</span></div>'+(showCustomer&&o.rawId?'<div class="track-actions"><label style="width:100%"><strong>Confirm pickup junction</strong><select data-pickup-select="'+o.rawId+'" style="width:100%;min-height:52px;margin-top:6px">'+PH_JUNCTIONS.map(function(j){return '<option'+(j===(o.pickup_junction||PH_JUNCTIONS[0])?' selected':'')+'>'+esc(j)+'</option>';}).join('')+'</select></label>'+TRACK_STATUSES.map(function(x){return '<button type="button" class="btn '+(trackCode(o.status)===x[0]?'btn-gold':'btn-ghost')+'" data-track-status="'+x[0]+'" data-order-id="'+o.rawId+'">'+esc(x[1])+'</button>';}).join('')+'</div>':'');
 }
 function renderOrders(){
   var u = currentUser();
@@ -2073,7 +2074,8 @@ function trackCode(st){st=String(st||"new").toLowerCase();
  return TRACK_STATUSES.some(function(x){return x[0]===st;})?st:"received";}
 function trackLabel(st){var c=trackCode(st);return TRACK_STATUSES.filter(function(x){return x[0]===c;})[0][1];}
 function fmtTrackDate(v){return v?new Date(v).toLocaleString("en-NG",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}):"";}
-function pickupHTML(){return '<div class="pickup-card"><h3>Pickup location</h3><p><strong>JBLINK Footies</strong><br>Big Tree Junction, Opp. Chicken Republic, Iwofe Road, Rumuolumeni, Port Harcourt.</p><a class="btn btn-blue" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Big+Tree+Junction+Iwofe+Road+Rumuolumeni+Port+Harcourt">Get Directions</a></div>';}
+var PH_JUNCTIONS=["Rumuolumeni / Iwofe (JBLINK base)", "Rumuola", "Rumuokoro", "Rumuigbo", "Rumudara / Rumuodara", "Choba", "Alakahia", "Igwuruta", "Omagwa", "Eleme Junction", "Oil Mill", "Garrison", "Waterlines", "Mile 1", "Mile 3", "Diobu", "D/Line", "GRA", "Trans Amadi", "Woji", "Elekahia", "Rumuomasi", "Artillery", "Rukpokwu", "Eliozu", "Nkpolu", "Ozuoba", "Ada George", "Iwofe", "Wimpey", "Agip", "Borokiri", "Old GRA", "Town", "Big Tree Junction", "Rumuokwuta", "Rumueme", "Rumuagholu", "Rumuobiakani", "Oginigba", "Slaughter", "YKC", "Stadium Road", "Bori Camp", "Air Force", "Eagle Island", "Iloabuchi", "Creek Road", "Abuloma", "Amadi Ama", "Odili Road", "Peter Odili", "Sars Road", "Airport Road", "Obiri Ikwerre", "Tank", "Elimgbu", "Eneka", "Igbo Etche", "Oyigbo", "Akpajo", "Refinery Junction", "Elelenwo", "Okuru", "Ozuboko", "Marine Base", "Nkpogu", "Ogbunabali", "Rumuibekwe", "Rumuoke", "Mgbuoba", "NTA", "Ozuoba / NTA", "Rumuekini", "Aluu", "Uniport", "RSU", "Mile 2", "Mile 4", "Ikwerre Road", "UPE", "School of Nursing", "CFC", "First Bank Bus Stop"];
+function pickupHTML(junction){junction=junction||"Rumuolumeni / Iwofe (JBLINK base)";var q=encodeURIComponent(junction.replace(" (JBLINK base)","")+" Port Harcourt");return '<div class="pickup-card"><h3>Pickup location</h3><p><strong>Pickup junction: '+esc(junction)+'</strong><br>JBLINK base: Big Tree Junction, Opp. Chicken Republic, Iwofe Road, Rumuolumeni, Port Harcourt.</p><a class="btn btn-blue" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+q+'">Get Directions</a></div>';}
 function renderTracking(o){
  var cur=trackCode(o.status), hist=Array.isArray(o.tracking_history)?o.tracking_history:[];
  if(!hist.length)hist=[{status:"received",at:o.created_at}];
@@ -2085,10 +2087,10 @@ function renderTracking(o){
  var curIdx=steps.map(function(x){return x[0];}).indexOf(cur);
  $("trackResult").innerHTML='<div class="form-card"><div class="eyebrow">Tracking ID</div><h2>'+esc(o.order_ref||"")+'</h2>'+
   (o.total_text?'<p><strong>'+esc(o.total_text)+'</strong></p>':'')+
-  '<p><span class="status-pill">'+esc(trackLabel(cur))+'</span></p><ol class="track-timeline">'+
+  '<p><span class="status-pill">'+esc(trackLabel(cur))+'</span></p><p><strong>Pickup junction:</strong> '+esc(o.pickup_junction||"Rumuolumeni / Iwofe (JBLINK base)")+'<br><small>Admin confirms the pickup junction when your order is ready.</small></p><ol class="track-timeline">'+
   steps.map(function(x,i){var h=hist.filter(function(y){return trackCode(y.status)===x[0];}).pop();
    return '<li class="'+(i<curIdx?"done":i===curIdx?"now":"")+'"><span class="track-dot"></span><strong>'+esc(x[1])+'</strong><small>'+esc(x[2])+(h&&h.at?"<br>"+esc(fmtTrackDate(h.at)):"")+'</small></li>';}).join("")+
-  '</ol>'+((cur==="available_pickup"||cur==="production_complete")?pickupHTML():"")+'</div>';
+  '</ol>'+((cur==="available_pickup"||cur==="production_complete")?pickupHTML(o.pickup_junction):"")+'</div>';
 }
 $("trackForm").addEventListener("submit",function(e){e.preventDefault();
  var ref=$("trackRef").value.trim().toUpperCase(),phone=$("trackPhone").value.trim();
@@ -2584,7 +2586,7 @@ function fetchRemoteOrders(cb){
       style:r.total_text||"", price:r.total_text||"", status:r.status||"new",
       customerName:r.customer_name||"", customerPhone:r.customer_phone||"",
       customerEmail:r.customer_email||"", ref:r.order_ref||"", details:r.details||"",
-      tracking_history:r.tracking_history||[],created_at:r.created_at,updated_at:r.updated_at,customer:(r.customer_name||"Customer")+(r.customer_phone?" ("+r.customer_phone+")":"")}; });
+      pickup_junction:r.pickup_junction||"",tracking_history:r.tracking_history||[],created_at:r.created_at,updated_at:r.updated_at,customer:(r.customer_name||"Customer")+(r.customer_phone?" ("+r.customer_phone+")":"")}; });
     if(cb)cb();
   }).catch(function(){ if(cb)cb(); });
 }
@@ -2593,6 +2595,10 @@ function renderAdminOrders(){
   $("adminOrders").innerHTML=list.length?list.map(function(o){return orderRowHTML(o,true);}).join("")
    :'<div class="empty"><h3>No orders recorded yet</h3><p>Online orders appear here.</p></div>';
 }
+document.addEventListener("change",function(e){var sel=e.target.closest("[data-pickup-select]");if(!sel||!isAdmin())return;
+ sb.from("jblink_orders").update({pickup_junction:sel.value,updated_at:new Date().toISOString()}).eq("id",sel.dataset.pickupSelect)
+ .then(function(res){if(res.error)throw res.error;toast("Pickup junction confirmed: "+sel.value);fetchRemoteOrders(renderAdminOrders);})
+ .catch(function(){toast("Could not save pickup junction yet. Run the tracking SQL once.");});});
 document.addEventListener("click",function(e){
  var b=e.target.closest("[data-track-status]");if(!b||!isAdmin())return;
  var id=b.dataset.orderId,st=b.dataset.trackStatus,order=remoteOrders.filter(function(o){return String(o.rawId)===String(id);})[0];
@@ -2889,10 +2895,10 @@ function buildCartOrder(){
   var cart=getCart().filter(function(i){return byId(i.id);});
   if(!cart.length) return null;
   var name=$("kName").value.trim(), phone=$("kPhone").value.trim(),
-      email=$("kEmail").value.trim(), addr=readAddress("k"), note=$("kNote").value.trim();
+      email=$("kEmail").value.trim(), addr=readAddress("k"), note=$("kNote").value.trim(), pickup=$("kPickup").value;
   if(!name||!phone){ msg("checkoutMsg","Please enter your full name and phone number."); return null; }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg("checkoutMsg","Please enter a correct email address for your order confirmation email."); return null; }
-  var sig=JSON.stringify(cart)+name+phone+email+composeAddress(addr)+note; if(window.__lastOrder&&window.__lastOrder.sig===sig) return window.__lastOrder.o;
+  var sig=JSON.stringify(cart)+name+phone+email+composeAddress(addr)+note+pickup; if(window.__lastOrder&&window.__lastOrder.sig===sig) return window.__lastOrder.o;
   var ref="JBL-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+String(Date.now()).slice(-4);
   var knownTotal=0,unpriced=0,lines=[];
   cart.forEach(function(item,i){
@@ -2909,10 +2915,10 @@ function buildCartOrder(){
   var text="*NEW ORDER — JBLINK FOOTIES*\nOrder ref: "+ref+"\nDate: "+
     new Date().toLocaleString("en-NG")+"\n\n*Items*\n"+lines.join("\n\n")+
     "\n\n*TOTAL: "+totalText+"*\n(Delivery fee to be confirmed)\n\n*Customer*\nName: "+name+
-    "\nPhone: "+phone+"\nEmail: "+email+"\nDelivery address: "+composeAddress(addr)+
+    "\nPhone: "+phone+"\nEmail: "+email+"\nPickup junction: "+pickup+"\nDelivery address: "+composeAddress(addr)+
     (note?"\nNote: "+note:"")+
     "\n\nPlease confirm availability, final price, production time and delivery. Thank you.";
-  var o={cart:cart,name:name,phone:phone,email:email,addr:addr,note:note,ref:ref,totalText:totalText,
+  var o={cart:cart,name:name,phone:phone,email:email,addr:addr,note:note,pickup:pickup,ref:ref,totalText:totalText,
     text:text,subject:"New JBLINK Order "+ref+" — "+name+" — "+totalText};
   window.__lastOrder={sig:sig,o:o}; return o;
 }
@@ -2937,12 +2943,12 @@ function saveCartOrder(o){
   if(sbMode==="live"&&sb){
     var row={user_id:sbUser?sbUser.id:null,status:"new",
       order_ref:o.ref,customer_name:o.name,customer_phone:o.phone,customer_email:o.email,
-      delivery_address:composeAddress(o.addr),total_text:o.totalText,details:o.text};
+      delivery_address:composeAddress(o.addr),pickup_junction:o.pickup,total_text:o.totalText,details:o.text};
     /* This insert is the instant alert trigger: the database webhook
        rings every JBLINK admin phone as soon as the row lands. */
     return sb.from("jblink_orders").insert(row).then(function(res){
       if(!res.error) return true;
-      var row2=Object.assign({},row); delete row2.customer_email;
+      var row2=Object.assign({},row); delete row2.customer_email; delete row2.pickup_junction;
       return sb.from("jblink_orders").insert(row2).then(function(r2){
         if(!r2.error) return true;
         return sb.from("jblink_orders").insert({user_id:row.user_id,
