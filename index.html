@@ -535,6 +535,7 @@ nav.main a{white-space:nowrap;padding:12px 9px;font-size:.86rem}
 .card,.cat-card{transition:transform .3s,box-shadow .3s}.card:hover,.cat-card:hover{transform:translateY(-5px);box-shadow:0 18px 36px rgba(0,0,0,.16)}
 @media(prefers-reduced-motion:reduce){.hero *{animation:none!important}}
 
+.track-timeline{list-style:none;margin:18px 0;padding:0}.track-timeline li{position:relative;padding:0 0 20px 34px}.track-timeline li:before{content:'';position:absolute;left:9px;top:22px;bottom:0;width:2px;background:var(--line)}.track-timeline li:last-child:before{display:none}.track-dot{position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;background:#334155;border:3px solid var(--line)}.track-timeline li.done .track-dot{background:#22c55e}.track-timeline li.now .track-dot{background:var(--gold);box-shadow:0 0 0 5px rgba(201,164,92,.2)}.track-timeline small{display:block;color:var(--muted);margin-top:3px}.track-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.track-actions button{min-height:48px}.pickup-card{border:1px solid var(--gold);border-radius:16px;padding:16px;margin-top:16px}
 </style>
 
 <style id="jblink-premium-v22">
@@ -824,7 +825,7 @@ body::after{pointer-events:none!important}
     <a href="#/women">Women</a><a href="#/custom">Custom Order</a>
     <a href="#/refurbishing">Footwear Refurbishing</a><a href="#/reviews">Reviews &amp; Testimonies</a>
     <a href="#/complaints">Complaints</a><a href="#/about">About JBLINK</a><a href="#/contact">Contact</a>
-    <a href="#/cart">My Cart</a><a href="#/profile">My Account</a><a href="#/orders">My Orders</a>
+    <a href="#/track">Track Order</a><a href="#/cart">My Cart</a><a href="#/profile">My Account</a><a href="#/orders">My Orders</a>
     <a href="#/install">Install Jblink App</a>
   </div>
 </header>
@@ -1144,6 +1145,22 @@ body::after{pointer-events:none!important}
       <a class="btn btn-gold" href="#/shop">Shop More Styles</a>
       <a class="btn btn-ghost" href="#/profile">My Profile</a>
     </div>
+  </div></section>
+</section>
+
+<!-- TRACK ORDER -->
+<section class="view" id="view-track">
+  <div class="page-head"><div class="wrap"><button type="button" class="page-back" data-back>← Back</button>
+    <div class="eyebrow">Order Tracking</div><h1>Track your order</h1>
+    <p>Enter your tracking ID and the phone number used for the order. One tracking ID covers all items ordered together.</p></div></div>
+  <section class="block"><div class="wrap narrow">
+    <form class="form-card" id="trackForm">
+      <div class="field"><label for="trackRef">Tracking ID</label><input id="trackRef" required placeholder="e.g. JBL-20261224-1234" autocomplete="off"></div>
+      <div class="field"><label for="trackPhone">Phone number</label><input id="trackPhone" required type="tel" placeholder="Phone used for order" autocomplete="tel"></div>
+      <button class="btn btn-gold" style="width:100%" type="submit" id="trackBtn">Track Order</button>
+      <div class="form-msg" id="trackMsg" role="status"></div>
+    </form>
+    <div id="trackResult" style="margin-top:18px"></div>
   </div></section>
 </section>
 
@@ -2011,7 +2028,7 @@ function orderRowHTML(o, showCustomer){
     (showCustomer && o.details ? '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">View full order</summary><pre style="white-space:pre-wrap;font:inherit;font-size:.85rem;line-height:1.55">' + esc(o.details) + '</pre></details>' : '') +
     '</div>' +
     '<span class="order-date">' + esc(o.date) + '<br><span class="status-pill">' +
-    esc(o.status || "New order") + '</span></span></div>';
+    esc(trackLabel(o.status)) + '</span>'+(o.ref?'<br><a href="#/track">Track '+esc(o.ref)+'</a>':'')+'</span></div>'+(showCustomer&&o.rawId?'<div class="track-actions">'+TRACK_STATUSES.map(function(x){return '<button type="button" class="btn '+(trackCode(o.status)===x[0]?'btn-gold':'btn-ghost')+'" data-track-status="'+x[0]+'" data-order-id="'+o.rawId+'">'+esc(x[1])+'</button>';}).join('')+'</div>':'');
 }
 function renderOrders(){
   var u = currentUser();
@@ -2039,6 +2056,59 @@ function renderOrders(){
       }).catch(function(){});
   }
 }
+
+
+/* ================= ORDER TRACKING ================= */
+var TRACK_STATUSES=[
+ ["received","Order received","JBLINK has received your order."],
+ ["available_pickup","Available for pickup immediately","Your footwear is available. Please come for pickup."],
+ ["in_production","In production","Your footwear is being produced."],
+ ["production_complete","Production complete — available for pickup","Production is complete. Your footwear is ready for pickup."],
+ ["picked_up","Picked up / delivered","This order has been picked up or delivered."],
+ ["cancelled","Cancelled","This order was cancelled."]];
+function trackCode(st){st=String(st||"new").toLowerCase();
+ if(st==="new"||st==="accepted")return "received";
+ if(st==="ready"||st==="available")return "available_pickup";
+ if(st==="delivered"||st==="completed")return "picked_up";
+ return TRACK_STATUSES.some(function(x){return x[0]===st;})?st:"received";}
+function trackLabel(st){var c=trackCode(st);return TRACK_STATUSES.filter(function(x){return x[0]===c;})[0][1];}
+function fmtTrackDate(v){return v?new Date(v).toLocaleString("en-NG",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}):"";}
+function pickupHTML(){return '<div class="pickup-card"><h3>Pickup location</h3><p><strong>JBLINK Footies</strong><br>Big Tree Junction, Opp. Chicken Republic, Iwofe Road, Rumuolumeni, Port Harcourt.</p><a class="btn btn-blue" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Big+Tree+Junction+Iwofe+Road+Rumuolumeni+Port+Harcourt">Get Directions</a></div>';}
+function renderTracking(o){
+ var cur=trackCode(o.status), hist=Array.isArray(o.tracking_history)?o.tracking_history:[];
+ if(!hist.length)hist=[{status:"received",at:o.created_at}];
+ if(hist[hist.length-1].status!==cur)hist=hist.concat([{status:cur,at:o.updated_at||o.created_at}]);
+ var steps=TRACK_STATUSES.filter(function(x){return x[0]!=="cancelled"||cur==="cancelled";});
+ /* Available-immediately and production are alternative paths: hide the unused branch once known. */
+ if(cur==="available_pickup")steps=steps.filter(function(x){return x[0]!=="in_production"&&x[0]!=="production_complete";});
+ if(cur==="in_production"||cur==="production_complete"||cur==="picked_up")steps=steps.filter(function(x){return x[0]!=="available_pickup";});
+ var curIdx=steps.map(function(x){return x[0];}).indexOf(cur);
+ $("trackResult").innerHTML='<div class="form-card"><div class="eyebrow">Tracking ID</div><h2>'+esc(o.order_ref||"")+'</h2>'+
+  (o.total_text?'<p><strong>'+esc(o.total_text)+'</strong></p>':'')+
+  '<p><span class="status-pill">'+esc(trackLabel(cur))+'</span></p><ol class="track-timeline">'+
+  steps.map(function(x,i){var h=hist.filter(function(y){return trackCode(y.status)===x[0];}).pop();
+   return '<li class="'+(i<curIdx?"done":i===curIdx?"now":"")+'"><span class="track-dot"></span><strong>'+esc(x[1])+'</strong><small>'+esc(x[2])+(h&&h.at?"<br>"+esc(fmtTrackDate(h.at)):"")+'</small></li>';}).join("")+
+  '</ol>'+((cur==="available_pickup"||cur==="production_complete")?pickupHTML():"")+'</div>';
+}
+$("trackForm").addEventListener("submit",function(e){e.preventDefault();
+ var ref=$("trackRef").value.trim().toUpperCase(),phone=$("trackPhone").value.trim();
+ var btn=$("trackBtn");btn.disabled=true;btn.textContent="Checking…";$("trackResult").innerHTML="";
+ function done(o,err){btn.disabled=false;btn.textContent="Track Order";
+  if(o){msg("trackMsg","",true);renderTracking(o);}
+  else msg("trackMsg",err||"No order found. Check the tracking ID and phone number, then try again.");}
+ if(!sb){done(null,"Tracking is temporarily unavailable. Please try again shortly.");return;}
+ sb.rpc("jblink_track_order",{p_order_ref:ref,p_phone:phone}).then(function(res){
+  var o=res.data&&(Array.isArray(res.data)?res.data[0]:res.data);
+  if(!res.error&&o)return done(o);
+  if(!res.error)return done(null);
+  /* Fallback for signed-in customer/admin if RPC not installed yet. */
+  sb.from("jblink_orders").select("order_ref,status,total_text,created_at,customer_phone").eq("order_ref",ref).maybeSingle()
+   .then(function(r2){var d=r2.data;
+    if(d&&String(d.customer_phone||"").replace(/\D/g,"").slice(-10)===phone.replace(/\D/g,"").slice(-10))done(d);
+    else done(null,"Tracking could not be checked just now. Please try again shortly or call 0802 434 7260.");})
+   .catch(function(){done(null,"Tracking could not be checked just now. Please try again shortly.");});
+ }).catch(function(){done(null,"Tracking could not be checked just now. Please try again shortly.");});
+});
 
 /* ================= CUSTOM ORDER ================= */
 function fillCustomSizes(){
@@ -2514,7 +2584,7 @@ function fetchRemoteOrders(cb){
       style:r.total_text||"", price:r.total_text||"", status:r.status||"new",
       customerName:r.customer_name||"", customerPhone:r.customer_phone||"",
       customerEmail:r.customer_email||"", ref:r.order_ref||"", details:r.details||"",
-      customer:(r.customer_name||"Customer")+(r.customer_phone?" ("+r.customer_phone+")":"")}; });
+      tracking_history:r.tracking_history||[],created_at:r.created_at,updated_at:r.updated_at,customer:(r.customer_name||"Customer")+(r.customer_phone?" ("+r.customer_phone+")":"")}; });
     if(cb)cb();
   }).catch(function(){ if(cb)cb(); });
 }
@@ -2523,6 +2593,20 @@ function renderAdminOrders(){
   $("adminOrders").innerHTML=list.length?list.map(function(o){return orderRowHTML(o,true);}).join("")
    :'<div class="empty"><h3>No orders recorded yet</h3><p>Online orders appear here.</p></div>';
 }
+document.addEventListener("click",function(e){
+ var b=e.target.closest("[data-track-status]");if(!b||!isAdmin())return;
+ var id=b.dataset.orderId,st=b.dataset.trackStatus,order=remoteOrders.filter(function(o){return String(o.rawId)===String(id);})[0];
+ var hist=((order&&order.tracking_history)||[]).concat([{status:st,at:new Date().toISOString()}]);
+ b.disabled=true;
+ sb.from("jblink_orders").update({status:st,tracking_history:hist,updated_at:new Date().toISOString()}).eq("id",id)
+ .then(function(res){
+   if(res.error){ /* History column may not exist yet: status alone still updates. */
+     return sb.from("jblink_orders").update({status:st}).eq("id",id).then(function(r2){
+       if(r2.error)throw r2.error; toast("Status updated: "+trackLabel(st)); fetchRemoteOrders(renderAdminOrders);});
+   }
+   toast("Status updated: "+trackLabel(st)); fetchRemoteOrders(renderAdminOrders);
+ }).catch(function(){b.disabled=false;toast("Could not update status. Please try again.");});
+});
 function printHTML(title, body){
   var w=window.open("","_blank"); if(!w){ toast("Allow pop-ups to print."); return; }
   w.document.write("<html><head><title>"+esc(title)+"</title><style>body{font-family:Arial,sans-serif;color:#111;padding:24px}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:13px}img{width:64px;height:64px;object-fit:cover}@media print{button{display:none}}</style></head><body><h1>JBLINK Footies</h1><div>"+esc(title)+" · "+new Date().toLocaleString("en-NG")+"</div>"+body+"<p>Big Tree Junction, Opp. Chicken Republic, Iwofe Road, Rumuolumeni, Port Harcourt · 0802 434 7260 · 0704 379 7948</p><button onclick='window.print()'>Print</button></body></html>");
@@ -2903,7 +2987,7 @@ function showCustomerOrderPopup(ref,email,name){
   $("orderPopupTitle").textContent="Order received"+(first?", "+first:"")+"!";
   $("orderPopupBody").innerHTML="JBLINK has received your order <strong>"+esc(ref)+"</strong>.<br>"+
     (email?"Your confirmation email will be sent to <strong>"+esc(email)+"</strong>.<br>":"")+
-    "Joshua has been alerted immediately and will contact you to confirm availability, final price and delivery.";
+    "Your tracking ID is <strong>"+esc(ref)+"</strong>. Use Track Order on this website with this ID and your phone number to see production and pickup updates.<br>Joshua has been alerted immediately.";
   $("orderPopup").classList.add("open");
   if(navigator.vibrate)navigator.vibrate([120,60,120]);
 }
@@ -3395,9 +3479,9 @@ var TITLES = { home: "Jblink — JBLINK Footies · Handmade Leather Footwear",
   reviews: "Reviews & Testimonies — Jblink", complaints: "Complaints — Jblink",
   about: "About JBLINK Footies", contact: "Contact — Jblink", login: "Login — Jblink",
   register: "Create Account — Jblink", verify: "Verify Email — Jblink", profile: "My Profile — Jblink",
-  orders: "My Orders — Jblink", cart: "My Cart — Jblink", admin: "Admin Dashboard — Jblink", install: "Install Jblink App" };
+  orders: "My Orders — Jblink", track: "Track Order — Jblink", cart: "My Cart — Jblink", admin: "Admin Dashboard — Jblink", install: "Install Jblink App" };
 var PAGES = ["home","shop","men","women","product","custom","refurbishing","reviews","complaints",
-  "about","contact","login","register","verify","profile","orders","cart","admin","install"];
+  "about","contact","track","login","register","verify","profile","orders","cart","admin","install"];
 var navDepth = 0, prevPage = "", scrollMem = {}, lastKey = "";
 function parseHash(){
   var h = location.hash.replace(/^#\/?/, "");
