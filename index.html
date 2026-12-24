@@ -825,7 +825,7 @@ body::after{pointer-events:none!important}
     <a href="#/women">Women</a><a href="#/custom">Custom Order</a>
     <a href="#/refurbishing">Footwear Refurbishing</a><a href="#/reviews">Reviews &amp; Testimonies</a>
     <a href="#/complaints">Complaints</a><a href="#/about">About JBLINK</a><a href="#/contact">Contact</a>
-    <a href="#/track">Track Order</a><a href="#/cart">My Cart</a><a href="#/profile">My Account</a><a href="#/orders">My Orders</a>
+    <a href="#/track">Track Order</a><a href="#/wishlist">Wishlist</a><a href="#/help">Help & Returns</a><a href="#/cart">My Cart</a><a href="#/profile">My Account</a><a href="#/orders">My Orders</a>
     <a href="#/install">Install Jblink App</a>
   </div>
 </header>
@@ -1164,6 +1164,8 @@ body::after{pointer-events:none!important}
   </div></section>
 </section>
 
+<section class="view" id="view-wishlist"><div class="page-head"><div class="wrap"><button type="button" class="page-back" data-back>← Back</button><div class="eyebrow">Saved Styles</div><h1>My Wishlist</h1><p>Footwear you saved to buy later.</p></div></div><section class="block"><div class="wrap"><div class="grid" id="wishGrid"></div></div></section></section>
+<section class="view" id="view-help"><div class="page-head"><div class="wrap"><button type="button" class="page-back" data-back>← Back</button><div class="eyebrow">Help Centre</div><h1>Help & Returns</h1></div></div><section class="block"><div class="wrap narrow"><div class="form-card"><h3>How to order</h3><p>Pick a style, select size, add to cart, checkout once. One tracking ID covers all items ordered together.</p><h3>Pickup</h3><p>Choose a Port Harcourt pickup junction at checkout. Default JBLINK base: Big Tree Junction, Opp. Chicken Republic, Iwofe Road, Rumuolumeni, Port Harcourt. Admin confirms when ready.</p><h3>Production</h3><p>If your size is available, tracking shows available for pickup immediately. If not, tracking shows in production, then production complete.</p><h3>Returns / size issue</h3><p>Contact JBLINK customer care on WhatsApp 0802 434 7260 within 48 hours of pickup if there is a production fault or wrong size supplied. Keep footwear unused for exchange review.</p><h3>Refurbishing</h3><p>We restore worn JBLINK footwear. See Refurbishing page.</p></div></div></section></section>
 <!-- INSTALL -->
 <section class="view" id="view-install">
   <div class="page-head"><div class="wrap"><button type="button" class="page-back" data-back>← Back</button>
@@ -1292,7 +1294,7 @@ body::after{pointer-events:none!important}
         <h3 class="serif" style="color:var(--gold2)">Admin Requests</h3>
         <div id="adminRequestsList"></div>
       </div>
-      <div data-apanel="orders"><p class="admin-help">New orders appear here. When an order comes, your phone pops up and a human voice says <b>“J-Blink, confirm order”</b> until you tap <b>Accept / Attend</b>.</p><div class="admin-tools"><button type="button" class="btn btn-blue" id="printOrders2">Print Orders</button><button type="button" class="btn btn-ghost" id="refreshOrders">Refresh Orders</button></div><div class="form-card"><h3>Reminders (no spam)</h3><p class="admin-help">Pickup reminders appear on ready orders. For registered customers with no order, prepare one gentle update email each, maximum once in 7 days. Every email includes opt-out. No automatic bulk sending.</p><button type="button" class="btn btn-blue" id="noOrderReminders">Prepare registered-no-order reminders</button><div id="reminderQueue" style="margin-top:12px"></div></div><div class="form-card"><div id="adminOrders"></div></div></div>
+      <div data-apanel="orders"><p class="admin-help">New orders appear here. When an order comes, your phone pops up and a human voice says <b>“J-Blink, confirm order”</b> until you tap <b>Accept / Attend</b>.</p><div class="admin-tools"><button type="button" class="btn btn-blue" id="printOrders2">Print Orders</button><button type="button" class="btn btn-ghost" id="refreshOrders">Refresh Orders</button></div><div class="form-card"><h3>Reminders (no spam)</h3><p class="admin-help">Pickup reminders appear on ready orders. For registered customers with no order, prepare one gentle update email each, maximum once in 7 days. Every email includes opt-out. No automatic bulk sending.</p><button type="button" class="btn btn-blue" id="noOrderReminders">Prepare registered-no-order reminders</button> <button type="button" class="btn btn-ghost" id="adminCustomers">View Customers</button><div id="reminderQueue" style="margin-top:12px"></div></div><div class="form-card"><div id="adminOrders"></div></div></div>
     </div>
   </div></section>
 </section>
@@ -1518,15 +1520,22 @@ function heroImg(i, p){
     '" style="background-image:url(' + HERO_SHEET + ');background-size:300% 200%;background-position:' +
     ((i % 3) * 50) + '% ' + (Math.floor(i / 3) * 100) + '%"></div>';
 }
+function wishList(){return lsGet("jblink_wishlist",[]);}
+function renderWishlist(){var ids=wishList(),list=ids.map(byId).filter(Boolean);
+ $("wishGrid").innerHTML=list.length?list.map(cardHTML).join(""):'<div class="empty"><h3>No saved styles yet</h3><p>Tap Save on any footwear to keep it here.</p><a class="btn btn-gold" href="#/shop">Shop Styles</a></div>';}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-wish]");if(!b)return;
+ var id=parseInt(b.dataset.wish,10),w=wishList(),i=w.indexOf(id);
+ if(i>=0)w.splice(i,1);else w.push(id);lsSet("jblink_wishlist",w);
+ b.textContent=i>=0?"♡ Save":"♥ Saved";toast(i>=0?"Removed from wishlist":"Saved to wishlist");});
 function cardHTML(p){
   return '<article class="card"><a class="pic" href="#/product/' + p.id + '" aria-label="' + esc(p.name) + '">' +
     prodImg(p) + '</a>' +
-    '<div class="bd"><span class="tag">' + esc(p.gender) + ' · ' + esc(p.category) + '</span>' +
+    '<div class="bd"><span class="tag">' + esc(p.gender) + ' · ' + esc(p.category) + '</span> <span class="tag">Handmade</span>' +
     '<h3><a href="#/product/' + p.id + '">' + esc(p.name) + '</a></h3>' +
     '<span class="meta">' + styleNo(p) + ' · Sizes ' + esc(p.sizes) + (p.colours && p.colours.length ? ' · ' + esc(p.colours.join(", ")) : '') + '</span>' +
     '<span class="price">' + esc(priceOf(p)) + '</span>' +
     '<div class="btn-row"><a class="btn btn-blue" href="#/product/' + p.id + '">View</a>' +
-    '<button type="button" class="btn btn-cart" data-addcart="' + p.id + '" aria-label="Add to Cart">+ Cart</button></div></div></article>';
+    '<button type="button" class="btn btn-cart" data-addcart="' + p.id + '" aria-label="Add to Cart">+ Cart</button><button type="button" class="btn btn-ghost" data-wish="'+p.id+'">'+(wishList().indexOf(p.id)>=0?'♥ Saved':'♡ Save')+'</button></div></div></article>';
 }
 
 /* ================= HOME ================= */
@@ -1635,7 +1644,7 @@ function renderCollection(mode, params){
       '<div class="field"><label for="colColour">Colour</label><select id="colColour"><option>All</option>' +
         colours.map(function(c){ return '<option' + (c === colState.colour ? " selected" : "") + '>' + esc(c) + '</option>'; }).join("") + '</select></div>' +
       '<div class="field"><label for="colSort">Sort</label><select id="colSort">' +
-        [['featured','Featured'],['new','Newest styles'],['az','Name A–Z'],['priced','Priced first']]
+        [['featured','Featured'],['new','Newest styles'],['az','Name A–Z'],['low','Price: Low to High'],['high','Price: High to Low']]
           .map(function(o){ return '<option value="'+o[0]+'"'+(colState.sort===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join("") +
         '</select></div>' +
     '</div>' +
@@ -1647,7 +1656,7 @@ function renderCollection(mode, params){
       ["All"].concat(catsHere).map(function(c){
         return '<button type="button" class="chip' + (colState.category === c ? " on" : "") + '" data-cat="' + esc(c) + '">' +
           (c === "All" ? "All Categories" : esc(c)) + '</button>'; }).join("") + '</div>' +
-    '<div class="grid" id="colGrid"></div>' +
+    '<div id="recentWrap"></div><div class="grid" id="colGrid"></div>' +
     '<div class="more-wrap"><button type="button" class="btn btn-blue" id="colMore">Load More Styles</button></div>' +
     '</div></section>';
   $("colSearch").addEventListener("input", function(){ colState.q = this.value; colState.shown = 24; paintCollection(); });
@@ -1667,6 +1676,8 @@ function renderCollection(mode, params){
   });
   $("colMore").addEventListener("click", function(){ colState.shown += 24; paintCollection(); });
   paintCollection();
+ var rv=lsGet("jblink_viewed",[]).slice(-4).reverse().map(byId).filter(Boolean);
+ if(rv.length)$("recentWrap").innerHTML='<div class="sec-head"><div><div class="eyebrow">Recently Viewed</div><h2>Continue shopping</h2></div></div><div class="grid" style="margin-bottom:24px">'+rv.map(cardHTML).join("")+'</div>';
 }
 function filteredProducts(){
   var q = colState.q.trim().toLowerCase();
@@ -1680,7 +1691,8 @@ function filteredProducts(){
   });
   if (colState.sort === "new") list.sort(function(a, b){ return b.id - a.id; });
   else if (colState.sort === "az") list.sort(function(a, b){ return a.name.localeCompare(b.name); });
-  else if (colState.sort === "priced") list.sort(function(a, b){ return (b.price ? 1 : 0) - (a.price ? 1 : 0); });
+  else if (colState.sort === "low") list.sort(function(a,b){return (priceNumber(a)||999999)-(priceNumber(b)||999999);});
+  else if (colState.sort === "high") list.sort(function(a,b){return (priceNumber(b)||0)-(priceNumber(a)||0);});
   else list.sort(function(a, b){ return a.id - b.id; });
   return list;
 }
@@ -2634,6 +2646,13 @@ document.addEventListener("click",function(e){
    :"<p>No registered customer without an order is due a reminder.</p>";
  }).catch(function(){box.innerHTML="<p>Could not load registered customers.</p>";});
 });
+document.addEventListener("click",function(e){
+ if(e.target.id!=="adminCustomers"||!isAdmin())return;var box=$("reminderQueue");box.innerHTML="Loading customers…";
+ sb.from("jblink_profiles").select("email,full_name,phone,role").then(function(r){
+  box.innerHTML=(r.data||[]).filter(function(u){return u.role==="customer";}).map(function(u){
+   return '<p><strong>'+esc(u.full_name||"Customer")+'</strong><br>'+esc(u.email||"")+(u.phone?" · "+esc(u.phone):"")+'</p>';}).join("")||"<p>No registered customers yet.</p>";
+ }).catch(function(){box.innerHTML="<p>Could not load customers.</p>";});
+});
 document.addEventListener("click",function(e){var a=e.target.closest("[data-remind]");if(!a)return;
  var sent=lsGet("jblink_reminder_log",{});sent[a.dataset.remind]=Date.now();lsSet("jblink_reminder_log",sent);});
 function printHTML(title, body){
@@ -3511,9 +3530,9 @@ var TITLES = { home: "Jblink — JBLINK Footies · Handmade Leather Footwear",
   reviews: "Reviews & Testimonies — Jblink", complaints: "Complaints — Jblink",
   about: "About JBLINK Footies", contact: "Contact — Jblink", login: "Login — Jblink",
   register: "Create Account — Jblink", verify: "Verify Email — Jblink", profile: "My Profile — Jblink",
-  orders: "My Orders — Jblink", track: "Track Order — Jblink", cart: "My Cart — Jblink", admin: "Admin Dashboard — Jblink", install: "Install Jblink App" };
+  orders: "My Orders — Jblink", track: "Track Order — Jblink", wishlist:"Wishlist — Jblink", help:"Help & Returns — Jblink", cart: "My Cart — Jblink", admin: "Admin Dashboard — Jblink", install: "Install Jblink App" };
 var PAGES = ["home","shop","men","women","product","custom","refurbishing","reviews","complaints",
-  "about","contact","track","login","register","verify","profile","orders","cart","admin","install"];
+  "about","contact","track","wishlist","help","login","register","verify","profile","orders","cart","admin","install"];
 var navDepth = 0, prevPage = "", scrollMem = {}, lastKey = "";
 function parseHash(){
   var h = location.hash.replace(/^#\/?/, "");
@@ -3553,7 +3572,7 @@ function route(){
     document.title = p ? p.name + " — Jblink" : TITLES.shop;
   } else {
     if (page === "profile") renderProfile();
-    if (page === "orders") renderOrders();
+    if (page === "orders") renderOrders(); if(page==="wishlist")renderWishlist();
     if (page === "cart") renderCart();
     if (page === "admin") renderAdmin();
     if (page === "reviews"){ renderReviews(); prefillForms(); }
