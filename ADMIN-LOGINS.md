@@ -1,3 +1,27 @@
+# JBLINK Admin Logins — separate access levels (30 Dec 2026)
+
+Separate admin login (not customer login):
+https://jblinkfooties.com.ng/admin/
+(Old https://jblinkfooties.com.ng/#/admin still works, nobody is locked out.)
+
+- **Owner — Joshua Augustine** — full control: products/prices/photos,
+  orders, delivery/WhatsApp/banner/headline/open-closed in Shop Settings,
+  and Admins (add Manager/Staff, remove access).
+- **Manager** — products/prices/upload, orders, reviews, complaints.
+  Cannot manage admins or shop settings.
+- **Staff / Sales** — orders only. Cannot edit prices/products/settings/admins.
+- **Customer** — no admin access at all.
+
+First setup (one time): run `supabase/admin-access-levels.sql` in Supabase
+SQL Editor (project ghgcrsjwpsywqwxfbhvx). Until that SQL runs, Staff role
+and cross-phone Shop Settings cannot save on the server; Owner/Manager
+login and product/order admin keep working as before. Joshua logs in with
+his own existing email/password — never share it in chat. To add a team
+member: they register + verify email first, then Owner adds them in
+Admin > Admins choosing Manager or Staff.
+
+---
+
 # JBLINK Admin Logins
 
 Live admin: https://evansdevhq.github.io/jblink/#/admin

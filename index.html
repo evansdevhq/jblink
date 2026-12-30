@@ -837,6 +837,7 @@ body::after{pointer-events:none!important}
   </div>
 </header>
 <nav class="jb-cats" aria-label="Footwear categories"><div class="wrap"><a href="#/shop">☰ All Footwear</a><a href="#/men">Men</a><a href="#/women">Women</a><a href="#/custom">Custom Order</a><a href="#/refurbishing">Refurbishing</a></div></nav>
+<div id="shopBanner" hidden style="background:#111;color:#f5c542;text-align:center;padding:10px 16px;font-weight:700"></div>
 <main id="app">
 <section class="view" id="view-home">
   <div class="hero"><div class="wrap hero-grid">
@@ -1197,8 +1198,8 @@ body::after{pointer-events:none!important}
 <!-- ADMIN -->
 <section class="view" id="view-admin">
   <div class="page-head"><div class="wrap"><button type="button" class="page-back" data-back>← Back</button>
-    <div class="eyebrow">Private</div><h1>Admin Dashboard</h1>
-    <p>Authorised JBLINK team only. Each admin logs in once with their own email and password and stays logged in on that phone — never share passwords.</p></div></div>
+    <div class="eyebrow">Private · Team Only</div><h1>JBLINK Admin Login</h1>
+    <p>This admin login is separate from customer accounts. Owner, Manager and Staff each log in with their own email and password and stay logged in on that phone — never share passwords. Customers cannot use this page to control the shop.</p></div></div>
   <section class="block"><div class="wrap">
     <div class="mode-note" data-mode-note></div>
     <div id="adminLoginBox" class="narrow">
@@ -1249,6 +1250,7 @@ body::after{pointer-events:none!important}
         <button type="button" class="chip" data-atab="admins">👥 Admins<small>Team members</small></button>
         <button type="button" class="chip" data-atab="reviews">⭐ Reviews<small>Customer reviews</small></button>
         <button type="button" class="chip" data-atab="complaints">⚠️ Complaints<small>Customer care</small></button>
+        <button type="button" class="chip" data-atab="settings">⚙️ Shop Settings<small>Owner customize</small></button>
         <button type="button" class="chip" id="adminLogout2">🚪 Logout<small>Leave admin</small></button>
       </div>
       <div data-apanel="products" hidden><p class="admin-help" id="productsHelp">Find the footwear, change its price or picture, then tap <b>Save Price</b>. To reduce a price, type the new lower price and save.</p>
@@ -1282,14 +1284,30 @@ body::after{pointer-events:none!important}
       </div>
       <div data-apanel="reviews" hidden><div id="adminReviews"></div></div>
       <div data-apanel="complaints" hidden><div id="adminComplaints"></div></div>
-      <div data-apanel="admins" hidden>
-        <div class="mode-note live"><strong>Manage Admins.</strong> Admin access is private and by approval only. Nobody can create an admin account publicly: the person must first register as a customer and verify their email, then an existing admin adds or approves them here.</div>
+      
+      <div data-apanel="settings" hidden>
+        <form class="form-card narrow" id="shopSettingsForm">
+          <h3 class="serif" style="margin:0 0 8px;font-size:1.45rem;color:var(--gold2)">Customize the main website</h3>
+          <p class="admin-help">Owner only. Save here and the main shop updates: banner, WhatsApp customer care, delivery information and open/closed.</p>
+          <div class="form-grid">
+            <div class="field full"><label for="setBanner">Top banner text (leave blank to hide)</label><input id="setBanner" placeholder="e.g. Free delivery in Iwofe Rumuolumeni"></div>
+            <div class="field full"><label for="setHeadline">Homepage headline</label><input id="setHeadline" placeholder="Step sharp, walk proud."></div>
+            <div class="field"><label for="setWhatsApp">WhatsApp customer care number</label><input id="setWhatsApp" inputmode="tel" placeholder="08024347260"></div>
+            <div class="field"><label for="setOpen">Shop status</label><select id="setOpen"><option value="open">Open — taking orders</option><option value="closed">Closed — pause orders</option></select></div>
+            <div class="field full"><label for="setDelivery">Delivery information</label><textarea id="setDelivery" rows="3" placeholder="Free delivery in Iwofe Rumuolumeni only. Other areas: delivery fee confirmed before payment."></textarea></div>
+          </div>
+          <div class="form-msg" id="shopSettingsMsg" role="status"></div>
+          <button type="submit" class="btn btn-blue" style="width:100%;margin-top:8px">Save Shop Settings</button>
+        </form>
+      </div>
+<div data-apanel="admins" hidden>
+        <div class="mode-note live"><strong>Manage Admins.</strong> Admin access is private and by approval only. Nobody can create an admin account publicly: the person must first register as a customer and verify their email, then the Owner adds or approves them here with Manager or Staff access. Only the Owner can add, change or remove team access.</div>
         <form class="form-card narrow" id="addAdminForm">
           <h3 class="serif" style="margin:0 0 16px;font-size:1.45rem;color:var(--gold2)">Request / Add an Admin</h3>
           <div class="form-grid">
             <div class="field"><label for="naName">Full name</label><input id="naName" required placeholder="Team member name"></div>
             <div class="field"><label for="naEmail">Their verified account email</label><input id="naEmail" type="email" required placeholder="person@example.com"></div>
-            <div class="field"><label for="naRole">Role</label><select id="naRole"><option value="manager">Manager Admin</option></select></div>
+            <div class="field"><label for="naRole">Role</label><select id="naRole"><option value="manager">Manager — products & orders</option><option value="staff">Staff / Sales — orders only</option></select></div>
             <div class="field"><label for="naNote">Note (optional)</label><input id="naNote" placeholder="e.g. Shop assistant"></div>
           </div>
           <div class="form-msg" id="addAdminMsg" role="status"></div>
@@ -2262,12 +2280,46 @@ function adminRole(){
   /* Server profile is the authority. Public registration always creates
      a customer; only an existing admin can grant owner/manager access
      (Manage Admins), enforced server-side as well. */
-  if ((sbProfile.role === "owner" || sbProfile.role === "manager") && sbProfile.is_admin === true)
+  if ((sbProfile.role === "owner" || sbProfile.role === "manager" || sbProfile.role === "staff") && sbProfile.is_admin === true)
     return { role: sbProfile.role,
       name: (sbProfile.full_name || sbUser.email).split(" ")[0] };
   return null;
 }
 function isAdmin(){ return !!adminRole(); }
+function canAdmin(perm){ var me=adminRole(); if(!me) return false;
+  if(me.role==="owner") return true;
+  if(me.role==="manager") return ["orders","products","prices","add","reviews","complaints"].indexOf(perm)>=0;
+  if(me.role==="staff") return perm==="orders";
+  return false; }
+function applyAdminAccess(){ var me=adminRole(); if(!me) return;
+  document.querySelectorAll("[data-atab]").forEach(function(b){
+    var t=b.dataset.atab; b.hidden = !canAdmin(t); });
+  document.querySelectorAll("[data-apanel]").forEach(function(pn){
+    if(!canAdmin(pn.dataset.apanel)) pn.hidden=true; });
+  var pc=$("printCatalogue"); if(pc) pc.hidden=!canAdmin("products");
+  var hello=$("adminHello"); if(hello) hello.textContent="Hello, "+me.name+" 👋 ("+me.role+")";
+}
+/* Shop settings: owner customize, public read, server table jblink_settings.
+   Falls back to this phone only until the SQL is run (reported honestly). */
+var shopSettings={banner:"",headline:"",whatsapp:"",delivery:"",open:"open"};
+function applyShopSettings(st){ if(!st) return; shopSettings=Object.assign({},shopSettings,st);
+  var b=$("shopBanner"); if(b){ var txt=shopSettings.open==="closed" ? "JBLINK is closed for orders right now. WhatsApp customer care for help." : (shopSettings.banner||"");
+    b.textContent=txt; b.hidden=!txt; }
+  if(shopSettings.headline){ var h=document.querySelector(".hero-copy h1"); if(h) h.textContent=shopSettings.headline; }
+  var wa=String(shopSettings.whatsapp||"").replace(/[^0-9]/g,"");
+  if(wa){ if(wa.charAt(0)==="0") wa="234"+wa.slice(1); window.WA_MAIN=wa;
+    document.querySelectorAll('a[href*="wa.me/"]').forEach(function(a){ a.href=a.href.replace(/wa\.me\/[0-9]+/,"wa.me/"+wa); }); }
+  if(shopSettings.delivery){ document.querySelectorAll("[data-delivery-info]").forEach(function(el){ el.textContent=shopSettings.delivery; }); }
+  document.body.classList.toggle("shop-closed",shopSettings.open==="closed");
+}
+function loadShopSettings(){ try{ var local=JSON.parse(localStorage.getItem("jblink-shop-settings")||"null"); if(local) applyShopSettings(local); }catch(e){}
+  if(!sb) return; sb.from("jblink_settings").select("value").eq("id","shop").maybeSingle().then(function(res){
+    if(!res.error&&res.data&&res.data.value) applyShopSettings(res.data.value); }).catch(function(){}); }
+function fillShopSettingsForm(){ if(!$("setBanner"))return;
+  $("setBanner").value=shopSettings.banner||""; $("setHeadline").value=shopSettings.headline||"";
+  $("setWhatsApp").value=shopSettings.whatsapp||""; $("setDelivery").value=shopSettings.delivery||"";
+  $("setOpen").value=shopSettings.open||"open"; }
+
 function renderAdmin(){
   var logged = isAdmin();
   if(!logged && !authReady){
@@ -2291,7 +2343,7 @@ function renderAdmin(){
     "<span><strong>Prices</strong> editable below</span>" +
     "<span><strong>" + getReviews().filter(function(r){ return !r.approved; }).length + "</strong> reviews awaiting approval</span>" +
     "<span><strong>" + getComplaints().filter(function(c){ return c.status === "open"; }).length + "</strong> open complaints</span>";
-  var hello=$("adminHello"); if(hello)hello.textContent="Hello, "+me.name+" 👋"; renderAdminList(); renderAdminReviews(); renderAdminComplaints(); renderAdminOrders(); fetchRemoteOrders(renderAdminOrders); paintPushBanner(); checkNewOrders(); renderManageAdmins();
+  applyAdminAccess(); fillShopSettingsForm(); if(canAdmin("products"))renderAdminList(); if(canAdmin("reviews"))renderAdminReviews(); if(canAdmin("complaints"))renderAdminComplaints(); renderAdminOrders(); fetchRemoteOrders(renderAdminOrders); paintPushBanner(); checkNewOrders(); if(canAdmin("admins"))renderManageAdmins();
 }
 $("adminLoginForm").addEventListener("submit", function(e){
   e.preventDefault();
@@ -2326,7 +2378,7 @@ $("adminLogout").addEventListener("click", function(){
 });
 $("adminTabs").addEventListener("click", function(e){
   if(e.target.closest("#adminLogout2")){ $("adminLogout").click(); return; }
-  var b = e.target.closest("[data-atab]"); if (!b) return;
+  var b = e.target.closest("[data-atab]"); if (!b) return; if(!canAdmin(b.dataset.atab)){ toast("Your access level cannot open that section."); return; }
   document.querySelectorAll("#adminTabs .chip").forEach(function(x){ x.classList.toggle("on", x === b); });
   var panel=b.dataset.atab==="prices"?"products":b.dataset.atab;
   document.querySelectorAll("[data-apanel]").forEach(function(p){
@@ -2420,7 +2472,7 @@ function readPhotoFile(file, cb){
 $("adminMore").addEventListener("click", function(){ adminShown += 20; renderAdminList(); });
 $("adminSearch").addEventListener("input", function(){ adminShown = 20; renderAdminList(); });
 $("showHidden").addEventListener("change", function(){ renderAdminList(); });
-$("bulkApply").addEventListener("click", function(){
+$("bulkApply").addEventListener("click", function(){ if(!canAdmin("prices"))return toast("Your access level cannot change prices.");
   if (!isAdmin()) return;
   var pct=parseFloat($("bulkPercent").value);
   if (isNaN(pct)||pct===0||pct<-90||pct>200) return msg("bulkMsg","Enter a percent, e.g. -10 to reduce prices by 10%.");
@@ -2490,7 +2542,7 @@ $("nImg").addEventListener("change", function(){
   reader.readAsDataURL(f);
 });
 $("addProductForm").addEventListener("submit", function(e){
-  e.preventDefault();
+  e.preventDefault(); if(!canAdmin("add"))return msg("addMsg","Your access level cannot add products.");
   if (!newImgData) return msg("addMsg", "Please choose a footwear picture first.");
   var gender = $("nGender").value;
   var p = { id: Date.now(), name: $("nName").value.trim(), gender: gender, category: $("nCat").value,
@@ -2684,15 +2736,15 @@ function adminSetupHint(){
 }
 function renderManageAdmins(){
   var listEl=$("adminsList"), reqEl=$("adminRequestsList");
-  if(!listEl||!isAdmin())return;
+  if(!listEl||!canAdmin("admins"))return;
   sb.from("jblink_profiles").select("id,email,full_name,role,is_admin")
-    .in("role",["owner","manager"]).eq("is_admin",true)
+    .in("role",["owner","manager","staff"]).eq("is_admin",true)
     .then(function(res){
       if(res.error){ listEl.innerHTML='<div class="empty"><p>'+esc(adminSetupHint())+'</p></div>'; return; }
       var me=adminRole();
       listEl.innerHTML=(res.data||[]).map(function(a){
         var isSelf=sbUser&&a.id===sbUser.id;
-        var canRevoke=!isSelf&&a.role==="manager"&&me.role==="owner";
+        var canRevoke=!isSelf&&a.role!=="owner"&&me.role==="owner";
         return '<div class="admin-row"><div class="admin-row-main"><strong>'+esc(a.full_name||a.email||"Admin")+
           '</strong><span>'+esc(a.email||"")+' · '+esc(a.role)+' admin'+(isSelf?" · you":"")+'</span></div>'+
           '<div class="admin-actions">'+(canRevoke?
@@ -2714,34 +2766,34 @@ function renderManageAdmins(){
       }).join("")||'<div class="empty"><p>No admin requests yet.</p></div>';
     }).catch(function(){ reqEl.innerHTML='<div class="empty"><p>'+esc(adminSetupHint())+'</p></div>'; });
 }
-function grantAdminByEmail(email,name){
+function grantAdminByEmail(email,name,role){ role=(role==="staff"?"staff":"manager"); if(!canAdmin("admins")) return Promise.reject(new Error("owner only"));
   return sb.from("jblink_profiles").select("id,email,full_name,role")
     .ilike("email",email).maybeSingle().then(function(res){
       if(res.error) throw res.error;
       if(!res.data) return false; /* not registered/verified yet */
       return sb.from("jblink_profiles")
-        .update({role:"manager",is_admin:true,full_name:name||res.data.full_name})
+        .update({role:role,is_admin:true,full_name:name||res.data.full_name})
         .eq("id",res.data.id).then(function(r2){
           if(r2.error) throw r2.error; return true; });
     });
 }
 $("addAdminForm").addEventListener("submit",function(e){
-  e.preventDefault(); if(!isAdmin())return;
+  e.preventDefault(); if(!canAdmin("admins"))return msg("addAdminMsg","Only the Owner can add team access.");
   var name=$("naName").value.trim(),email=$("naEmail").value.trim().toLowerCase(),
-      note=$("naNote").value.trim();
+      note=$("naNote").value.trim(), role=$("naRole")?$("naRole").value:"manager";
   if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return msg("addAdminMsg","Please enter the team member's name and correct email.");
   msg("addAdminMsg","Checking their account…",true);
-  grantAdminByEmail(email,name).then(function(granted){
+  grantAdminByEmail(email,name,role).then(function(granted){
     return sb.from("jblink_admin_requests").insert({
-      email:email,full_name:name,requested_role:"manager",note:note,
+      email:email,full_name:name,requested_role:role,note:note,
       status:granted?"approved":"pending",requested_by:sbUser.id,
       decided_by:granted?sbUser.id:null,
       decided_at:granted?new Date().toISOString():null
     }).then(function(res){
       if(res.error) throw res.error;
       msg("addAdminMsg",granted
-        ? name+" is now a Manager Admin. They log in with their own email and password at the private admin page."
+        ? name+" is now "+(role==="staff"?"Staff (orders only)":"Manager Admin")+". They log in with their own email and password at the private admin page."
         : "Request saved as pending. "+name+" must first create a normal account on this website and verify their email; then tap Approve here.",true);
       $("addAdminForm").reset(); renderManageAdmins();
     });
@@ -2750,12 +2802,12 @@ $("addAdminForm").addEventListener("submit",function(e){
 document.addEventListener("click",function(e){
   var ap=e.target.closest("[data-approve-admin]"),rj=e.target.closest("[data-reject-admin]"),
       rv=e.target.closest("[data-revoke-admin]");
-  if(!isAdmin())return;
+  if(!canAdmin("admins"))return;
   if(ap){
     sb.from("jblink_admin_requests").select("*").eq("id",ap.dataset.approveAdmin).maybeSingle()
     .then(function(res){
       if(res.error||!res.data) return toast(adminSetupHint());
-      return grantAdminByEmail(res.data.email,res.data.full_name).then(function(granted){
+      return grantAdminByEmail(res.data.email,res.data.full_name,res.data.requested_role).then(function(granted){
         if(!granted) return toast("Not yet: they must first register as a customer and verify their email, then Approve again.");
         return sb.from("jblink_admin_requests")
           .update({status:"approved",decided_by:sbUser.id,decided_at:new Date().toISOString()})
@@ -2773,6 +2825,18 @@ document.addEventListener("click",function(e){
       .then(function(res){ toast(res.error?adminSetupHint():"Admin access removed."); renderManageAdmins(); });
   }
 });
+
+var _ssf=$("shopSettingsForm"); if(_ssf)_ssf.addEventListener("submit",function(e){ e.preventDefault();
+  if(!canAdmin("settings")) return msg("shopSettingsMsg","Only the Owner can customize shop settings.");
+  var st={banner:$("setBanner").value.trim(),headline:$("setHeadline").value.trim(),
+    whatsapp:$("setWhatsApp").value.trim(),delivery:$("setDelivery").value.trim(),open:$("setOpen").value};
+  applyShopSettings(st); try{localStorage.setItem("jblink-shop-settings",JSON.stringify(st));}catch(err){}
+  if(!sb) return msg("shopSettingsMsg","Saved on this phone. Run the shop settings SQL once so every customer phone sees it.",true);
+  sb.from("jblink_settings").upsert({id:"shop",value:st,updated_at:new Date().toISOString()}).then(function(res){
+    msg("shopSettingsMsg",res.error?"Saved on this phone only. Run supabase/admin-access-levels.sql once in Supabase so every customer sees these settings.":"Saved. The main website is updated for every customer.",!res.error);
+  }).catch(function(){ msg("shopSettingsMsg","Saved on this phone only. Run the shop settings SQL once so every customer sees it."); });
+});
+loadShopSettings();
 
 /* ================= CART & CHECKOUT ================= */
 function getCart(){ return lsGet("jblink_cart", []); }
@@ -3419,7 +3483,7 @@ function paintRestoredSession(){
   if (page === "profile" && sbUser) renderProfile();
   if (page === "orders" && sbUser) renderOrders();
   if (page === "cart") renderCart();
-  if (page === "admin") renderAdmin();
+  if (page === "admin" || page === "admin-login") renderAdmin();
   if (isAdmin()){ paintPushBanner(); refreshPushSubscription(); checkNewOrders(); }
 }
 function restoreJblinkSession(){
@@ -3530,7 +3594,7 @@ var TITLES = { home: "Jblink — JBLINK Footies · Handmade Leather Footwear",
   register: "Create Account — Jblink", verify: "Verify Email — Jblink", profile: "My Profile — Jblink",
   orders: "My Orders — Jblink", track: "Track Order — Jblink", wishlist:"Wishlist — Jblink", help:"Help & Returns — Jblink", cart: "My Cart — Jblink", admin: "Admin Dashboard — Jblink", install: "Install Jblink App" };
 var PAGES = ["home","shop","men","women","product","custom","refurbishing","reviews","complaints",
-  "about","contact","track","wishlist","help","login","register","verify","profile","orders","cart","admin","install"];
+  "about","contact","track","wishlist","help","login","register","verify","profile","orders","cart","admin","admin-login","install"];
 var navDepth = 0, prevPage = "", scrollMem = {}, lastKey = "";
 function parseHash(){
   var h = location.hash.replace(/^#\/?/, "");
@@ -3575,7 +3639,7 @@ function route(){
     if (page === "admin") renderAdmin();
     if (page === "reviews"){ renderReviews(); prefillForms(); }
     if (page === "complaints" || page === "custom") prefillForms();
-    $("view-" + page).classList.add("on");
+    $("view-" + (page === "admin-login" ? "admin" : page)).classList.add("on");
     if (page === "profile" || page === "orders") navKey = "profile";
   }
   if (page !== "product" && TITLES[page]) document.title = TITLES[page];
