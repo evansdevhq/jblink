@@ -1243,6 +1243,7 @@ body::after{pointer-events:none!important}
         <a class="btn btn-ghost" href="#/shop">View Shop</a><button type="button" class="btn btn-blue" id="printCatalogue">Print Catalogue</button><button type="button" class="btn btn-blue" id="printOrders">Print Orders</button>
       </div>
       <div class="admin-nav" id="adminTabs" role="tablist" aria-label="Admin sections">
+        <button type="button" class="chip" data-atab="overview">📊 Overview<small>Today at a glance</small></button>
         <button type="button" class="chip on" data-atab="orders">🧾 Orders<small>See new orders</small></button>
         <button type="button" class="chip" data-atab="products">👞 Products<small>Edit footwear</small></button>
         <button type="button" class="chip" data-atab="prices">₦ Prices<small>Change prices</small></button>
@@ -1251,6 +1252,8 @@ body::after{pointer-events:none!important}
         <button type="button" class="chip" data-atab="reviews">⭐ Reviews<small>Customer reviews</small></button>
         <button type="button" class="chip" data-atab="complaints">⚠️ Complaints<small>Customer care</small></button>
         <button type="button" class="chip" data-atab="settings">⚙️ Shop Settings<small>Owner customize</small></button>
+        <button type="button" class="chip" data-atab="alerts">🔊 Alerts &amp; Voice<small>Order sound</small></button>
+        <button type="button" class="chip" data-atab="help">❓ Help<small>How to use admin</small></button>
         <button type="button" class="chip" id="adminLogout2">🚪 Logout<small>Leave admin</small></button>
       </div>
       <div data-apanel="products" hidden><p class="admin-help" id="productsHelp">Find the footwear, change its price or picture, then tap <b>Save Price</b>. To reduce a price, type the new lower price and save.</p>
@@ -1269,7 +1272,7 @@ body::after{pointer-events:none!important}
           <h3 class="serif" style="margin:0 0 16px;font-size:1.45rem;color:var(--gold2)">Upload new footwear</h3>
           <div class="form-grid">
             <div class="field full"><label for="nName">Product name</label><input id="nName" required placeholder="e.g. JBLINK Royal Pam Slides"></div>
-            <div class="field"><label for="nGender">For</label><select id="nGender"><option>Men</option><option>Women</option></select></div>
+            <div class="field"><label for="nGender">For</label><select id="nGender"><option>Men</option><option>Women</option><option>Unisex</option></select></div>
             <div class="field"><label for="nCat">Category</label><select id="nCat">
               <option>Pam Slides</option><option>Cross Slides</option><option>Woven Slides</option><option>Suede Slides</option>
               <option>Half Shoes</option><option>Loafers</option><option>Corporate Shoes</option>
@@ -1319,6 +1322,9 @@ body::after{pointer-events:none!important}
         <h3 class="serif" style="color:var(--gold2)">Admin Requests</h3>
         <div id="adminRequestsList"></div>
       </div>
+      <div data-apanel="overview" hidden><div class="form-card"><h3>Today at a glance</h3><div id="adminOverview"><p class="admin-help">Loading orders…</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn btn-blue" id="overviewRefresh">Refresh</button><button type="button" class="btn btn-ghost" id="overviewVoice">▶ Test order voice</button></div></div></div>
+      <div data-apanel="alerts" hidden><div class="form-card"><h3>Order alerts &amp; voice</h3><p class="admin-help">When a new order comes, this phone pops up and a human voice says <b>“J-Blink. Confirm order.”</b> No bell. Tap <b>Enable order voice</b> once on this phone, then <b>Test voice</b> to hear it.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-blue" id="enableVoiceBtn">🔊 Enable order voice</button><button type="button" class="btn btn-ghost" id="testVoiceBtn">▶ Test voice</button><button type="button" class="btn btn-ghost" id="voiceToggleBtn">Voice: On</button><button type="button" class="btn btn-blue" id="alertsNotifyBtn">Turn On Notifications</button><button type="button" class="btn btn-ghost" id="alertsTestNotifyBtn">Send Test Notification</button></div><p class="admin-help" style="margin-top:12px">Keep data on, sound up, and notifications allowed. The voice plays when the admin app is open. When the phone is locked or the app is fully closed, the pop-up depends on this phone’s notification settings — silent or Do Not Disturb can stop the sound. Install JBLINK Admin from <b>jblinkfooties.com.ng/admin/</b> for the best alerts.</p></div></div>
+      <div data-apanel="help" hidden><div class="form-card"><h3>How to use JBLINK Admin</h3><p class="admin-help"><b>Install the admin app:</b> Android — open jblinkfooties.com.ng/admin/ in Chrome, tap Install Admin App. iPhone — open it in Safari, tap Share, then Add to Home Screen. Laptop — click the install icon in the address bar. Open JBLINK Admin from the icon; you stay logged in.</p><p class="admin-help"><b>Orders:</b> new orders appear in Orders. Tap Accept / Attend, update the status, and use the customer phone or WhatsApp customer care button on the order. The voice says “J-Blink. Confirm order.”</p><p class="admin-help"><b>Products &amp; Prices</b> (Owner/Manager): edit name, photo, category and price, hide or restore a style, or Upload new footwear. <b>Shop Settings &amp; Admins</b> are Owner only. <b>Staff</b> see Orders only.</p><p class="admin-help">Free delivery is Iwofe Rumuolumeni only. WhatsApp is customer care only. If a button does not respond, close and reopen the admin app, check your internet, then try again.</p></div></div>
       <div data-apanel="orders"><p class="admin-help">New orders appear here. When an order comes, your phone pops up and a human voice says <b>“J-Blink, confirm order”</b> until you tap <b>Accept / Attend</b>.</p><div class="admin-tools"><button type="button" class="btn btn-blue" id="printOrders2">Print Orders</button><button type="button" class="btn btn-ghost" id="refreshOrders">Refresh Orders</button></div><div class="form-card"><h3>Reminders (no spam)</h3><p class="admin-help">Pickup reminders appear on ready orders. For registered customers with no order, prepare one gentle update email each, maximum once in 7 days. Every email includes opt-out. No automatic bulk sending.</p><button type="button" class="btn btn-blue" id="noOrderReminders">Prepare registered-no-order reminders</button> <button type="button" class="btn btn-ghost" id="adminCustomers">View Customers</button><div id="reminderQueue" style="margin-top:12px"></div></div><div class="form-card"><div id="adminOrders"></div></div></div>
     </div>
   </div></section>
@@ -2288,8 +2294,8 @@ function adminRole(){
 function isAdmin(){ return !!adminRole(); }
 function canAdmin(perm){ var me=adminRole(); if(!me) return false;
   if(me.role==="owner") return true;
-  if(me.role==="manager") return ["orders","products","prices","add","reviews","complaints"].indexOf(perm)>=0;
-  if(me.role==="staff") return perm==="orders";
+  if(me.role==="manager") return ["overview","orders","products","prices","add","reviews","complaints","alerts","help"].indexOf(perm)>=0;
+  if(me.role==="staff") return ["overview","orders","alerts","help"].indexOf(perm)>=0;
   return false; }
 function applyAdminAccess(){ var me=adminRole(); if(!me) return;
   document.querySelectorAll("[data-atab]").forEach(function(b){
@@ -3396,8 +3402,9 @@ function speakOrderFallback(){
     speechSynthesis.speak(u);
   }catch(e){}
 }
-function speakOrder(){
-  /* Human talk only — never a bell/beep tone. */
+function speakOrder(force){
+  /* Human talk only — never a bell/beep tone. Exactly: J-Blink. Confirm order. */
+  if(!force){try{if(localStorage.getItem("jblink_voice_on")==="0")return;}catch(e){}}
   if(orderVoiceOk){
     try{ var a=getOrderVoice(); a.pause(); a.currentTime=0;
       var pr=a.play();
@@ -3412,7 +3419,8 @@ function unlockOrderVoice(){
      allow the voice later; Joshua also hears the human voice once. */
   try{ var a=getOrderVoice(); a.load(); }catch(e){}
   if(window.speechSynthesis)speechSynthesis.getVoices();
-  speakOrder();
+  try{localStorage.setItem("jblink_voice_on","1");}catch(e){}
+  speakOrder(true);
 }
 function startOrderAlarm(info){
   if(info)alarmInfo=info;
@@ -3434,7 +3442,7 @@ function stopOrderAlarm(keepBanner){
     hideAdminOrderPopup();document.title="Jblink — JBLINK Footies";}
 }
 function acceptOrder(){
-  stopOrderAlarm(); toast("Order accepted — attend to the customer now.");
+  stopOrderAlarm(); speakOrder(true); toast("Order accepted — attend to the customer now.");
   var newest=remoteOrders[0];
   if(sbMode==="live"&&sb&&newest&&newest.rawId)
     sb.from("jblink_orders").update({status:"accepted"}).eq("id",newest.rawId)
@@ -3448,6 +3456,45 @@ $("adminOrderAccept").addEventListener("click",acceptOrder);
 setInterval(checkNewOrders,5000);
 document.addEventListener("visibilitychange",function(){ if(!document.hidden)checkNewOrders(); });
 window.addEventListener("focus",checkNewOrders);
+
+
+/* ================= ADMIN OVERVIEW / ALERTS / HELP ================= */
+function renderAdminOverview(){
+  var el=$("adminOverview"); if(!el)return;
+  var list=[]; try{list=allAdminOrders()||[];}catch(e){}
+  var today=new Date().toDateString(), t=0,pending=0,revenue=0;
+  list.forEach(function(o){
+    var d=o.created_at||o.date||o.createdAt||"";
+    if(d&&new Date(d).toDateString()===today)t++;
+    var st=String(o.status||"").toLowerCase();
+    if(!st||st==="pending"||st==="new"||st==="received")pending++;
+    var amt=Number(String(o.total||o.amount||"").replace(/[^0-9.]/g,""));
+    if(amt)revenue+=amt;
+  });
+  el.innerHTML="<p class=\"admin-help\"><strong>"+t+"</strong> order(s) today · <strong>"+pending+"</strong> pending · <strong>"+list.length+"</strong> order(s) recorded"+
+    (revenue?" · <strong>\u20A6"+revenue.toLocaleString("en-NG")+"</strong> recorded order value":"")+"</p>"+
+    "<p class=\"admin-help\">Catalogue: <strong>"+liveProducts().length+"</strong> styles live in the shop.</p>";
+}
+document.addEventListener("click",function(e){
+  if(e.target.id==="overviewRefresh"){fetchRemoteOrders(function(){renderAdminOrders();renderAdminOverview();});}
+  if(e.target.id==="overviewVoice"||e.target.id==="testVoiceBtn"){speakOrder(true);toast("Testing voice: J-Blink. Confirm order.");}
+  if(e.target.id==="enableVoiceBtn"){unlockOrderVoice();toast("Order voice is ON: J-Blink. Confirm order.");}
+  if(e.target.id==="voiceToggleBtn"){
+    var on=true;try{on=localStorage.getItem("jblink_voice_on")!=="0";localStorage.setItem("jblink_voice_on",on?"0":"1");}catch(err){}
+    e.target.textContent="Voice: "+(on?"Off":"On");toast(on?"Order voice turned off on this phone.":"Order voice turned on.");
+  }
+  if(e.target.id==="alertsNotifyBtn"||e.target.id==="alertsTestNotifyBtn"){
+    unlockOrderVoice();
+    if(typeof enableOrderPush==="function")enableOrderPush();
+    else toast("Open Alerts at the top of Admin to turn on notifications.");
+  }
+  var tab=e.target.closest&&e.target.closest("[data-atab]");
+  if(tab&&tab.dataset.atab==="overview")renderAdminOverview();
+  if(tab&&tab.dataset.atab==="alerts"){
+    var b=$("voiceToggleBtn");var on2=true;try{on2=localStorage.getItem("jblink_voice_on")!=="0";}catch(err){}
+    if(b)b.textContent="Voice: "+(on2?"On":"Off");
+  }
+});
 
 /* ================= INSTALL (PWA) ================= */
 var deferredInstall = null;

@@ -187,3 +187,23 @@ secrets for order emails (see BROWSER-SUPABASE-STEPS.md).
 - JBLINK now uses its own session storage key (`jblink-auth-token`), separate from Sanewise on the same domain, so the two apps no longer sign each other out. An existing admin login is migrated automatically on first load of v15.
 - iPhone: login **inside the home-screen app** (not Safari tab). Safari and the home-screen app have separate storage on iOS, so a Safari login does not carry into the app.
 - Closed-app order pop-up: data on, sound up, Silent switch OFF, Focus/Do Not Disturb OFF, notifications allowed, Turn On Order Notifications tapped inside the home-screen app, Send Test confirmed with app closed. Pop-up comes immediately when the order comes only — no repeat alerts. The human voice "JBLINK, please confirm order" plays when Admin is open / when the pop-up is tapped; while fully closed iOS/Android play the phone notification sound + vibration (no website can play a custom voice or ring over Silent/Focus while closed).
+
+## JBLINK Admin web app + order voice (30 Dec 2026, v53)
+
+Installable admin app (separate from customer shop):
+https://jblinkfooties.com.ng/admin/
+
+- Android Chrome: open the admin link, tap **Install Admin App**.
+- iPhone Safari: open the admin link, tap **Share → Add to Home Screen → Add**.
+- Laptop Chrome/Edge: click the install icon in the address bar.
+- Open **JBLINK Admin** from the home-screen icon; login stays saved.
+- Tap **Enable order voice** once, then **Test voice**. The only voice is
+  **“J-Blink. Confirm order.”** — no bell. It plays on new order and on
+  Accept/confirm when the app is open. Locked/fully-closed pop-up depends
+  on the phone's notification settings; silent/Do Not Disturb can stop it.
+- Admin sections: Overview, Orders, Products, Prices, Upload, Admins
+  (Owner), Reviews, Complaints, Shop Settings (Owner), Alerts & Voice, Help.
+- Staff: Overview/Orders/Alerts/Help. Manager: no Admins/Settings.
+  Customer: no admin access.
+- Gate unchanged: run `supabase/admin-access-levels.sql` once for Staff
+  role + cross-phone Shop Settings server enforcement.
