@@ -1,4 +1,4 @@
-const C='jblink-admin-v55-update-prompt';
+const C='jblink-admin-v56-standalone-admin-app';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(['./','./index.html','./manifest.json','../icon-192.png','../icon-512.png','../order-voice-confirm-order.mp3'].map(u=>c.add(u).catch(function(){})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('jblink-admin-')&&k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;var u=new URL(e.request.url);if(u.origin!==self.location.origin)return;e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{if(r&&r.ok){var cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r}).catch(()=>caches.open(C).then(c=>c.match(e.request,{ignoreSearch:true})).then(hit=>hit||caches.match('./index.html'))))});
@@ -11,7 +11,9 @@ self.addEventListener('push',function(event){
   var p={};try{p=event.data?event.data.json():{};}catch(e){p={body:event.data?event.data.text():''};}
   var title=p.title||'Order from a customer';
   var body=p.body||'J-Blink. Confirm order.';
-  var data={url:'./?attend=1',title:title,body:body};
+  var orderId=(p.orderId!=null?p.orderId:(p.order_id!=null?p.order_id:(p.id!=null?p.id:null)));
+  var attendUrl='./?attend=1'+(orderId!=null?'&order='+encodeURIComponent(orderId):'');
+  var data={url:attendUrl,title:title,body:body,orderId:orderId};
   var plain={body:body,tag:p.tag||'jblink-order',data:data};
   var rich={body:body,icon:'../icon-192.png',badge:'../icon-192.png',
     tag:(p.tag||'jblink-order')+'-'+Date.now(),renotify:true,requireInteraction:true,
@@ -25,7 +27,7 @@ self.addEventListener('push',function(event){
     .catch(function(){return self.registration.showNotification(title,plain);});
   var tell=self.clients.matchAll({type:'window',includeUncontrolled:true})
     .then(function(clients){clients.forEach(function(c){
-      try{c.postMessage({type:'jblink-order-notification',title:title,body:body});}catch(e){}});})
+      try{c.postMessage({type:'jblink-order-notification',title:title,body:body,orderId:orderId});}catch(e){}});})
     .catch(function(){});
   var badge=(self.navigator&&self.navigator.setAppBadge)?
     self.navigator.setAppBadge(1).catch(function(){}):Promise.resolve();
@@ -39,9 +41,11 @@ self.addEventListener('notificationclick',function(event){
       if(c.url.indexOf('/admin/')>=0&&'focus'in c){
         c.postMessage({type:'jblink-order-notification',
           title:(event.notification.data||{}).title||'',
-          body:(event.notification.data||{}).body||''});
+          body:(event.notification.data||{}).body||'',
+          orderId:(event.notification.data||{}).orderId});
         return c.focus();}}
-    return self.clients.openWindow('./?attend=1');
+    var url=(event.notification.data||{}).url||'./?attend=1';
+    return self.clients.openWindow(url);
   }));
 });
 /* If the push subscription rotates/expires, resubscribe immediately

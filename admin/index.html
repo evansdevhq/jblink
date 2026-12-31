@@ -7,251 +7,1498 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JBLINK Admin">
+<meta name="description" content="JBLINK Footies admin: orders, products, reviews, complaints, customers and shop settings.">
 <title>JBLINK Admin</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../icon-192.png">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#070b14;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-body{display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0b1220;border-bottom:1px solid #d4af3755;flex-wrap:wrap}
-header img{width:34px;height:34px;border-radius:8px}
-header b{color:#d4af37;font-size:1.05rem;margin-right:auto}
-button{background:#123a7a;color:#fff;border:1px solid #d4af3766;border-radius:10px;padding:9px 12px;font-size:.95rem;cursor:pointer}
+:root{--bg:#070b14;--panel:#0e1626;--panel2:#12233f;--line:#d4af3744;--gold:#d4af37;--text:#f5f1e6;--muted:#a9b4c8;--blue:#123a7a;--red:#7a1020;--green:#14532d;--wa:#128c4a;--nav-h:68px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{min-height:100dvh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
 button:active{transform:scale(.98)}
-#installBar{background:#12233f;padding:10px 12px;font-size:.95rem;line-height:1.5}
-#installBar[hidden]{display:none}
-iframe{border:0;width:100%;flex:1;display:block;background:#070b14}
-#toast{position:fixed;left:12px;right:12px;bottom:14px;background:#fff;color:#111;border-radius:12px;padding:12px 14px;font-weight:600;box-shadow:0 8px 30px #0009}
-#toast[hidden]{display:none}
+a{color:#9fc2ff}
+[hidden]{display:none!important}
+/* ---------- Welcome splash: auto + tap dismiss, removed from DOM, never traps taps ---------- */
+#splash{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 90% at 50% 20%,#16294d 0%,var(--bg) 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;transition:opacity .35s ease}
+#splash.gone{opacity:0;pointer-events:none}
+#splash img{width:112px;height:112px;border-radius:26px;box-shadow:0 18px 50px #000a;border:1px solid var(--line)}
+#splash h1{margin:6px 0 0;font-size:1.55rem;line-height:1.25}
+#splash h1 span{color:var(--gold)}
+#splash p{margin:0;color:var(--muted)}
+/* ---------- Header ---------- */
+header#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#0b1220f2;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header#topbar img{width:38px;height:38px;border-radius:10px}
+header#topbar .titles{margin-right:auto;min-width:0}
+header#topbar .titles b{color:var(--gold);font-size:1.08rem;display:block;line-height:1.15}
+header#topbar .titles small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{position:relative;min-width:44px;min-height:44px;border-radius:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line);font-size:1.15rem;padding:8px 10px}
+.iconbtn .badge{position:absolute;top:-6px;right:-6px;background:#c81e3a;color:#fff;font-size:.72rem;font-weight:800;border-radius:999px;min-width:20px;height:20px;line-height:20px;padding:0 5px}
+/* ---------- Layout ---------- */
+main{max-width:760px;margin:0 auto;padding:16px 14px calc(var(--nav-h) + env(safe-area-inset-bottom) + 28px)}
+section.view>h2{margin:2px 0 12px;font-size:1.3rem}
+.card{background:var(--panel);border:1px solid #ffffff14;border-radius:16px;padding:16px;margin:0 0 14px}
+.card h3{margin:0 0 10px;font-size:1.02rem}
+.muted{color:var(--muted)} .small{font-size:.88rem} .gold{color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--panel);border:1px solid #ffffff14;border-radius:16px;padding:16px 14px;text-align:left;color:var(--text);width:100%}
+.stat b{font-size:1.65rem;display:block;color:var(--gold);line-height:1.1}
+.stat span{color:var(--muted);font-size:.9rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--blue);color:#fff;font-weight:700;text-decoration:none;font-size:.98rem}
+.btn.gold{background:var(--gold);color:#161006;border-color:var(--gold)}
+.btn.ghost{background:transparent;color:var(--text)}
+.btn.red{background:var(--red)}
+.btn.green{background:var(--green)}
+.btn.wa{background:var(--wa);border-color:#1fae5c}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.55}
+label.flabel{display:block;margin:0 0 6px;color:var(--muted);font-size:.92rem}
+input[type=email],input[type=password],input[type=text],input[type=search],input[type=tel],input[type=number],select,textarea{width:100%;min-height:48px;padding:11px 13px;border-radius:12px;border:1px solid #ffffff2a;background:#0a1120;color:var(--text);margin:0 0 14px}
+textarea{min-height:84px;resize:vertical}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:84px}
+.pw-wrap button{position:absolute;right:6px;top:4px;min-height:40px;border:0;background:transparent;color:var(--gold);font-weight:700;padding:8px}
+.msg{border-radius:12px;padding:12px 14px;margin:0 0 14px;background:#3a0d16;border:1px solid #c81e3a66;line-height:1.45}
+.msg.ok{background:#0d2b1a;border-color:#1fae5c66}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:44px;padding:9px 15px;border-radius:999px;border:1px solid #ffffff2a;background:var(--panel);color:var(--text);font-weight:600}
+.chip.on{background:var(--gold);color:#161006;border-color:var(--gold)}
+.listitem{background:var(--panel);border:1px solid #ffffff14;border-radius:16px;padding:15px;margin:0 0 12px;width:100%;text-align:left;color:var(--text)}
+.listitem .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.listitem b.name{font-size:1.02rem}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.pill.hot{background:var(--red);border-color:#ff5c7a;color:#fff}
+.pill.ok{background:var(--green);border-color:#1fae5c}
+.pill.dim{color:var(--muted)}
+.detail-pre{white-space:pre-wrap;word-break:break-word;background:#0a1120;border:1px solid #ffffff1a;border-radius:12px;padding:13px;line-height:1.55;margin:10px 0}
+.menuitem{display:flex;align-items:center;gap:13px;width:100%;min-height:60px;text-align:left;background:var(--panel);border:1px solid #ffffff14;border-radius:16px;padding:14px 16px;margin:0 0 11px;color:var(--text);font-size:1.02rem;font-weight:650}
+.menuitem .ic{font-size:1.3rem;width:30px;text-align:center}
+.menuitem .sub{display:block;color:var(--muted);font-size:.86rem;font-weight:400;margin-top:2px}
+.menuitem .chev{margin-left:auto;color:var(--muted)}
+.backlink{min-height:44px;border:0;background:transparent;color:var(--gold);font-weight:700;padding:8px 2px;font-size:1rem}
+.stars{color:var(--gold);letter-spacing:2px}
+/* ---------- Bottom taskbar: fixed, stable, safe-area ---------- */
+nav#taskbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;background:#0b1220f7;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav#taskbar button{flex:1;min-height:52px;border:0;background:transparent;color:var(--muted);border-radius:14px;font-size:.86rem;font-weight:650;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;padding:6px 2px}
+nav#taskbar button .ic{font-size:1.35rem;line-height:1}
+nav#taskbar button.on{color:var(--gold);background:#d4af3718}
+nav#taskbar .badge{position:absolute;top:2px;right:calc(50% - 26px);background:#c81e3a;color:#fff;font-size:.7rem;font-weight:800;border-radius:999px;min-width:19px;height:19px;line-height:19px;padding:0 5px}
+/* ---------- Modals ---------- */
+.modal{position:fixed;inset:0;z-index:120;background:#02050bcc;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal .sheet{background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;width:100%;max-width:760px;max-height:92dvh;overflow-y:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal{align-items:center;padding:20px}.modal .sheet{border-radius:22px;border-bottom:1px solid var(--line)}}
+.modal h2{margin:0 0 8px;font-size:1.3rem}
+#orderPopup{z-index:150;background:#2a020acc}
+#orderPopup .sheet{border:2px solid #c81e3a;box-shadow:0 0 0 4px #c81e3a33,0 24px 70px #000}
+#orderPopup h2{color:#ff8fa3}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 #c81e3a66}100%{box-shadow:0 0 0 18px #c81e3a00}}
+#orderPopup .sheet{animation:pulseRing 1s ease-out infinite alternate}
+.statusgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.statusgrid button{min-height:48px;border-radius:12px;border:1px solid #ffffff2a;background:var(--panel2);color:var(--text);font-weight:650;padding:9px}
+.statusgrid button.on{background:var(--gold);color:#161006;border-color:var(--gold)}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);z-index:180;background:#fff;color:#111;border-radius:14px;padding:14px 16px;font-weight:650;box-shadow:0 12px 36px #000a;max-width:700px;margin:0 auto}
+#updateBar{position:fixed;left:14px;right:14px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 76px);z-index:170;background:var(--blue);border:1px solid var(--gold);border-radius:14px;padding:14px 16px;box-shadow:0 12px 36px #000a;max-width:700px;margin:0 auto}
+.login-wrap{max-width:460px;margin:0 auto;padding:28px 18px calc(30px + env(safe-area-inset-bottom))}
+.login-wrap .logo{display:block;width:92px;height:92px;border-radius:22px;margin:8px auto 14px;border:1px solid var(--line)}
+.login-wrap h1{text-align:center;margin:0 0 4px;font-size:1.5rem}
+.login-wrap h1 span{color:var(--gold)}
+.login-wrap .sub{text-align:center;color:var(--muted);margin:0 0 22px}
+.price-row{display:flex;gap:9px;align-items:stretch;margin-top:10px}
+.price-row input{margin:0;flex:1;min-width:0}
+.price-row .btn{flex:0 0 auto}
+.note{border-left:4px solid var(--gold);background:#d4af3712;border-radius:0 12px 12px 0;padding:12px 14px;line-height:1.55;margin:0 0 14px}
+ul.tight{margin:6px 0;padding-left:20px;line-height:1.65}
 </style>
+<noscript><style>#splash{display:none}</style></noscript>
 </head><body>
-<header>
-  <img src="../icon-192.png" alt="JBLINK Admin">
-  <b>JBLINK Admin</b>
-  <button type="button" id="backBtn" aria-label="Back">&#8592; Back</button>
-  <button type="button" id="voiceBtn">&#128266; Enable order voice</button>
-  <button type="button" id="testVoiceBtn">&#9654; Test voice</button>
-  <button type="button" id="installBtn">&#11015; Install Admin App</button>
-  <button type="button" id="pushBtn" style="background:#7a1020;border-color:#d4af37;font-weight:700">&#128276; Turn On Order Notifications</button>
+
+<div id="splash" role="button" aria-label="Welcome. Tap to continue.">
+  <img src="../icon-192.png" alt="JBLINK Footies">
+  <h1>Welcome to<br><span>JBLINK FOOTIES</span> Admin</h1>
+  <p>Orders, products and customers — one app.</p>
+  <p class="small">Tap anywhere to continue</p>
+</div>
+
+<header id="topbar" hidden>
+  <img src="../icon-192.png" alt="">
+  <div class="titles"><b>JBLINK Admin</b><small id="roleLine">Admin</small></div>
+  <button type="button" class="iconbtn" id="refreshBtn" aria-label="Refresh">&#8635;</button>
+  <button type="button" class="iconbtn" id="bellBtn" aria-label="Order notifications">&#128276;<span class="badge" id="bellBadge" hidden>0</span></button>
 </header>
-<div id="pushBar" hidden style="background:#12233f;padding:10px 12px;font-size:.95rem;line-height:1.5"></div>
-<div id="installBar" hidden></div>
-<iframe id="adminFrame" title="JBLINK Admin Login" src="../#/admin-login" allow="autoplay; notifications"></iframe>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginView" class="login-wrap" hidden>
+  <img class="logo" src="../icon-192.png" alt="JBLINK Footies">
+  <h1>JBLINK <span>Admin</span></h1>
+  <p class="sub">Log in with your admin email and password.<br>You stay logged in on this phone.</p>
+  <div id="loginMsg" class="msg" hidden role="alert"></div>
+  <form id="loginForm" autocomplete="on">
+    <label class="flabel" for="loginEmail">Email</label>
+    <input type="email" id="loginEmail" name="email" autocomplete="username" inputmode="email" placeholder="you@example.com" required>
+    <label class="flabel" for="loginPass">Password</label>
+    <div class="pw-wrap">
+      <input type="password" id="loginPass" name="password" autocomplete="current-password" placeholder="Your password" required>
+      <button type="button" id="togglePass" aria-label="Show password">Show</button>
+    </div>
+    <button type="submit" class="btn gold wide" id="loginBtn">Log In</button>
+  </form>
+  <p style="text-align:center;margin:18px 0 0">
+    <button type="button" class="backlink" id="forgotBtn">Forgot password?</button>
+  </p>
+  <div class="note small" style="margin-top:20px">
+    <strong>First time on this phone?</strong> Install first, then log in inside the installed app:<br>
+    iPhone: Safari <b>Share</b> &rarr; <b>Add to Home Screen</b> &rarr; <b>Add</b>, then open <b>JBLINK Admin</b> from the home-screen icon.<br>
+    Android: Chrome menu &rarr; <b>Install app</b>.
+  </div>
+  <p class="small muted" style="text-align:center">Customer account? This app is for JBLINK admins only.<br>
+  <a href="../#/admin-login">Open the classic web admin</a></p>
+</div>
+
+<!-- ================= BLOCKED (customer) ================= -->
+<div id="blockedView" class="login-wrap" hidden>
+  <img class="logo" src="../icon-192.png" alt="JBLINK Footies">
+  <h1>Admin access only</h1>
+  <p class="sub" id="blockedText">This account does not have admin access. Admin access is approved by the Owner in Manage Admins.</p>
+  <button type="button" class="btn gold wide" id="blockedSignOut">Sign Out</button>
+  <p class="small muted" style="text-align:center;margin-top:16px">Shopping instead? <a href="../">Open the JBLINK shop</a></p>
+</div>
+
+<div id="bootView" class="login-wrap">
+  <img class="logo" src="../icon-192.png" alt="JBLINK Footies">
+  <h1>JBLINK <span>Admin</span></h1>
+  <p class="sub" id="bootText">Restoring your admin login on this phone&hellip;</p>
+</div>
+
+<!-- ================= APP ================= -->
+<main id="appView" hidden>
+  <div id="cacheNote" class="note small" hidden></div>
+
+  <section class="view" id="view-home">
+    <h2 id="helloLine">Dashboard</h2>
+    <div class="grid2" id="statGrid"></div>
+    <div class="card" style="margin-top:14px">
+      <h3>Recent orders</h3>
+      <div id="recentOrders"></div>
+      <button type="button" class="btn ghost wide" data-goto="orders">See all orders</button>
+    </div>
+    <div class="card" id="alertCard">
+      <h3>&#128276; Order alerts on this phone</h3>
+      <p class="muted small" id="alertStatus">Checking notification status&hellip;</p>
+      <div class="row">
+        <button type="button" class="btn red" id="alertTurnOn">Turn On Notifications</button>
+        <button type="button" class="btn ghost" id="alertTest">Send Test</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-orders" hidden>
+    <h2>Orders</h2>
+    <input type="search" id="orderSearch" placeholder="Search name, phone, order ref, product&hellip;" aria-label="Search orders">
+    <div class="chips" id="orderChips"></div>
+    <div id="orderList"></div>
+  </section>
+
+  <section class="view" id="view-products" hidden>
+    <h2>Products</h2>
+    <div id="productsBody">
+      <p class="muted small" id="productsNote"></p>
+      <input type="search" id="productSearch" placeholder="Search style code or name, e.g. JB-051&hellip;" aria-label="Search products">
+      <label class="row small" style="margin:0 0 14px;gap:8px"><input type="checkbox" id="showHidden" style="width:22px;height:22px"> Show hidden products</label>
+      <div id="productList"></div>
+    </div>
+    <div id="productsBlocked" class="card" hidden>
+      <h3>Orders only</h3>
+      <p class="muted">Your Staff access covers orders. Products are managed by the Owner and Manager.</p>
+      <button type="button" class="btn gold" data-goto="orders">Go to Orders</button>
+    </div>
+  </section>
+
+  <section class="view" id="view-more" hidden>
+    <h2>More</h2>
+    <div id="moreMenu"></div>
+  </section>
+
+  <section class="view" id="view-reviews" hidden>
+    <button type="button" class="backlink" data-goto="more">&#8592; More</button>
+    <h2>Reviews</h2><div id="reviewList"></div>
+  </section>
+
+  <section class="view" id="view-complaints" hidden>
+    <button type="button" class="backlink" data-goto="more">&#8592; More</button>
+    <h2>Complaints</h2><div id="complaintList"></div>
+  </section>
+
+  <section class="view" id="view-customers" hidden>
+    <button type="button" class="backlink" data-goto="more">&#8592; More</button>
+    <h2>Customers</h2>
+    <input type="search" id="customerSearch" placeholder="Search name, email or phone&hellip;" aria-label="Search customers">
+    <div id="customerList"></div>
+  </section>
+
+  <section class="view" id="view-admins" hidden>
+    <button type="button" class="backlink" data-goto="more">&#8592; More</button>
+    <h2>Manage Admins</h2>
+    <div class="card">
+      <h3>Add team access</h3>
+      <p class="muted small">The person must first create a normal account on the JBLINK website and verify their email. Then grant access here with the same email. Manager: everything except admins and shop settings. Staff: orders only.</p>
+      <div id="adminMsg" class="msg" hidden></div>
+      <label class="flabel" for="naName">Name</label>
+      <input type="text" id="naName" placeholder="Team member name">
+      <label class="flabel" for="naEmail">Email</label>
+      <input type="email" id="naEmail" placeholder="their@email.com">
+      <label class="flabel" for="naRole">Access level</label>
+      <select id="naRole"><option value="manager">Manager — no admins, no shop settings</option><option value="staff">Staff — orders only</option></select>
+      <button type="button" class="btn gold wide" id="grantAdminBtn">Grant Access</button>
+    </div>
+    <div id="adminList"></div>
+  </section>
+
+  <section class="view" id="view-settings" hidden>
+    <button type="button" class="backlink" data-goto="more">&#8592; More</button>
+    <h2>Settings</h2>
+
+    <div class="card" id="notifCard">
+      <h3>&#128276; Order pop-up notifications</h3>
+      <p class="muted small" id="pushStatus">Checking&hellip;</p>
+      <div id="pushBar" class="note small" hidden></div>
+      <div class="row">
+        <button type="button" class="btn red" id="pushBtn">Turn On Order Notifications</button>
+        <button type="button" class="btn ghost" id="pushTestBtn">Send Test Notification</button>
+      </div>
+      <p class="muted small">After turning on, close JBLINK Admin completely and confirm the test pop-up arrives. Keep data on, sound up, iPhone Silent switch OFF and Focus / Do Not Disturb OFF.</p>
+    </div>
+
+    <div class="card">
+      <h3>&#128266; Order voice</h3>
+      <p class="muted small" id="voiceStatus"></p>
+      <div class="row">
+        <button type="button" class="btn gold" id="voiceBtn">Enable Order Voice</button>
+        <button type="button" class="btn ghost" id="testVoiceBtn">Test Voice</button>
+        <button type="button" class="btn ghost" id="voiceOffBtn">Turn Voice Off</button>
+      </div>
+      <p class="muted small">The voice says only: &ldquo;J-Blink. Confirm order.&rdquo; On iPhone the voice can play after you tap inside the app (Apple blocks sound before any tap).</p>
+    </div>
+
+    <div class="card">
+      <h3>&#128680; Test the order pop-up</h3>
+      <p class="muted small">Shows the full-screen order pop-up with voice and vibration, exactly like a new order. It repeats until you tap Confirm / Attend.</p>
+      <button type="button" class="btn red wide" id="testPopupBtn">Test Pop-up</button>
+    </div>
+
+    <div class="card" id="shopSettingsCard" hidden>
+      <h3>&#127978; Shop settings (Owner)</h3>
+      <div id="shopMsg" class="msg" hidden></div>
+      <label class="flabel" for="setBanner">Shop banner (top of website)</label>
+      <input type="text" id="setBanner" placeholder="e.g. Free delivery in Iwofe Rumuolumeni">
+      <label class="flabel" for="setHeadline">Website headline</label>
+      <input type="text" id="setHeadline" placeholder="Main headline on the home page">
+      <label class="flabel" for="setWhatsApp">WhatsApp number</label>
+      <input type="tel" id="setWhatsApp" placeholder="0802 434 7260">
+      <label class="flabel" for="setDelivery">Delivery note</label>
+      <input type="text" id="setDelivery" placeholder="Delivery information for customers">
+      <label class="flabel" for="setOpen">Shop status</label>
+      <select id="setOpen"><option value="open">Open for orders</option><option value="closed">Closed for orders</option></select>
+      <button type="button" class="btn gold wide" id="saveShopBtn">Save Shop Settings</button>
+    </div>
+
+    <div class="card">
+      <h3>&#11015; Install this Admin app</h3>
+      <div id="installBar" class="note small" hidden></div>
+      <button type="button" class="btn gold" id="installBtn">Install Admin App</button>
+      <ul class="tight small">
+        <li><strong>iPhone:</strong> open this page in Safari, tap <b>Share</b>, tap <b>Add to Home Screen</b>, then <b>Add</b>. Always open <b>JBLINK Admin</b> from the home-screen icon and log in there.</li>
+        <li><strong>Android:</strong> Chrome menu &rarr; <b>Install app</b> / <b>Add to Home screen</b>, then open it from the icon.</li>
+      </ul>
+      <h3 style="margin-top:16px">iPhone limits, plainly</h3>
+      <ul class="tight small">
+        <li>Order pop-up notifications when the app is closed work if the app is installed on the home screen, iOS is 16.4 or newer, and notifications are allowed.</li>
+        <li>The order voice plays after you tap the pop-up / open the app. Apple does not allow a web app to speak from the locked screen.</li>
+        <li>No full-screen takeover or locked-screen voice without a native Apple app (Apple Developer account, US$99/year).</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Account</h3>
+      <p class="muted small" id="accountLine"></p>
+      <button type="button" class="btn red wide" id="logoutBtn2">Log Out</button>
+    </div>
+  </section>
+
+  <section class="view" id="view-help" hidden>
+    <button type="button" class="backlink" data-goto="more">&#8592; More</button>
+    <h2>Help</h2>
+    <div class="card">
+      <h3>How orders ring</h3>
+      <ul class="tight small">
+        <li>New order while the app is open: full pop-up + &ldquo;J-Blink. Confirm order.&rdquo; voice repeating every 20 seconds + vibration, until you tap <b>Confirm / Attend</b>.</li>
+        <li>New order while the app is closed: pop-up notification on the phone. Tap it — the app opens straight to the order pop-up with voice.</li>
+        <li>Keep notifications ON (Settings), data on, sound up, Silent switch OFF, Focus / Do Not Disturb OFF.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Access levels</h3>
+      <ul class="tight small">
+        <li><strong>Owner:</strong> everything, including Manage Admins and shop settings.</li>
+        <li><strong>Manager:</strong> orders, products, reviews, complaints, customers — no admins, no shop settings.</li>
+        <li><strong>Staff:</strong> orders only.</li>
+        <li><strong>Customer accounts</strong> cannot open this app.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Something not working?</h3>
+      <ul class="tight small">
+        <li>No pop-up when closed: Settings &rarr; Turn On Order Notifications again, then Send Test and close the app fully.</li>
+        <li>No voice: Settings &rarr; Enable Order Voice, and check the Silent switch.</li>
+        <li>Old data showing: tap the refresh icon at the top. Offline, the app shows the last saved data and says so.</li>
+      </ul>
+      <p><a class="btn ghost" href="../#/admin-login">Open classic web admin (fallback)</a></p>
+      <p class="muted small" id="versionLine"></p>
+    </div>
+  </section>
+</main>
+
+<nav id="taskbar" hidden aria-label="Admin">
+  <button type="button" data-tab="home" class="on"><span class="ic">&#127968;</span>Home</button>
+  <button type="button" data-tab="orders"><span class="ic">&#129534;</span>Orders<span class="badge" id="ordersBadge" hidden>0</span></button>
+  <button type="button" data-tab="products"><span class="ic">&#128095;</span>Products</button>
+  <button type="button" data-tab="more"><span class="ic">&#9776;</span>More</button>
+</nav>
+
+<div id="orderModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Order details">
+  <div class="sheet" id="orderSheet"></div>
+</div>
+
+<div id="orderPopup" class="modal" hidden role="alertdialog" aria-modal="true" aria-label="New order">
+  <div class="sheet" id="popupSheet"></div>
+</div>
+
 <div id="toast" hidden role="status"></div>
-<div id="updateBar" hidden role="status" style="position:fixed;left:12px;right:12px;bottom:70px;z-index:60;background:#123a7a;color:#fff;border:1px solid #d4af37;border-radius:14px;padding:14px 16px;box-shadow:0 12px 36px #0009">
+<div id="updateBar" hidden role="status">
   <b>Update available.</b> A new JBLINK Admin version is ready.
-  <button type="button" id="updateRefreshBtn" style="background:#d4af37;color:#111;border:0;font-weight:800;margin-left:10px">Refresh</button>
+  <button type="button" id="updateRefreshBtn" class="btn gold" style="margin-left:10px;min-height:40px">Refresh</button>
 </div>
 <script>
-var deferredInstall=null;
-var toastTimer=null;
-function toast(t){var el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.hidden=true;},4200);}
-function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent);}
-function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;}
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
-window.addEventListener('appinstalled',function(){deferredInstall=null;document.getElementById('installBar').hidden=true;toast('JBLINK Admin installed. Open it from your home screen.');});
-document.getElementById('installBtn').addEventListener('click',function(){
-  var bar=document.getElementById('installBar');
-  if(isStandalone()){toast('JBLINK Admin is already installed on this phone.');return;}
-  if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null;});return;}
-  bar.hidden=false;
-  if(isIOS()){bar.innerHTML='<strong>Install on iPhone:</strong> tap <b>Share</b> in Safari, tap <b>Add to Home Screen</b>, then tap <b>Add</b>. Open <b>JBLINK Admin</b> from the home-screen icon and log in there. Keep the icon.';}
-  else{bar.innerHTML='<strong>Install:</strong> Android Chrome - tap the menu, tap <b>Install app</b> or <b>Add to Home screen</b>. Laptop Chrome/Edge - click the <b>install icon</b> in the address bar. Then open <b>JBLINK Admin</b> from the icon.';}
-});
-var voiceAudio=new Audio('../order-voice-confirm-order.mp3');voiceAudio.preload='auto';voiceAudio.volume=1;
-function speakFallback(){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance('Jay Blink. Confirm order.');u.lang='en-NG';u.rate=0.92;u.volume=1;speechSynthesis.speak(u);}catch(e){}}
-function playVoice(){
-  try{voiceAudio.pause();voiceAudio.currentTime=0;var p=voiceAudio.play();if(p&&p.catch)p.catch(speakFallback);}
-  catch(e){speakFallback();}
-}
-document.getElementById('voiceBtn').addEventListener('click',function(){
-  try{localStorage.setItem('jblink_voice_on','1');}catch(e){}
-  playVoice();
-  if('Notification' in window&&Notification.permission==='default'){Notification.requestPermission();}
-  toast('Order voice is ON. You should hear: J-Blink. Confirm order.');
-});
-document.getElementById('testVoiceBtn').addEventListener('click',function(){playVoice();toast('Testing voice: J-Blink. Confirm order.');});
-document.getElementById('backBtn').addEventListener('click',function(){
-  var f=document.getElementById('adminFrame');
-  try{if(f.contentWindow&&f.contentWindow.history.length>1){f.contentWindow.history.back();return;}}catch(e){}
-  try{history.back();}catch(e){}
-});
-if('serviceWorker' in navigator){
-  var hadController=!!navigator.serviceWorker.controller;
-  var updateShown=false;
-  navigator.serviceWorker.addEventListener('controllerchange',function(){
-    if(!hadController){hadController=true;return;}
-    if(updateShown)return;updateShown=true;
-    var bar=document.getElementById('updateBar');
-    if(bar){bar.hidden=false;
-      document.getElementById('updateRefreshBtn').addEventListener('click',function(){location.reload();});}
-  });
-  navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(function(r){
-    if(!r)return;
-    if(r.update)r.update();
-    setInterval(function(){if(r.update)r.update();},60*60*1000);
-    document.addEventListener('visibilitychange',function(){
-      if(document.visibilityState==='visible'&&r.update)r.update();});
-  }).catch(function(){});
-  navigator.serviceWorker.addEventListener('message',function(e){
-    if(e.data&&e.data.type==='jblink-push-resubscribed'){
-      if('Notification' in window&&Notification.permission==='granted'&&readSession())
-        subscribeAdminPush(false).then(paintPushBtn).catch(function(){});
-      return;
-    }
-    if(e.data&&e.data.type==='jblink-order-notification'){
-      var on=true;try{on=localStorage.getItem('jblink_voice_on')!=='0';}catch(err){}
-      if(on)playVoice();
-      toast('New order - J-Blink. Confirm order.');
-    }
-  });
-}
-window.addEventListener('message',function(e){
-  if(e.data&&e.data.type==='jblink-order-notification'){playVoice();}
-});
+"use strict";
+/* ================================================================
+   JBLINK Admin PWA (iPhone + Android) — standalone admin app.
+   Same specification as the Android Admin: welcome, email+password
+   login, dashboard / orders / products / reviews / complaints /
+   customers / settings, Owner full / Manager no admins+settings /
+   Staff orders only / customer blocked, order pop-up priority.
+   Backend: Supabase REST with the publishable key only (RLS).
+   Session storage key stays 'jblink-auth-token' (shared with the
+   main site; the push code below reads it).
+   Voice says only: "J-Blink. Confirm order."
+   ================================================================ */
+var APP_VERSION = "JBLINK Admin PWA v2027.2.0";
+var SB_URL = "https://ghgcrsjwpsywqwxfbhvx.supabase.co";
+var SB_KEY = "sb_publishable_wmYuAVl6Eq8c0E2JdQ9UlA_oXYvO4In";
+var VAPID_PUBLIC_KEY = "BBxk_TNVYO7-i_T8d47jBWDZ--1BpQjtcELjpXBrrk5_RsDos5kV_8PKuZM4Mf1lrZBy48n5wZOhRjGFwVY173Q";
+var SESSION_KEY = "jblink-auth-token";
+var CACHE_KEY = "jblink_admin_cache_v1";
+var SEEN_KEY = "jblink_admin_seen_orders_v1";
 
-/* ===== Closed-app order push, owned by THIS installed Admin app =====
-   The subscription must belong to the /admin/ home-screen app itself
-   (iOS 16.4+ only allows web push from the installed app), not to the
-   shop page inside the frame. Same VAPID public key and same
-   push_subscriptions table (app='jblink') as the shop page; the login
-   session saved by the frame is read from this origin's storage. */
-var VAPID_PUBLIC_KEY='BBxk_TNVYO7-i_T8d47jBWDZ--1BpQjtcELjpXBrrk5_RsDos5kV_8PKuZM4Mf1lrZBy48n5wZOhRjGFwVY173Q';
-var SB_URL='https://ghgcrsjwpsywqwxfbhvx.supabase.co';
-var SB_KEY='sb_publishable_wmYuAVl6Eq8c0E2JdQ9UlA_oXYvO4In';
-function pushBar(t){var el=document.getElementById('pushBar');el.textContent=t;el.hidden=!t;}
-function urlB64ToU8(str){var pad='='.repeat((4-str.length%4)%4);var b=(str+pad).replace(/-/g,'+').replace(/_/g,'/');var raw=atob(b),out=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
+/* Bundled 76-style catalogue (id, code, name, price, category, gender, sizes).
+   Price/hide overrides from jblink_products are merged over this list. */
+var CATALOG = [[1001,"JB-001","Dark Brown Ostrich-Texture Wide-Strap Pam",18500,"Pam Slides","Men","40-46"],[1002,"JB-002","Brown Double-Buckle Pam",18500,"Pam Slides","Men","40-46"],[1003,"JB-003","Brown Striped Fabric Wide-Strap Pam",18500,"Pam Slides","Men","40-46"],[1004,"JB-004","Black Toe-Post Pam with Red Insole",18500,"Pam Slides","Men","40-46"],[1005,"JB-005","Black Woven Wide-Strap Pam",18500,"Pam Slides","Men","40-46"],[1006,"JB-006","Black Woven Toe-Post Pam",18500,"Pam Slides","Men","40-46"],[1007,"JB-007","Black Buckle Cross-Strap Pam",18500,"Pam Slides","Men","40-46"],[1008,"JB-008","Black Woven Tassel Pam",18500,"Pam Slides","Men","40-46"],[1009,"JB-009","Black Cross-Strap Buckle Pam",18500,"Pam Slides","Men","40-46"],[1010,"JB-010","Black Wide Cross-Strap Pam",18500,"Pam Slides","Men","40-46"],[1011,"JB-011","Black Braided Toe-Post Pam with Woven Insole",18500,"Pam Slides","Men","40-46"],[1012,"JB-012","Black Woven Double-Buckle Pam with Brown Insole",18500,"Pam Slides","Men","40-46"],[1013,"JB-013","Black Buckle Toe-Post Pam",18500,"Pam Slides","Men","40-46"],[1014,"JB-014","Black and White Stripe Toe-Post Pam",18500,"Pam Slides","Men","40-46"],[1015,"JB-015","Brown Buckle Toe-Post Pam",18500,"Pam Slides","Men","40-46"],[1016,"JB-016","Black Ring Cross-Strap Pam",18500,"Pam Slides","Men","40-46"],[1017,"JB-017","Black Woven Cross-Strap Pam with Tan Insole",18500,"Pam Slides","Men","40-46"],[1018,"JB-018","Olive H-Strap Pam",18500,"Pam Slides","Men","40-46"],[1019,"JB-019","Black Woven Buckle Pam with Brown Insole",18500,"Pam Slides","Men","40-46"],[1020,"JB-020","Black Woven Cross-Strap Pam with Black Insole",18500,"Pam Slides","Men","40-46"],[1021,"JB-021","Burgundy H-Cut Wide-Strap Pam",18500,"Pam Slides","Men","40-46"],[1022,"JB-022","Black and Olive Multi Cross-Strap Pam",18500,"Pam Slides","Men","40-46"],[1023,"JB-023","Black Textured Cross-Strap Pam",18500,"Pam Slides","Men","40-46"],[1024,"JB-024","Black Wide-Strap Pam with Gold Emblem",18500,"Pam Slides","Men","40-46"],[1025,"JB-025","Burgundy Striped Multi-Strap Pam",18500,"Pam Slides","Men","40-46"],[1026,"JB-026","Navy Crocodile-Texture Wide-Strap Pam",18500,"Pam Slides","Men","40-46"],[1027,"JB-027","Black Double-Strap Buckle Pam with Tan Insole",18500,"Pam Slides","Men","40-46"],[1028,"JB-028","Chocolate Woven Cross-Strap Pam",18500,"Pam Slides","Men","40-46"],[1029,"JB-029","Tan Suede H-Strap Pam",18500,"Pam Slides","Men","40-46"],[1030,"JB-030","Black Quilted Wide-Strap Pam",18500,"Pam Slides","Men","40-46"],[1031,"JB-031","Burgundy Toe-Post Pam with Gold Emblem",18500,"Pam Slides","Men","40-46"],[1032,"JB-032","Olive Cross-Strap Buckle Pam",18500,"Pam Slides","Men","40-46"],[1033,"JB-033","Cream Woven Wide-Strap Pam",18500,"Pam Slides","Men","40-46"],[1034,"JB-034","Black Wide-Strap Pam with White Geometric Piping",18500,"Pam Slides","Men","40-46"],[1035,"JB-035","Cognac Braided Cross-Strap Pam",18500,"Pam Slides","Men","40-46"],[1036,"JB-036","Charcoal Suede Double-Buckle Pam",18500,"Pam Slides","Men","40-46"],[1037,"JB-037","Brown and Black Two-Tone Cross-Strap Pam",18500,"Pam Slides","Men","40-46"],[1038,"JB-038","Black and White Striped Toe-Post Pam",18500,"Pam Slides","Men","40-46"],[1039,"JB-039","Blush Pink Woven Wide-Strap Pam",18500,"Pam Slides","Men","40-46"],[1040,"JB-040","Gold Metallic Cross-Strap Pam",18500,"Pam Slides","Men","40-46"],[1041,"JB-041","White H-Strap Pam with Tan Insole",18500,"Pam Slides","Men","40-46"],[1042,"JB-042","Red Suede Toe-Post Pam",18500,"Pam Slides","Men","40-46"],[1043,"JB-043","Beige Woven Toe-Loop Pam",18500,"Pam Slides","Men","40-46"],[1044,"JB-044","Black Wide-Strap Pam with Crystal Emblem",18500,"Pam Slides","Men","40-46"],[1045,"JB-045","Emerald Woven Cross-Strap Pam",18500,"Pam Slides","Men","40-46"],[1046,"JB-046","Mustard Suede Wide-Strap Pam",18500,"Pam Slides","Men","40-46"],[1047,"JB-047","Grey Textured Double-Strap Pam",18500,"Pam Slides","Men","40-46"],[1048,"JB-048","Denim Blue Striped Wide-Strap Pam",18500,"Pam Slides","Men","40-46"],[1049,"JB-049","Black Wide-Strap Pam with Red Piping",18500,"Pam Slides","Men","40-46"],[1050,"JB-050","Nude Tan Ring Toe-Post Pam",18500,"Pam Slides","Men","40-46"],[1051,"JB-051","Olive Double-Strap Pam with Bronze Ring",20000,"Pam Slides","Men","40-46"],[1052,"JB-052","Tan Woven Toe-Post Pam with Silver Ring",20000,"Pam Slides","Men","40-46"],[1053,"JB-053","Grey Suede Double-Strap Buckle Pam",20000,"Pam Slides","Men","40-46"],[1054,"JB-054","Navy Suede H-Strap Pam",20000,"Pam Slides","Men","40-46"],[1055,"JB-055","Brown Leather Cross-Strap Pam",20000,"Pam Slides","Men","40-46"],[1056,"JB-056","Black Toe-Post Pam with Green and Red Web Strap",20000,"Pam Slides","Men","40-46"],[1057,"JB-057","Black Toe-Post Pam with Navy and Red Web Strap and Gold Ring",20000,"Pam Slides","Men","40-46"],[1058,"JB-058","Black Double-Strap Pam",20000,"Pam Slides","Men","40-46"],[1059,"JB-059","Black Quilted Cross-Strap Pam",20000,"Pam Slides","Men","40-46"],[1060,"JB-060","Red Insole Braided Toe-Post Pam",20000,"Pam Slides","Men","40-46"],[1061,"JB-061","Tan Brown Leather Buckle Toe-Post Pam",32500,"Pam Slides","Men","40-46"],[1062,"JB-062","Burgundy Suede Gold-Buckle Toe-Post Pam",35000,"Pam Slides","Men","40-46"],[1063,"JB-063","Olive Perforated Wide-Strap Pam",30000,"Pam Slides","Men","40-46"],[1064,"JB-064","Black Leather Cross-Strap Pam with Chunky Sole",30000,"Pam Slides","Men","40-46"],[1065,"JB-065","Black Velvet Cross-Strap Pam",32500,"Pam Slides","Men","40-46"],[1066,"JB-066","Black Leather V-Strap Toe-Post Pam",30000,"Pam Slides","Men","40-46"],[1067,"JB-067","Black Leather Cross-Strap Pam with Brown Lining",30000,"Pam Slides","Men","40-46"],[1068,"JB-068","Tan Suede Double-Buckle Pam with Cork Footbed",35000,"Pam Slides","Men","40-46"],[1069,"JB-069","Dark Brown T-Strap Buckle Pam with Knot Detail",32500,"Pam Slides","Men","40-46"],[1070,"JB-070","Dark Brown Suede Double-Buckle Pam with Cork Footbed",35000,"Pam Slides","Men","40-46"],[1071,"JB-071","Olive Double Wide-Strap Pam",30000,"Pam Slides","Men","40-46"],[1072,"JB-072","Beige and Brown Striped Web Toe-Post Pam",30000,"Pam Slides","Men","40-46"],[1073,"JB-073","Brown Suede Cross-Strap Pam",32500,"Pam Slides","Men","40-46"],[1074,"JB-074","Black Double-Buckle Pam with Cork Footbed",35000,"Pam Slides","Men","40-46"],[1075,"JB-075","Black Croc-Textured Buckle Toe-Post Pam",35000,"Pam Slides","Men","40-46"],[1076,"JB-076","Black Fabric Wide-Strap Pam with Chunky Sole",30000,"Pam Slides","Men","40-46"]];
+
+var STATUSES = [
+  ["received","Order received"],
+  ["available_pickup","Available for pickup immediately"],
+  ["in_production","In production"],
+  ["production_complete","Production complete — available for pickup"],
+  ["picked_up","Picked up / delivered"],
+  ["cancelled","Cancelled"]
+];
+function statusCode(st){ st=String(st||"received").toLowerCase();
+  if(st==="new"||st==="accepted") return "received";
+  if(st==="ready"||st==="available") return "available_pickup";
+  if(st==="delivered"||st==="completed") return "picked_up";
+  for(var i=0;i<STATUSES.length;i++) if(STATUSES[i][0]===st) return st;
+  return "received"; }
+function statusLabel(st){ var c=statusCode(st);
+  for(var i=0;i<STATUSES.length;i++) if(STATUSES[i][0]===c) return STATUSES[i][1];
+  return c; }
+
+function $(id){ return document.getElementById(id); }
+function esc(v){ return String(v==null?"":v).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function money(n){ return "₦"+Math.round(Number(n)||0).toLocaleString("en-NG"); }
+function digits(v){ return String(v||"").replace(/[^0-9]/g,""); }
+function waNumber(v){ var d=digits(v); if(d.charAt(0)==="0") d="234"+d.slice(1); return d; }
+function fmtDate(v){ if(!v) return ""; var d=new Date(v); if(isNaN(d)) return String(v);
+  return d.toLocaleString("en-NG",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}); }
+function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+function isStandalone(){ return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true; }
+
+var toastTimer=null;
+function toast(t){ var el=$("toast"); el.textContent=t; el.hidden=false;
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.hidden=true; },4200); }
+function showMsg(id,text,ok){ var el=$(id); if(!el) return;
+  el.textContent=text||""; el.hidden=!text; el.className="msg"+(ok?" ok":""); }
+
+/* ---------------- Welcome splash ---------------- */
+(function(){
+  var splash=$("splash"), done=false;
+  function dismiss(){ if(done) return; done=true;
+    splash.classList.add("gone");
+    setTimeout(function(){ if(splash.parentNode) splash.parentNode.removeChild(splash); },400); }
+  splash.addEventListener("click",dismiss);
+  splash.addEventListener("touchstart",dismiss,{passive:true});
+  setTimeout(dismiss,2200);           /* auto dismiss */
+  setTimeout(dismiss,3500);           /* failsafe: never traps taps */
+})();
+
+/* ---------------- Session (shared key with main site) ---------------- */
 function readSession(){
-  try{var raw=localStorage.getItem('jblink-auth-token');if(!raw)return null;
+  try{ var raw=localStorage.getItem(SESSION_KEY); if(!raw) return null;
     var j=JSON.parse(raw);
-    if(j&&j.access_token&&j.user&&j.user.id)return j;
+    if(j&&j.access_token&&j.user&&j.user.id) return j;
   }catch(e){}
   return null;
 }
-function sbFetch(path,opts,session){
-  opts=opts||{};opts.headers=Object.assign(
-    {'apikey':SB_KEY,'Authorization':'Bearer '+(session?session.access_token:SB_KEY),
-     'Content-Type':'application/json'},opts.headers||{});
-  return fetch(SB_URL+path,opts);
+function saveSession(j){
+  if(!j) return;
+  if(!j.expires_at&&j.expires_in) j.expires_at=Math.floor(Date.now()/1000)+Number(j.expires_in);
+  try{ localStorage.setItem(SESSION_KEY,JSON.stringify(j)); }catch(e){}
 }
-async function adminRegistration(){
-  var reg=await navigator.serviceWorker.getRegistration('./');
-  if(!reg)reg=await navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'});
-  return reg;
+function clearSession(){ try{ localStorage.removeItem(SESSION_KEY); }catch(e){} }
+var session=null, profile=null, role=null;
+function can(perm){
+  if(!role) return false;
+  if(role==="owner") return true;
+  if(role==="manager") return ["home","orders","products","reviews","complaints","customers","settings","help"].indexOf(perm)>=0;
+  if(role==="staff") return ["home","orders","settings","help"].indexOf(perm)>=0;
+  return false;
 }
-async function saveSubscription(sub,session){
-  var j=sub.toJSON();
-  var res=await sbFetch('/rest/v1/push_subscriptions?on_conflict=endpoint',{
-    method:'POST',
-    headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
-    body:JSON.stringify({user_id:session.user.id,endpoint:sub.endpoint,
-      p256dh:j.keys.p256dh,auth:j.keys.auth,app:'jblink',
-      user_agent:navigator.userAgent})
-  },session);
-  if(!res.ok)throw new Error('saving this phone failed ('+res.status+'). Login in the frame below, then tap the bell button again.');
-  var rows=await res.json().catch(function(){return[];});
-  if(!rows.length||rows[0].app!=='jblink'||rows[0].user_id!==session.user.id)
-    throw new Error('phone registration did not save for this admin. Tap the bell button again.');
+function canShopSettings(){ return role==="owner"; }
+function canAdmins(){ return role==="owner"; }
+
+function rawFetch(path,opts,useSession){
+  opts=opts||{};
+  var headers={"apikey":SB_KEY,"Content-Type":"application/json"};
+  headers["Authorization"]="Bearer "+((useSession&&session&&session.access_token)?session.access_token:SB_KEY);
+  if(opts.headers) for(var k in opts.headers) headers[k]=opts.headers[k];
+  return fetch(SB_URL+path,{method:opts.method||"GET",headers:headers,body:opts.body});
 }
-async function removeSubscriptionRow(endpoint,session){
-  try{await sbFetch('/rest/v1/push_subscriptions?endpoint=eq.'+encodeURIComponent(endpoint),
-    {method:'DELETE'},session);}catch(e){}
+var refreshing=null;
+function refreshSession(){
+  if(refreshing) return refreshing;
+  var s=session||readSession();
+  if(!s||!s.refresh_token) return Promise.resolve(false);
+  refreshing=rawFetch("/auth/v1/token?grant_type=refresh_token",
+    {method:"POST",body:JSON.stringify({refresh_token:s.refresh_token})},false)
+    .then(function(res){ if(!res.ok) return false; return res.json(); })
+    .then(function(j){ refreshing=null;
+      if(j&&j.access_token){ session=j; saveSession(j); return true; } return false; })
+    .catch(function(){ refreshing=null; return false; });
+  return refreshing;
 }
-async function subscribeAdminPush(forceFresh){
-  var session=readSession();
-  if(!session)throw new Error('Login as admin in the frame below first, then tap the bell button.');
-  var reg=await adminRegistration();
-  var sub=await reg.pushManager.getSubscription();
-  if(sub&&forceFresh){
-    var old=sub.endpoint;
-    await sub.unsubscribe().catch(function(){});sub=null;
-    await removeSubscriptionRow(old,session);
-  }
-  if(!sub)sub=await reg.pushManager.subscribe(
-    {userVisibleOnly:true,applicationServerKey:urlB64ToU8(VAPID_PUBLIC_KEY)});
-  await saveSubscription(sub,session);
-  /* One phone, one pop-up: drop any older shop-page subscription on
-     this same phone so an order does not ring twice. */
-  try{
-    var rootReg=await navigator.serviceWorker.getRegistration('/');
-    if(rootReg&&rootReg.scope!==reg.scope){
-      var rootSub=await rootReg.pushManager.getSubscription();
-      if(rootSub&&rootSub.endpoint!==sub.endpoint){
-        var rootEndpoint=rootSub.endpoint;
-        await rootSub.unsubscribe().catch(function(){});
-        await removeSubscriptionRow(rootEndpoint,session);
+/* Authenticated REST call with one refresh-and-retry on 401. */
+function api(path,opts){
+  return rawFetch(path,opts,true).then(function(res){
+    if(res.status!==401) return res;
+    return refreshSession().then(function(ok){
+      if(!ok) return res;
+      return rawFetch(path,opts,true);
+    });
+  });
+}
+function apiJson(path,opts){
+  return api(path,opts).then(function(res){
+    return res.text().then(function(t){
+      var j=null; try{ j=t?JSON.parse(t):null; }catch(e){}
+      if(!res.ok){
+        var m=(j&&(j.message||j.msg||j.error_description||j.hint))||("Request failed ("+res.status+").");
+        var err=new Error(m); err.status=res.status; throw err;
       }
+      return j;
+    });
+  });
+}
+function plainError(e,fallback){
+  var m=(e&&e.message)||"";
+  if(/failed to fetch|networkerror|load failed/i.test(m)) return "No internet connection. Check data/Wi-Fi and try again.";
+  if(e&&e.status===401) return "Your login has expired. Please log in again.";
+  if(e&&e.status===403) return "Your access level cannot do that.";
+  return m||fallback||"Something went wrong. Please try again.";
+}
+
+/* ---------------- App state ---------------- */
+var data={orders:[],reviews:[],complaints:[],profiles:[],overrides:{},settings:{}};
+var dataLoadedOnce=false, usingCache=false, cacheAt=null;
+var currentView="home", orderFilter="all";
+var pendingAttend=false, pendingAttendOrderId=null;
+var seenOrders=null; /* null until first orders load (existing orders never pop up) */
+try{ var _s=JSON.parse(localStorage.getItem(SEEN_KEY)||"null"); if(Array.isArray(_s)) seenOrders={}; _s&&_s.forEach(function(id){seenOrders[String(id)]=1;}); }catch(e){}
+function persistSeen(){ if(!seenOrders) return;
+  try{ localStorage.setItem(SEEN_KEY,JSON.stringify(Object.keys(seenOrders).slice(-400))); }catch(e){} }
+
+function cacheData(){
+  try{ localStorage.setItem(CACHE_KEY,JSON.stringify({at:Date.now(),data:data})); }catch(e){}
+}
+function loadCache(){
+  try{ var j=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
+    if(j&&j.data){ data=j.data; cacheAt=j.at; usingCache=true; return true; } }catch(e){}
+  return false;
+}
+
+/* ---------------- Voice: only "J-Blink. Confirm order." ---------------- */
+var voiceAudio=null;
+try{ voiceAudio=new Audio("../order-voice-confirm-order.mp3"); voiceAudio.preload="auto"; voiceAudio.volume=1; }catch(e){}
+function voiceOn(){ try{ return localStorage.getItem("jblink_voice_on")!=="0"; }catch(e){ return true; } }
+function speakFallback(){ try{ if(!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance("Jay Blink. Confirm order.");
+  u.lang="en-NG"; u.rate=0.92; u.volume=1; speechSynthesis.speak(u); }catch(e){} }
+function playVoice(){
+  if(!voiceAudio){ speakFallback(); return; }
+  try{ voiceAudio.pause(); voiceAudio.currentTime=0;
+    var p=voiceAudio.play(); if(p&&p.catch) p.catch(speakFallback);
+  }catch(e){ speakFallback(); }
+}
+function vibrate(){ try{ if(navigator.vibrate) navigator.vibrate([700,250,700,250,700]); }catch(e){} }
+
+/* ---------------- Order pop-up (priority) ---------------- */
+var popupOrder=null, popupTimer=null, popupQueue=[];
+function orderTitle(o){ return o.order_ref?("Order "+o.order_ref):("Order #"+o.id); }
+function showOrderPopup(order,isTest){
+  popupOrder=order;
+  var phone=digits(order.customer_phone), wa=waNumber(order.customer_phone);
+  var waText=encodeURIComponent("Hello "+(order.customer_name||"")+", this is JBLINK Footies about your order "+(order.order_ref||"")+".");
+  $("popupSheet").innerHTML=
+    '<h2>&#128680; '+(isTest?"TEST — ":"")+'New order — J-Blink. Confirm order.</h2>'+
+    '<p class="muted" style="margin:0 0 6px">'+esc(orderTitle(order))+' · '+esc(fmtDate(order.created_at))+'</p>'+
+    '<p style="margin:6px 0"><strong>'+esc(order.customer_name||"Customer")+'</strong>'+
+      (order.customer_phone?' · '+esc(order.customer_phone):"")+
+      (order.total_text?' · <span class="gold"><strong>'+esc(order.total_text)+'</strong></span>':"")+'</p>'+
+    (order.details?'<div class="detail-pre">'+esc(order.details)+'</div>':"")+
+    '<p class="small muted">This pop-up and voice repeat every 20 seconds until you tap Confirm / Attend.</p>'+
+    '<div class="row">'+
+      (phone?'<a class="btn gold" href="tel:'+esc(phone)+'">&#128222; Call Customer</a>':"")+
+      (wa?'<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'?text='+waText+'">WhatsApp</a>':"")+
+      '<button type="button" class="btn red" id="popupAttend" style="flex:1">Confirm / Attend</button>'+
+    '</div>';
+  $("orderPopup").hidden=false;
+  $("popupAttend").addEventListener("click",acknowledgePopup);
+  if(voiceOn()) playVoice();
+  vibrate();
+  clearInterval(popupTimer);
+  popupTimer=setInterval(function(){ if(voiceOn()) playVoice(); vibrate(); },20000);
+}
+function acknowledgePopup(){
+  clearInterval(popupTimer); popupTimer=null;
+  var o=popupOrder; popupOrder=null;
+  $("orderPopup").hidden=true;
+  try{ if(voiceAudio) voiceAudio.pause(); if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+  if(o&&o.id!=null&&seenOrders){ seenOrders[String(o.id)]=1; persistSeen(); }
+  if(popupQueue.length){ var next=popupQueue.shift(); showOrderPopup(next,false); return; }
+  if(o&&o.id!=null&&String(o.id)!=="test"){ gotoView("orders"); openOrder(o.id); }
+}
+function queueOrderPopup(order){
+  /* Never ring twice for the same order: polling while the pop-up is
+     open must not re-queue it. Mark seen as soon as it is queued. */
+  if(popupOrder&&String(popupOrder.id)===String(order.id)) return;
+  if(popupQueue.some(function(o){ return String(o.id)===String(order.id); })) return;
+  if(seenOrders){ seenOrders[String(order.id)]=1; persistSeen(); }
+  if(popupOrder){ popupQueue.push(order); return; }
+  showOrderPopup(order,false);
+}
+function attendLatest(orderId){
+  var list=data.orders||[];
+  var target=null;
+  if(orderId!=null) target=list.filter(function(o){ return String(o.id)===String(orderId); })[0];
+  if(!target) target=list.filter(function(o){ return statusCode(o.status)==="received"; })[0]||list[0];
+  if(target){ if(seenOrders) seenOrders[String(target.id)]=1; queueOrderPopup(target); }
+  else { if(voiceOn()) playVoice(); toast("New order — J-Blink. Confirm order."); }
+}
+</script>
+<script>
+"use strict";
+/* ---------------- Data loading ---------------- */
+function fetchOrders(){
+  return apiJson("/rest/v1/jblink_orders?select=*&order=created_at.desc&limit=200")
+    .then(function(rows){ return Array.isArray(rows)?rows:[]; });
+}
+function settle(p,fallback){ return p.then(function(v){return{ok:true,v:v};},
+  function(e){ return {ok:false,e:e,v:fallback}; }); }
+function loadAll(showErrors){
+  var jobs=[settle(fetchOrders(),null)];
+  if(can("reviews")) jobs.push(settle(apiJson("/rest/v1/jblink_reviews?select=*&order=created_at.desc&limit=200"),null));
+  else jobs.push(Promise.resolve({ok:true,v:[]}));
+  if(can("complaints")) jobs.push(settle(apiJson("/rest/v1/jblink_complaints?select=*&order=created_at.desc&limit=200"),null));
+  else jobs.push(Promise.resolve({ok:true,v:[]}));
+  if(can("customers")||canAdmins()) jobs.push(settle(apiJson("/rest/v1/jblink_profiles?select=id,email,full_name,phone,role,is_admin&order=full_name.asc&limit=500"),null));
+  else jobs.push(Promise.resolve({ok:true,v:[]}));
+  if(can("products")) jobs.push(settle(apiJson("/rest/v1/jblink_products?select=*&limit=500"),null));
+  else jobs.push(Promise.resolve({ok:true,v:[]}));
+  jobs.push(settle(apiJson("/rest/v1/jblink_settings?select=value&id=eq.shop"),null));
+  return Promise.all(jobs).then(function(r){
+    var ordersRes=r[0];
+    if(!ordersRes.ok){
+      if(loadCache()){ renderAll(); }
+      if(showErrors) toast(plainError(ordersRes.e,"Could not load orders."));
+      paintCacheNote();
+      return false;
     }
-  }catch(e){}
-  return sub;
+    var fresh=ordersRes.v||[];
+    /* Pop-up priority: brand-new orders since last check. */
+    if(seenOrders){
+      var unseen=fresh.filter(function(o){ return !seenOrders[String(o.id)]; });
+      unseen.slice().reverse().forEach(function(o){ queueOrderPopup(o); });
+    }else{
+      seenOrders={};
+      fresh.forEach(function(o){ seenOrders[String(o.id)]=1; });
+    }
+    fresh.forEach(function(o){ if(!popupOrder||String(popupOrder.id)!==String(o.id)) seenOrders[String(o.id)]=1; });
+    persistSeen();
+    data.orders=fresh;
+    if(r[1].ok&&Array.isArray(r[1].v)) data.reviews=r[1].v;
+    if(r[2].ok&&Array.isArray(r[2].v)) data.complaints=r[2].v;
+    if(r[3].ok&&Array.isArray(r[3].v)) data.profiles=r[3].v;
+    if(r[4].ok&&Array.isArray(r[4].v)){
+      data.overrides={};
+      r[4].v.forEach(function(p){ data.overrides[String(p.id)]=p; });
+    }
+    if(r[5].ok&&Array.isArray(r[5].v)&&r[5].v[0]&&r[5].v[0].value) data.settings=r[5].v[0].value;
+    usingCache=false; cacheAt=null; dataLoadedOnce=true;
+    cacheData(); paintCacheNote(); renderAll();
+    if(pendingAttend){ pendingAttend=false; attendLatest(pendingAttendOrderId); pendingAttendOrderId=null; }
+    return true;
+  });
 }
-async function runAdminPushTest(){
-  var session=readSession();if(!session)return null;
-  var res=await sbFetch('/functions/v1/send-push',{
-    method:'POST',body:JSON.stringify({test:true,app:'jblink'})},session)
-    .catch(function(){return null;});
-  if(!res||!res.ok)return null;
-  return res.json().catch(function(){return null;});
+var pollTimer=null;
+function startPolling(){
+  stopPolling();
+  pollTimer=setInterval(function(){
+    if(!role||document.hidden) return;
+    fetchOrders().then(function(fresh){
+      if(seenOrders){
+        var unseen=fresh.filter(function(o){ return !seenOrders[String(o.id)]; });
+        unseen.slice().reverse().forEach(function(o){ queueOrderPopup(o); });
+      }else{ seenOrders={}; }
+      fresh.forEach(function(o){ if(!popupOrder||String(popupOrder.id)!==String(o.id)) seenOrders[String(o.id)]=1; });
+      persistSeen();
+      data.orders=fresh; usingCache=false; cacheData(); paintCacheNote();
+      renderDashboard(); renderOrders(); paintBadges();
+    }).catch(function(){ /* offline: keep last data, next poll retries */ });
+  },20000);
 }
-function paintPushBtn(){
-  var btn=document.getElementById('pushBtn');
-  if(!('serviceWorker' in navigator)||!('PushManager' in window)){
-    btn.textContent='\uD83D\uDD14 Notifications: install this Admin app first';return;}
-  if('Notification' in window&&Notification.permission==='granted'){
-    adminRegistration().then(function(reg){return reg.pushManager.getSubscription();})
-      .then(function(sub){
-        btn.innerHTML=sub?'&#128276; Send Test Notification':'&#128276; Turn On Order Notifications';
-        if(sub)pushBar('Order notifications are ON for this phone. Tap Send Test Notification, close JBLINK Admin completely, and confirm the pop-up arrives.');
-      }).catch(function(){});
+function stopPolling(){ if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } }
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible"&&role){ loadAll(false); }
+});
+function paintCacheNote(){
+  var el=$("cacheNote");
+  if(usingCache){ el.hidden=false;
+    el.textContent="You are offline or the server did not answer — showing the last saved data"+
+      (cacheAt?(" from "+fmtDate(cacheAt)):"")+". Tap refresh when data is back.";
+  }else el.hidden=true;
+}
+
+/* ---------------- Navigation ---------------- */
+var TAB_VIEWS=["home","orders","products","more"];
+function gotoView(view){
+  if(view==="products"&&!can("products")){
+    /* Staff: stable taskbar, plain orders-only panel. */
+    currentView="products";
+    document.querySelectorAll("main .view").forEach(function(s){ s.hidden=s.id!=="view-products"; });
+    $("productsBody").hidden=true; $("productsBlocked").hidden=false;
+    paintTabs(); window.scrollTo(0,0); return;
   }
+  if(["reviews","complaints","customers"].indexOf(view)>=0&&!can(view)){
+    toast("Your access level cannot open that section."); return;
+  }
+  if(view==="admins"&&!canAdmins()){ toast("Only the Owner can manage admins."); return; }
+  currentView=view;
+  document.querySelectorAll("main .view").forEach(function(s){ s.hidden=s.id!=="view-"+view; });
+  if(view==="products"){ $("productsBody").hidden=false; $("productsBlocked").hidden=true; renderProducts(); }
+  if(view==="more") renderMore();
+  if(view==="settings"){ paintPushStatus(); paintVoiceStatus(); fillShopSettings(); }
+  if(view==="help") $("versionLine").textContent=APP_VERSION+" · Classic web admin stays available as fallback.";
+  paintTabs(); window.scrollTo(0,0);
 }
-document.getElementById('pushBtn').addEventListener('click',async function(){
-  var btn=document.getElementById('pushBtn');
-  playVoice();
-  try{localStorage.setItem('jblink_voice_on','1');}catch(e){}
+function paintTabs(){
+  var tab=TAB_VIEWS.indexOf(currentView)>=0?currentView:"more";
+  document.querySelectorAll("#taskbar button").forEach(function(b){
+    b.classList.toggle("on",b.dataset.tab===tab); });
+}
+document.querySelectorAll("#taskbar button").forEach(function(b){
+  b.addEventListener("click",function(){ gotoView(b.dataset.tab); });
+});
+document.addEventListener("click",function(e){
+  var g=e.target.closest("[data-goto]");
+  if(g){ gotoView(g.dataset.goto); }
+});
+$("refreshBtn").addEventListener("click",function(){
+  toast("Refreshing…"); loadAll(true).then(function(ok){ if(ok) toast("Up to date."); });
+});
+$("bellBtn").addEventListener("click",function(){ gotoView("settings"); });
+
+/* ---------------- Dashboard ---------------- */
+function parseTotal(o){
+  var nums=String(o.total_text||"").replace(/,/g,"").match(/\d+(?:\.\d+)?/g);
+  if(!nums) return 0;
+  var vals=nums.map(Number).filter(function(n){ return n>=1000; });
+  if(!vals.length) return 0;
+  return Math.max.apply(null,vals);
+}
+function pendingCount(){ return data.orders.filter(function(o){ return statusCode(o.status)==="received"; }).length; }
+function paintBadges(){
+  var n=pendingCount();
+  [$("bellBadge"),$("ordersBadge")].forEach(function(b){ b.hidden=!n; b.textContent=n; });
+}
+function orderRowHTML(o){
+  var c=statusCode(o.status);
+  var pill=c==="received"?"pill hot":(c==="picked_up"?"pill ok":(c==="cancelled"?"pill dim":"pill"));
+  return '<button type="button" class="listitem" data-order="'+esc(o.id)+'">'+
+    '<span class="top"><b class="name">'+esc(orderTitle(o))+'</b><span class="'+pill+'">'+esc(statusLabel(o.status))+'</span></span>'+
+    '<span class="muted small" style="display:block;margin-top:5px">'+
+      esc(o.customer_name||"Customer")+(o.customer_phone?" · "+esc(o.customer_phone):"")+
+      (o.total_text?" · "+esc(o.total_text):"")+'<br>'+esc(fmtDate(o.created_at))+'</span></button>';
+}
+function renderDashboard(){
+  var name=(profile&&(profile.full_name||"").split(" ")[0])||"Admin";
+  $("helloLine").textContent="Hello, "+name+" 👋";
+  $("roleLine").textContent=(role?role.charAt(0).toUpperCase()+role.slice(1):"Admin")+
+    (session&&session.user&&session.user.email?" · "+session.user.email:"");
+  var today=new Date(); today.setHours(0,0,0,0);
+  var todayCount=data.orders.filter(function(o){ return o.created_at&&new Date(o.created_at)>=today; }).length;
+  var revenue=data.orders.filter(function(o){ return statusCode(o.status)!=="cancelled"; })
+    .reduce(function(s,o){ return s+parseTotal(o); },0);
+  var cards=[
+    ["orders",todayCount,"Orders today"],
+    ["orders",pendingCount(),"Pending — confirm now"],
+    ["orders",data.orders.length,"Total orders (latest 200)"]
+  ];
+  if(role!=="staff") cards.push(["orders",money(revenue),"Revenue from order totals (excl. cancelled)"]);
+  if(can("reviews")) cards.push(["reviews",data.reviews.filter(function(r){return !r.is_approved;}).length,"Reviews awaiting approval"]);
+  if(can("complaints")) cards.push(["complaints",data.complaints.filter(function(c){return c.status==="open";}).length,"Open complaints"]);
+  if(can("products")) cards.push(["products","76","Styles in catalogue"]);
+  $("statGrid").innerHTML=cards.map(function(c){
+    return '<button type="button" class="stat" data-goto="'+c[0]+'"><b>'+esc(c[1])+'</b><span>'+esc(c[2])+'</span></button>';
+  }).join("");
+  $("recentOrders").innerHTML=data.orders.length
+    ? data.orders.slice(0,5).map(orderRowHTML).join("")
+    : '<p class="muted">No orders yet. New orders will pop up here with voice.</p>';
+  paintBadges();
+}
+
+/* ---------------- Orders ---------------- */
+var ORDER_FILTERS=[["all","All"],["received","Pending"],["production","In production"],
+  ["ready","Ready for pickup"],["picked_up","Picked up"],["cancelled","Cancelled"]];
+function renderOrderChips(){
+  $("orderChips").innerHTML=ORDER_FILTERS.map(function(f){
+    return '<button type="button" class="chip'+(orderFilter===f[0]?" on":"")+'" data-filter="'+f[0]+'">'+f[1]+'</button>';
+  }).join("");
+}
+$("orderChips").addEventListener("click",function(e){
+  var b=e.target.closest("[data-filter]"); if(!b) return;
+  orderFilter=b.dataset.filter; renderOrders();
+});
+$("orderSearch").addEventListener("input",renderOrders);
+function orderMatchesFilter(o){
+  var c=statusCode(o.status);
+  if(orderFilter==="all") return true;
+  if(orderFilter==="production") return c==="in_production";
+  if(orderFilter==="ready") return c==="available_pickup"||c==="production_complete";
+  return c===orderFilter;
+}
+function renderOrders(){
+  renderOrderChips();
+  var q=($("orderSearch").value||"").trim().toLowerCase();
+  var list=data.orders.filter(function(o){
+    if(!orderMatchesFilter(o)) return false;
+    if(!q) return true;
+    return ((o.order_ref||"")+" "+(o.customer_name||"")+" "+(o.customer_phone||"")+" "+
+      (o.customer_email||"")+" "+(o.details||"")+" "+(o.total_text||"")).toLowerCase().indexOf(q)>=0;
+  });
+  $("orderList").innerHTML=list.length?list.map(orderRowHTML).join("")
+    :'<div class="card"><h3>No orders match</h3><p class="muted">Try another filter or search.</p></div>';
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-order]");
+  if(b) openOrder(b.dataset.order);
+});
+function findOrder(id){ return data.orders.filter(function(o){ return String(o.id)===String(id); })[0]; }
+function openOrder(id){
+  var o=findOrder(id); if(!o) return;
+  var phone=digits(o.customer_phone), wa=waNumber(o.customer_phone);
+  var waText=encodeURIComponent("Hello "+(o.customer_name||"")+", this is JBLINK Footies about your order "+(o.order_ref||"")+".");
+  $("orderSheet").innerHTML=
+    '<div class="row" style="justify-content:space-between"><h2 style="margin:0">'+esc(orderTitle(o))+'</h2>'+
+    '<button type="button" class="iconbtn" id="closeOrder" aria-label="Close">&#10005;</button></div>'+
+    '<p class="muted" style="margin:6px 0">'+esc(fmtDate(o.created_at))+' · <span class="pill">'+esc(statusLabel(o.status))+'</span></p>'+
+    '<p style="margin:8px 0"><strong>'+esc(o.customer_name||"Customer")+'</strong>'+
+      (o.customer_phone?'<br>'+esc(o.customer_phone):"")+
+      (o.customer_email?'<br>'+esc(o.customer_email):"")+
+      (o.total_text?'<br><span class="gold"><strong>'+esc(o.total_text)+'</strong></span>':"")+'</p>'+
+    (o.details?'<div class="detail-pre">'+esc(o.details)+'</div>':"")+
+    '<div class="row">'+
+      (phone?'<a class="btn gold" href="tel:'+esc(phone)+'">&#128222; Call</a>':"")+
+      (wa?'<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'?text='+waText+'">WhatsApp</a>':"")+
+      (o.customer_email?'<a class="btn ghost" href="mailto:'+esc(o.customer_email)+'">Email</a>':"")+
+    '</div>'+
+    '<h3 style="margin:20px 0 4px">Update status</h3>'+
+    '<div class="statusgrid">'+STATUSES.map(function(s){
+      return '<button type="button" data-status="'+s[0]+'" class="'+(statusCode(o.status)===s[0]?"on":"")+'">'+esc(s[1])+'</button>';
+    }).join("")+'</div>'+
+    '<label class="flabel" for="pickupInput">Pickup junction</label>'+
+    '<div class="price-row"><input type="text" id="pickupInput" value="'+esc(o.pickup_junction||"")+'" placeholder="Rumuolumeni / Iwofe (JBLINK base)">'+
+    '<button type="button" class="btn ghost" id="savePickup">Save</button></div>'+
+    '<div id="orderMsg" class="msg" hidden style="margin-top:14px"></div>';
+  $("orderModal").hidden=false;
+  $("closeOrder").addEventListener("click",function(){ $("orderModal").hidden=true; });
+  $("orderSheet").querySelectorAll("[data-status]").forEach(function(b){
+    b.addEventListener("click",function(){ updateOrderStatus(o,b.dataset.status,b); });
+  });
+  $("savePickup").addEventListener("click",function(){
+    var v=$("pickupInput").value.trim();
+    apiJson("/rest/v1/jblink_orders?id=eq."+encodeURIComponent(o.id),
+      {method:"PATCH",headers:{"Prefer":"return=minimal"},
+       body:JSON.stringify({pickup_junction:v,updated_at:new Date().toISOString()})})
+      .then(function(){ o.pickup_junction=v; cacheData(); showMsg("orderMsg","Pickup junction saved: "+(v||"JBLINK base"),true); })
+      .catch(function(e){ showMsg("orderMsg",plainError(e,"Could not save pickup junction.")); });
+  });
+}
+$("orderModal").addEventListener("click",function(e){ if(e.target===$("orderModal")) $("orderModal").hidden=true; });
+function updateOrderStatus(o,st,btn){
+  if(btn) btn.disabled=true;
+  var hist=(Array.isArray(o.tracking_history)?o.tracking_history:[]).concat([{status:st,at:new Date().toISOString()}]);
+  apiJson("/rest/v1/jblink_orders?id=eq."+encodeURIComponent(o.id),
+    {method:"PATCH",headers:{"Prefer":"return=minimal"},
+     body:JSON.stringify({status:st,tracking_history:hist,updated_at:new Date().toISOString()})})
+    .catch(function(){
+      /* History column may not exist yet: status alone still updates. */
+      return apiJson("/rest/v1/jblink_orders?id=eq."+encodeURIComponent(o.id),
+        {method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({status:st})});
+    })
+    .then(function(){
+      o.status=st; o.tracking_history=hist; cacheData();
+      toast("Status updated: "+statusLabel(st));
+      renderDashboard(); renderOrders(); openOrder(o.id);
+    })
+    .catch(function(e){ if(btn) btn.disabled=false;
+      showMsg("orderMsg",plainError(e,"Could not update status. Please try again.")); });
+}
+</script>
+<script>
+"use strict";
+/* ---------------- Products (76 catalogue + overrides) ---------------- */
+function mergedProducts(){
+  var seen={}, out=CATALOG.map(function(c){
+    var p={id:c[0],code:c[1],name:c[2],price:c[3],category:c[4],gender:c[5],sizes:c[6],hidden:false};
+    seen[String(c[0])]=1;
+    var ov=data.overrides[String(c[0])];
+    if(ov){
+      if(ov.name) p.name=String(ov.name).replace(/^JBLINK\s+(Men|Women)\s+/i,"");
+      if(ov.price!=null) p.price=ov.price;
+      if(ov.category) p.category=ov.category;
+      if(ov.gender) p.gender=ov.gender;
+      if(ov.sizes) p.sizes=ov.sizes;
+      p.hidden=ov.is_active===false;
+    }
+    return p;
+  });
+  Object.keys(data.overrides).forEach(function(id){
+    if(seen[id]) return;
+    var ov=data.overrides[id];
+    out.push({id:ov.id,code:"JB-"+ov.id,name:String(ov.name||"Added product").replace(/^JBLINK\s+(Men|Women)\s+/i,""),
+      price:ov.price,category:ov.category||"",gender:ov.gender||"",sizes:ov.sizes||"",hidden:ov.is_active===false});
+  });
+  return out;
+}
+$("productSearch").addEventListener("input",renderProducts);
+$("showHidden").addEventListener("change",renderProducts);
+function renderProducts(){
+  if(!can("products")) return;
+  var all=mergedProducts();
+  var hiddenCount=all.filter(function(p){return p.hidden;}).length;
+  $("productsNote").textContent=all.length+" styles managed here (76 catalogue"+
+    (all.length>76?" + added":"")+"). "+hiddenCount+" hidden. Price and hide/restore save to the shop for every customer.";
+  var q=($("productSearch").value||"").trim().toLowerCase();
+  var showHidden=$("showHidden").checked;
+  var list=all.filter(function(p){
+    if(p.hidden&&!showHidden) return false;
+    return !q||((p.code+" "+p.name+" "+p.category+" "+p.gender).toLowerCase().indexOf(q)>=0);
+  });
+  $("productList").innerHTML=list.length?list.map(function(p){
+    return '<div class="listitem" data-product="'+esc(p.id)+'">'+
+      '<span class="top"><b class="name">'+esc(p.code)+' · '+esc(p.name)+(p.hidden?' <span class="pill dim">Hidden</span>':"")+'</b>'+
+      '<span class="gold"><strong>'+(p.price!=null&&p.price!==""?esc(money(p.price)):"On request")+'</strong></span></span>'+
+      '<span class="muted small" style="display:block;margin-top:5px">'+esc(p.gender)+' · '+esc(p.category)+' · Sizes '+esc(p.sizes)+'</span>'+
+      '<span class="price-row"><input type="number" inputmode="numeric" min="0" class="p-price" value="'+esc(p.price==null?"":p.price)+'" aria-label="Price for '+esc(p.code)+'">'+
+      '<button type="button" class="btn gold p-save">Save Price</button>'+
+      '<button type="button" class="btn ghost p-hide">'+(p.hidden?"Restore":"Hide")+'</button></span></div>';
+  }).join(""):'<div class="card"><h3>No products match</h3><p class="muted">Try another search, or tick Show hidden products.</p></div>';
+}
+function saveProduct(p,btn){
+  if(btn) btn.disabled=true;
+  var row={id:p.id,name:"JBLINK "+(p.gender||"Men")+" "+p.name,category:p.category,gender:p.gender,
+    sizes:p.sizes,price:(p.price===""||p.price==null)?null:Number(p.price),is_active:!p.hidden};
+  return apiJson("/rest/v1/jblink_products?on_conflict=id",
+    {method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=representation"},
+     body:JSON.stringify(row)})
+    .then(function(rows){
+      if(Array.isArray(rows)&&rows[0]) data.overrides[String(p.id)]=rows[0];
+      else data.overrides[String(p.id)]=row;
+      cacheData(); renderProducts();
+      toast((p.hidden?"Hidden from shop: ":"Saved: ")+p.code+" · "+p.name);
+    })
+    .catch(function(e){ if(btn) btn.disabled=false;
+      toast(plainError(e,"Could not save. Check connection and save again.")); });
+}
+$("productList").addEventListener("click",function(e){
+  var box=e.target.closest("[data-product]"); if(!box) return;
+  var p=mergedProducts().filter(function(x){ return String(x.id)===box.dataset.product; })[0];
+  if(!p) return;
+  if(e.target.closest(".p-save")){
+    var v=box.querySelector(".p-price").value.trim();
+    p.price=v===""?null:Number(v);
+    if(p.price!=null&&(isNaN(p.price)||p.price<0)){ toast("Enter a correct price, e.g. 18500."); return; }
+    saveProduct(p,e.target.closest(".p-save"));
+  }else if(e.target.closest(".p-hide")){
+    p.hidden=!p.hidden;
+    saveProduct(p,e.target.closest(".p-hide"));
+  }
+});
+
+/* ---------------- More menu ---------------- */
+function renderMore(){
+  var items=[];
+  if(can("reviews")) items.push(["reviews","⭐","Reviews",data.reviews.filter(function(r){return !r.is_approved;}).length+" awaiting approval"]);
+  if(can("complaints")) items.push(["complaints","💬","Complaints",data.complaints.filter(function(c){return c.status==="open";}).length+" open"]);
+  if(can("customers")) items.push(["customers","👥","Customers","Registered customer accounts"]);
+  if(canAdmins()) items.push(["admins","🛡️","Manage Admins","Owner only — Manager and Staff access"]);
+  items.push(["settings","⚙️","Settings","Notifications, voice, pop-up test"+(canShopSettings()?", shop settings":"")]);
+  items.push(["help","❓","Help","How alerts work, iPhone limits, classic admin"]);
+  $("moreMenu").innerHTML=items.map(function(i){
+    return '<button type="button" class="menuitem" data-goto="'+i[0]+'"><span class="ic">'+i[1]+'</span>'+
+      '<span>'+i[2]+'<span class="sub">'+esc(i[3])+'</span></span><span class="chev">&#8250;</span></button>';
+  }).join("")+
+  '<button type="button" class="menuitem" id="moreLogout"><span class="ic">&#128682;</span>'+
+  '<span>Log Out<span class="sub">'+esc((session&&session.user&&session.user.email)||"")+' · '+esc(role||"")+'</span></span></button>'+
+  '<p class="muted small" style="text-align:center">'+esc(APP_VERSION)+'</p>';
+  $("moreLogout").addEventListener("click",logout);
+}
+
+/* ---------------- Reviews / Complaints / Customers / Admins ---------------- */
+function starRow(n){ n=Math.max(0,Math.min(5,Number(n)||5));
+  return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n); }
+function renderReviews(){
+  $("reviewList").innerHTML=data.reviews.length?data.reviews.map(function(r){
+    return '<div class="card" data-review="'+esc(r.id)+'"><div class="stars">'+starRow(r.rating)+'</div>'+
+      '<p style="margin:8px 0">&ldquo;'+esc(r.body)+'&rdquo;</p>'+
+      '<p class="muted small" style="margin:0">'+esc(r.name||"Customer")+(r.product?" · "+esc(r.product):"")+
+      (r.created_at?" · "+esc(fmtDate(r.created_at)):"")+' · '+(r.is_approved?"Approved — showing publicly":"Awaiting approval")+'</p>'+
+      '<div class="row" style="margin-top:12px">'+
+      (r.is_approved?"":'<button type="button" class="btn gold" data-approve>Approve</button>')+
+      '<button type="button" class="btn ghost" data-delreview>Delete</button></div></div>';
+  }).join(""):'<div class="card"><h3>No reviews yet</h3><p class="muted">Customer reviews appear here for approval.</p></div>';
+}
+$("reviewList").addEventListener("click",function(e){
+  var box=e.target.closest("[data-review]"); if(!box) return;
+  var id=box.dataset.review;
+  if(e.target.closest("[data-approve]")){
+    apiJson("/rest/v1/jblink_reviews?id=eq."+encodeURIComponent(id),
+      {method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({is_approved:true})})
+      .then(function(){ toast("Review approved — now showing publicly."); return loadAll(false); })
+      .catch(function(err){ toast(plainError(err,"Could not approve. Please try again.")); });
+  }else if(e.target.closest("[data-delreview]")){
+    if(!confirm("Delete this review?")) return;
+    apiJson("/rest/v1/jblink_reviews?id=eq."+encodeURIComponent(id),
+      {method:"DELETE",headers:{"Prefer":"return=minimal"}})
+      .then(function(){ toast("Review deleted."); return loadAll(false); })
+      .catch(function(err){ toast(plainError(err,"Could not delete. Please try again.")); });
+  }
+});
+function renderComplaints(){
+  $("complaintList").innerHTML=data.complaints.length?data.complaints.map(function(c){
+    var wa=waNumber(c.phone);
+    var waText=encodeURIComponent("Hello "+(c.name||"")+", this is JBLINK Footies customer care about your complaint: "+(c.details||""));
+    return '<div class="card" data-complaint="'+esc(c.id)+'">'+
+      '<p style="margin:0"><strong>'+esc(c.name||"Customer")+'</strong>'+(c.phone?" · "+esc(c.phone):"")+
+      ' <span class="pill'+(c.status==="open"?" hot":" ok")+'">'+esc(c.status||"open")+'</span></p>'+
+      '<p class="muted small" style="margin:6px 0 0">'+esc(c.product||"No product stated")+
+      (c.created_at?" · "+esc(fmtDate(c.created_at)):"")+'</p>'+
+      '<p style="margin:10px 0">'+esc(c.details)+'</p>'+
+      '<div class="row">'+
+      (wa?'<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'?text='+waText+'">Reply on WhatsApp</a>':"")+
+      (c.status==="open"?'<button type="button" class="btn gold" data-resolve>Mark Resolved</button>':"")+
+      '<button type="button" class="btn ghost" data-delcomplaint>Delete</button></div></div>';
+  }).join(""):'<div class="card"><h3>No complaints</h3><p class="muted">Customer complaints appear here.</p></div>';
+}
+$("complaintList").addEventListener("click",function(e){
+  var box=e.target.closest("[data-complaint]"); if(!box) return;
+  var id=box.dataset.complaint;
+  if(e.target.closest("[data-resolve]")){
+    apiJson("/rest/v1/jblink_complaints?id=eq."+encodeURIComponent(id),
+      {method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({status:"resolved"})})
+      .then(function(){ toast("Complaint marked resolved."); return loadAll(false); })
+      .catch(function(err){ toast(plainError(err,"Could not update. Please try again.")); });
+  }else if(e.target.closest("[data-delcomplaint]")){
+    if(!confirm("Delete this complaint?")) return;
+    apiJson("/rest/v1/jblink_complaints?id=eq."+encodeURIComponent(id),
+      {method:"DELETE",headers:{"Prefer":"return=minimal"}})
+      .then(function(){ toast("Complaint deleted."); return loadAll(false); })
+      .catch(function(err){ toast(plainError(err,"Could not delete. Please try again.")); });
+  }
+});
+$("customerSearch").addEventListener("input",renderCustomers);
+function renderCustomers(){
+  var q=($("customerSearch").value||"").trim().toLowerCase();
+  var counts={};
+  data.orders.forEach(function(o){ if(o.customer_email) counts[o.customer_email.toLowerCase()]=(counts[o.customer_email.toLowerCase()]||0)+1; });
+  var list=data.profiles.filter(function(u){ return u.role==="customer"; }).filter(function(u){
+    return !q||(((u.full_name||"")+" "+(u.email||"")+" "+(u.phone||"")).toLowerCase().indexOf(q)>=0);
+  });
+  $("customerList").innerHTML=list.length?list.map(function(u){
+    var phone=digits(u.phone), wa=waNumber(u.phone);
+    return '<div class="card"><p style="margin:0"><strong>'+esc(u.full_name||"Customer")+'</strong>'+
+      ' <span class="pill dim">'+(counts[(u.email||"").toLowerCase()]||0)+' orders</span></p>'+
+      '<p class="muted small" style="margin:6px 0 10px">'+esc(u.email||"")+(u.phone?" · "+esc(u.phone):"")+'</p>'+
+      '<div class="row">'+(phone?'<a class="btn gold" href="tel:'+esc(phone)+'">Call</a>':"")+
+      (wa?'<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'">WhatsApp</a>':"")+
+      (u.email?'<a class="btn ghost" href="mailto:'+esc(u.email)+'">Email</a>':"")+'</div></div>';
+  }).join(""):'<div class="card"><h3>No registered customers yet</h3><p class="muted">Customers who create an account on the website appear here.</p></div>';
+}
+function renderAdmins(){
+  var admins=data.profiles.filter(function(u){ return u.is_admin===true&&["owner","manager","staff"].indexOf(u.role)>=0; });
+  $("adminList").innerHTML=admins.length?admins.map(function(a){
+    var isSelf=session&&session.user&&a.id===session.user.id;
+    var canRevoke=!isSelf&&a.role!=="owner";
+    return '<div class="card"><p style="margin:0"><strong>'+esc(a.full_name||a.email||"Admin")+'</strong>'+
+      ' <span class="pill">'+esc(a.role)+'</span>'+(isSelf?' <span class="pill dim">you</span>':"")+'</p>'+
+      '<p class="muted small" style="margin:6px 0 10px">'+esc(a.email||"")+'</p>'+
+      (canRevoke?'<button type="button" class="btn ghost" data-revoke="'+esc(a.id)+'">Remove Admin Access</button>':"")+'</div>';
+  }).join(""):'<div class="card"><p class="muted">No admins found.</p></div>';
+}
+$("adminList").addEventListener("click",function(e){
+  var b=e.target.closest("[data-revoke]"); if(!b) return;
+  if(!confirm("Remove this person's admin access?")) return;
+  apiJson("/rest/v1/jblink_profiles?id=eq."+encodeURIComponent(b.dataset.revoke),
+    {method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({role:"customer",is_admin:false})})
+    .then(function(){ toast("Admin access removed."); return loadAll(false); })
+    .catch(function(err){ toast(plainError(err,"Could not remove access.")); });
+});
+$("grantAdminBtn").addEventListener("click",function(){
+  var name=$("naName").value.trim(), email=$("naEmail").value.trim().toLowerCase(), r=$("naRole").value;
+  if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    showMsg("adminMsg","Please enter the team member's name and correct email."); return; }
+  showMsg("adminMsg","Checking their account…",true);
+  apiJson("/rest/v1/jblink_profiles?select=id,email,full_name,role&email=ilike."+encodeURIComponent(email))
+    .then(function(rows){
+      var u=Array.isArray(rows)&&rows[0];
+      if(!u){ showMsg("adminMsg",name+" must first create a normal account on the JBLINK website and verify their email. Then grant access here."); return null; }
+      return apiJson("/rest/v1/jblink_profiles?id=eq."+encodeURIComponent(u.id),
+        {method:"PATCH",headers:{"Prefer":"return=minimal"},
+         body:JSON.stringify({role:r,is_admin:true,full_name:name})})
+        .then(function(){
+          showMsg("adminMsg",name+" is now "+(r==="staff"?"Staff (orders only)":"Manager Admin")+". They log in with their own email and password in this app.",true);
+          $("naName").value=""; $("naEmail").value="";
+          return loadAll(false);
+        });
+    })
+    .catch(function(err){ showMsg("adminMsg",plainError(err,"Could not grant access.")); });
+});
+
+/* ---------------- Settings: shop (Owner) ---------------- */
+function fillShopSettings(){
+  $("shopSettingsCard").hidden=!canShopSettings();
+  $("accountLine").textContent=((profile&&profile.full_name)||"")+" · "+(role||"")+" · "+
+    ((session&&session.user&&session.user.email)||"");
+  if(!canShopSettings()) return;
+  var st=data.settings||{};
+  $("setBanner").value=st.banner||""; $("setHeadline").value=st.headline||"";
+  $("setWhatsApp").value=st.whatsapp||""; $("setDelivery").value=st.delivery||"";
+  $("setOpen").value=st.open||"open";
+}
+$("saveShopBtn").addEventListener("click",function(){
+  if(!canShopSettings()){ showMsg("shopMsg","Only the Owner can change shop settings."); return; }
+  var st={banner:$("setBanner").value.trim(),headline:$("setHeadline").value.trim(),
+    whatsapp:$("setWhatsApp").value.trim(),delivery:$("setDelivery").value.trim(),open:$("setOpen").value};
+  apiJson("/rest/v1/jblink_settings?on_conflict=id",
+    {method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+     body:JSON.stringify({id:"shop",value:st,updated_at:new Date().toISOString()})})
+    .then(function(){ data.settings=st; cacheData();
+      showMsg("shopMsg","Saved. The main website is updated for every customer.",true); })
+    .catch(function(e){ showMsg("shopMsg",plainError(e,"Could not save shop settings.")); });
+});
+
+/* ---------------- Settings: voice + test pop-up ---------------- */
+function paintVoiceStatus(){
+  $("voiceStatus").textContent=voiceOn()
+    ? "Order voice is ON. New orders say: “J-Blink. Confirm order.”"
+    : "Order voice is OFF. Pop-ups still show, without sound.";
+}
+$("voiceBtn").addEventListener("click",function(){
+  try{ localStorage.setItem("jblink_voice_on","1"); }catch(e){}
+  playVoice(); paintVoiceStatus();
+  toast("Order voice is ON. You should hear: J-Blink. Confirm order.");
+});
+$("testVoiceBtn").addEventListener("click",function(){ playVoice(); toast("Testing voice: J-Blink. Confirm order."); });
+$("voiceOffBtn").addEventListener("click",function(){
+  try{ localStorage.setItem("jblink_voice_on","0"); }catch(e){}
+  paintVoiceStatus(); toast("Order voice turned off.");
+});
+$("testPopupBtn").addEventListener("click",function(){
+  showOrderPopup({id:"test",order_ref:"TEST",customer_name:"Test Customer",
+    customer_phone:"",total_text:"₦18,500",created_at:new Date().toISOString(),
+    details:"TEST pop-up — this is not a real order.\n1 × Pam Slides · Size 42"},true);
+});
+
+function renderAll(){
+  renderDashboard(); renderOrders(); renderProducts();
+  renderReviews(); renderComplaints(); renderCustomers(); renderAdmins();
+  if(currentView==="more") renderMore();
+  paintPushStatus();
+}
+</script>
+<script>
+"use strict";
+/* ================================================================
+   Closed-app order push, owned by THIS installed Admin app.
+   The subscription belongs to the /admin/ home-screen app itself
+   (iOS 16.4+ only allows web push from the installed app).
+   Same VAPID public key and push_subscriptions table (app='jblink')
+   as before; session read from 'jblink-auth-token'.
+   ================================================================ */
+function pushBar(t){ var el=$("pushBar"); el.textContent=t||""; el.hidden=!t; }
+function urlB64ToU8(str){ var pad="=".repeat((4-str.length%4)%4);
+  var b=(str+pad).replace(/-/g,"+").replace(/_/g,"/");
+  var raw=atob(b),out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i); return out; }
+function sbFetch(path,opts,sess){
+  opts=opts||{}; var headers={"apikey":SB_KEY,"Content-Type":"application/json",
+    "Authorization":"Bearer "+(sess?sess.access_token:SB_KEY)};
+  if(opts.headers) for(var k in opts.headers) headers[k]=opts.headers[k];
+  return fetch(SB_URL+path,{method:opts.method||"GET",headers:headers,body:opts.body});
+}
+function adminRegistration(){
+  return navigator.serviceWorker.getRegistration("./").then(function(reg){
+    if(reg) return reg;
+    return navigator.serviceWorker.register("sw.js",{scope:"./",updateViaCache:"none"});
+  });
+}
+function saveSubscription(sub,sess){
+  var j=sub.toJSON();
+  return sbFetch("/rest/v1/push_subscriptions?on_conflict=endpoint",{
+    method:"POST",
+    headers:{"Prefer":"resolution=merge-duplicates,return=representation"},
+    body:JSON.stringify({user_id:sess.user.id,endpoint:sub.endpoint,
+      p256dh:j.keys.p256dh,auth:j.keys.auth,app:"jblink",
+      user_agent:navigator.userAgent})
+  },sess).then(function(res){
+    if(!res.ok) throw new Error("saving this phone failed ("+res.status+"). Log in, then tap Turn On again.");
+    return res.json().catch(function(){ return []; });
+  }).then(function(rows){
+    if(!rows.length||rows[0].app!=="jblink"||rows[0].user_id!==sess.user.id)
+      throw new Error("phone registration did not save for this admin. Tap Turn On again.");
+  });
+}
+function removeSubscriptionRow(endpoint,sess){
+  return sbFetch("/rest/v1/push_subscriptions?endpoint=eq."+encodeURIComponent(endpoint),
+    {method:"DELETE"},sess).catch(function(){});
+}
+function subscribeAdminPush(forceFresh){
+  var sess=session||readSession();
+  if(!sess) return Promise.reject(new Error("Log in as admin first, then tap Turn On."));
+  return adminRegistration().then(function(reg){
+    return reg.pushManager.getSubscription().then(function(sub){
+      var chain=Promise.resolve(sub);
+      if(sub&&forceFresh){
+        var old=sub.endpoint;
+        chain=sub.unsubscribe().catch(function(){}).then(function(){
+          return removeSubscriptionRow(old,sess); }).then(function(){ return null; });
+      }
+      return chain.then(function(s){
+        if(s) return s;
+        return reg.pushManager.subscribe({userVisibleOnly:true,
+          applicationServerKey:urlB64ToU8(VAPID_PUBLIC_KEY)});
+      }).then(function(s){
+        return saveSubscription(s,sess).then(function(){
+          /* One phone, one pop-up: drop any older shop-page subscription
+             on this same phone so an order does not ring twice. */
+          return navigator.serviceWorker.getRegistration("/").then(function(rootReg){
+            if(!rootReg||rootReg.scope===reg.scope) return;
+            return rootReg.pushManager.getSubscription().then(function(rootSub){
+              if(rootSub&&rootSub.endpoint!==s.endpoint){
+                var ep=rootSub.endpoint;
+                return rootSub.unsubscribe().catch(function(){})
+                  .then(function(){ return removeSubscriptionRow(ep,sess); });
+              }
+            });
+          }).catch(function(){}).then(function(){ return s; });
+        });
+      });
+    });
+  });
+}
+function runAdminPushTest(){
+  var sess=session||readSession(); if(!sess) return Promise.resolve(null);
+  return sbFetch("/functions/v1/send-push",
+    {method:"POST",body:JSON.stringify({test:true,app:"jblink"})},sess)
+    .then(function(res){ if(!res.ok) return null; return res.json().catch(function(){return null;}); })
+    .catch(function(){ return null; });
+}
+function pushSupported(){ return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window; }
+function paintPushStatus(){
+  var el=$("pushStatus"), alertEl=$("alertStatus");
+  function set(t){ if(el) el.textContent=t; if(alertEl) alertEl.textContent=t; }
   if(isIOS()&&!isStandalone()){
-    var bar=document.getElementById('installBar');bar.hidden=false;
-    bar.innerHTML='<strong>iPhone (iOS 16.4 or newer):</strong> tap <b>Share</b> in Safari, tap <b>Add to Home Screen</b>, then <b>Add</b>. Close Safari, open <b>JBLINK Admin</b> from the home-screen icon, login there, then tap <b>Turn On Order Notifications</b> and <b>Allow</b>. Order pop-ups cannot work from a Safari tab.';
+    set("iPhone: install JBLINK Admin on the home screen first (Share → Add to Home Screen), open it from the icon, then turn notifications on. Pop-ups cannot work from a Safari tab.");
     return;
   }
-  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
-    pushBar('This browser does not support closed-app notifications. Install JBLINK Admin on the home screen and open it from the icon.');return;
-  }
-  if(Notification.permission==='denied'){
-    pushBar('Notifications are blocked for JBLINK Admin on this phone. Allow notifications in phone settings (iPhone: Settings, Notifications, JBLINK Admin), then tap the bell button again.');return;
-  }
-  btn.disabled=true;
-  try{
-    var perm=await Notification.requestPermission();
-    if(perm!=='granted'){pushBar('Please tap Allow so order pop-ups can ring when the app is closed.');return;}
-    pushBar('Turning on order notifications for this phone...');
-    await subscribeAdminPush(false);
-    var d=await runAdminPushTest();
-    if(!d||!(d.sent>0)){
-      pushBar('Repairing this phone registration with a fresh subscription...');
-      await subscribeAdminPush(true);
-      d=await runAdminPushTest();
-    }
-    if(d&&d.sent>0){
-      pushBar('Test sent to '+d.sent+' phone(s). Close JBLINK Admin completely now and confirm the pop-up arrives. Keep data on, sound up, Silent switch OFF and Focus / Do Not Disturb OFF.');
-      toast('Test sent. Close the app and check the pop-up.');
-    }else if(d&&d.failures&&d.failures.length&&(d.failures[0].status===401||d.failures[0].status===403)){
-      pushBar('Push key mismatch on the server (error '+d.failures[0].status+'). Tell Evans this exact message.');
-    }else{
-      pushBar('Test did not deliver yet. Screenshot this message and send it to Evans.');
-    }
-    paintPushBtn();
-  }catch(e){
-    pushBar('Could not turn on notifications: '+(e.message||e));
-  }finally{btn.disabled=false;}
-});
-paintPushBtn();
-/* Opened by tapping an order pop-up: ring the voice at once. */
-if(/[?&]attend=1/.test(location.search)){
-  try{history.replaceState(null,'','./');}catch(e){}
-  playVoice();
-  toast('New order - J-Blink. Confirm order.');
+  if(!pushSupported()){ set("This browser does not support closed-app notifications. Install JBLINK Admin on the home screen and open it from the icon."); return; }
+  if(Notification.permission==="denied"){
+    set("Notifications are BLOCKED for JBLINK Admin on this phone. Allow them in phone settings (iPhone: Settings → Notifications → JBLINK Admin), then tap Turn On again."); return; }
+  if(Notification.permission!=="granted"){ set("Notifications are not on yet for this phone. Tap Turn On Order Notifications and Allow."); return; }
+  adminRegistration().then(function(reg){ return reg.pushManager.getSubscription(); })
+    .then(function(sub){
+      set(sub?"Order notifications are ON for this phone. Send a test, close the app completely, and confirm the pop-up arrives."
+             :"Permission allowed, but this phone is not registered yet. Tap Turn On Order Notifications.");
+      $("pushBtn").textContent=sub?"Re-register This Phone":"Turn On Order Notifications";
+    }).catch(function(){ set("Could not check notification status on this phone."); });
 }
+function turnOnPush(){
+  playVoice();
+  try{ localStorage.setItem("jblink_voice_on","1"); }catch(e){}
+  if(isIOS()&&!isStandalone()){
+    pushBar("iPhone (iOS 16.4 or newer): tap Share in Safari, tap Add to Home Screen, then Add. Close Safari, open JBLINK Admin from the home-screen icon, log in there, then tap Turn On Order Notifications and Allow. Order pop-ups cannot work from a Safari tab.");
+    gotoView("settings"); return Promise.resolve();
+  }
+  if(!pushSupported()){
+    pushBar("This browser does not support closed-app notifications. Install JBLINK Admin on the home screen and open it from the icon.");
+    gotoView("settings"); return Promise.resolve();
+  }
+  if(Notification.permission==="denied"){
+    pushBar("Notifications are blocked for JBLINK Admin on this phone. Allow notifications in phone settings (iPhone: Settings, Notifications, JBLINK Admin), then tap Turn On again.");
+    gotoView("settings"); return Promise.resolve();
+  }
+  var btn=$("pushBtn"); btn.disabled=true;
+  return Notification.requestPermission().then(function(perm){
+    if(perm!=="granted"){ pushBar("Please tap Allow so order pop-ups can ring when the app is closed."); return null; }
+    pushBar("Turning on order notifications for this phone…");
+    return subscribeAdminPush(false)
+      .then(function(){ return runAdminPushTest(); })
+      .then(function(d){
+        if(d&&d.sent>0) return d;
+        pushBar("Repairing this phone registration with a fresh subscription…");
+        return subscribeAdminPush(true).then(function(){ return runAdminPushTest(); });
+      })
+      .then(function(d){
+        if(d&&d.sent>0){
+          pushBar("Test sent to "+d.sent+" phone(s). Close JBLINK Admin completely now and confirm the pop-up arrives. Keep data on, sound up, Silent switch OFF and Focus / Do Not Disturb OFF.");
+          toast("Test sent. Close the app and check the pop-up.");
+        }else if(d&&d.failures&&d.failures.length&&(d.failures[0].status===401||d.failures[0].status===403)){
+          pushBar("Push key mismatch on the server (error "+d.failures[0].status+"). Tell Evans this exact message.");
+        }else{
+          pushBar("Test did not deliver yet. Screenshot this message and send it to Evans.");
+        }
+        paintPushStatus();
+      });
+  }).catch(function(e){
+    pushBar("Could not turn on notifications: "+plainError(e,"please try again."));
+  }).then(function(){ btn.disabled=false; });
+}
+function sendPushTest(){
+  var btn=$("pushTestBtn"); btn.disabled=true;
+  pushBar("Sending test notification…");
+  runAdminPushTest().then(function(d){
+    if(d&&d.sent>0) return d;
+    return subscribeAdminPush(true).then(function(){ return runAdminPushTest(); })
+      .catch(function(){ return d; });
+  }).then(function(d){
+    if(d&&d.sent>0){
+      pushBar("Test sent to "+d.sent+" phone(s). Close JBLINK Admin completely now and confirm the pop-up arrives.");
+      toast("Test sent. Close the app and check the pop-up.");
+    }else if(d&&d.failures&&d.failures.length&&(d.failures[0].status===401||d.failures[0].status===403)){
+      pushBar("Push key mismatch on the server (error "+d.failures[0].status+"). Tell Evans this exact message.");
+    }else{
+      pushBar("Test did not deliver yet. Tap Turn On Order Notifications, or screenshot this and send it to Evans.");
+    }
+    paintPushStatus();
+  }).catch(function(e){ pushBar("Could not send test: "+plainError(e,"please try again.")); })
+  .then(function(){ btn.disabled=false; });
+}
+$("pushBtn").addEventListener("click",turnOnPush);
+$("pushTestBtn").addEventListener("click",sendPushTest);
+$("alertTurnOn").addEventListener("click",turnOnPush);
+$("alertTest").addEventListener("click",function(){ gotoView("settings"); sendPushTest(); });
+
+/* ---------------- Install ---------------- */
+var deferredInstall=null;
+window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferredInstall=e; });
+window.addEventListener("appinstalled",function(){ deferredInstall=null;
+  $("installBar").hidden=true; toast("JBLINK Admin installed. Open it from your home screen."); });
+$("installBtn").addEventListener("click",function(){
+  var bar=$("installBar");
+  if(isStandalone()){ toast("JBLINK Admin is already installed on this phone."); return; }
+  if(deferredInstall){ deferredInstall.prompt();
+    deferredInstall.userChoice.then(function(){ deferredInstall=null; }); return; }
+  bar.hidden=false;
+  bar.textContent=isIOS()
+    ? "Install on iPhone: tap Share in Safari, tap Add to Home Screen, then tap Add. Open JBLINK Admin from the home-screen icon and log in there. Keep the icon."
+    : "Install: Android Chrome — tap the menu, tap Install app or Add to Home screen. Laptop Chrome/Edge — click the install icon in the address bar. Then open JBLINK Admin from the icon.";
+});
+
+/* ---------------- Service worker + push tap ---------------- */
+if("serviceWorker" in navigator){
+  var hadController=!!navigator.serviceWorker.controller, updateShown=false;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(!hadController){ hadController=true; return; }
+    if(updateShown) return; updateShown=true;
+    $("updateBar").hidden=false;
+  });
+  $("updateRefreshBtn").addEventListener("click",function(){ location.reload(); });
+  navigator.serviceWorker.register("sw.js",{scope:"./",updateViaCache:"none"})
+    .then(function(r){
+      if(!r) return;
+      if(r.update) r.update();
+      setInterval(function(){ if(r.update) r.update(); },60*60*1000);
+      document.addEventListener("visibilitychange",function(){
+        if(document.visibilityState==="visible"&&r.update) r.update(); });
+    }).catch(function(){});
+  navigator.serviceWorker.addEventListener("message",function(e){
+    if(!e.data) return;
+    if(e.data.type==="jblink-push-resubscribed"){
+      if("Notification" in window&&Notification.permission==="granted"&&readSession())
+        subscribeAdminPush(false).then(paintPushStatus).catch(function(){});
+      return;
+    }
+    if(e.data.type==="jblink-order-notification"){
+      /* Push received / notification tapped: pop-up + voice at once. */
+      if(role){ loadAll(false).then(function(){ attendLatest(e.data.orderId); }); }
+      else { pendingAttend=true; pendingAttendOrderId=e.data.orderId||null;
+        if(voiceOn()) playVoice(); }
+    }
+  });
+}
+window.addEventListener("message",function(e){
+  if(e.data&&e.data.type==="jblink-order-notification"&&role) attendLatest(e.data.orderId);
+});
+
+/* ---------------- Auth flow ---------------- */
+function showOnly(id){
+  ["loginView","blockedView","bootView","appView"].forEach(function(v){ $(v).hidden=v!==id; });
+  var inApp=id==="appView";
+  $("topbar").hidden=!inApp; $("taskbar").hidden=!inApp;
+}
+function enterApp(){
+  showOnly("appView");
+  gotoView("home");
+  loadCache(); if(usingCache){ renderAll(); paintCacheNote(); }
+  loadAll(true);
+  startPolling();
+  paintPushStatus(); paintVoiceStatus();
+}
+function checkProfileAndEnter(){
+  return apiJson("/rest/v1/jblink_profiles?select=id,email,full_name,phone,role,is_admin&id=eq."+
+      encodeURIComponent(session.user.id))
+    .then(function(rows){
+      profile=(Array.isArray(rows)&&rows[0])||null;
+      if(profile&&profile.is_admin===true&&["owner","manager","staff"].indexOf(profile.role)>=0){
+        role=profile.role;
+        enterApp();
+        return true;
+      }
+      role=null;
+      $("blockedText").textContent="This account ("+((session.user&&session.user.email)||"")+
+        ") does not have admin access. Admin access is approved by the Owner in Manage Admins. Please sign out and log in with an admin account.";
+      showOnly("blockedView");
+      return false;
+    });
+}
+function boot(){
+  /* Opened by tapping an order pop-up. */
+  var m=/[?&]attend=1/.exec(location.search);
+  var oid=/[?&]order=([^&]+)/.exec(location.search);
+  if(m){ pendingAttend=true; pendingAttendOrderId=oid?decodeURIComponent(oid[1]):null;
+    try{ history.replaceState(null,"","./"); }catch(e){} }
+  session=readSession();
+  if(!session){ showOnly("loginView"); return; }
+  showOnly("bootView");
+  var exp=session.expires_at?session.expires_at*1000:0;
+  var ready=(exp&&exp<Date.now()+30000)?refreshSession():Promise.resolve(true);
+  ready.then(function(){
+    session=readSession()||session;
+    return checkProfileAndEnter();
+  }).catch(function(e){
+    if(e&&e.status===401){ clearSession(); session=null; showOnly("loginView");
+      showMsg("loginMsg","Your login has expired. Please log in again."); }
+    else if(loadCache()&&profile){ enterApp(); }
+    else { showOnly("loginView");
+      showMsg("loginMsg",plainError(e,"Could not restore your login. Please log in again.")); }
+  });
+}
+$("loginForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var email=$("loginEmail").value.trim().toLowerCase(), pass=$("loginPass").value;
+  if(!email||!pass){ showMsg("loginMsg","Enter your email and password."); return; }
+  var btn=$("loginBtn"); btn.disabled=true; btn.textContent="Logging in…";
+  showMsg("loginMsg","");
+  rawFetch("/auth/v1/token?grant_type=password",
+    {method:"POST",body:JSON.stringify({email:email,password:pass})},false)
+    .then(function(res){ return res.text().then(function(t){
+      var j=null; try{ j=JSON.parse(t); }catch(err){}
+      if(!res.ok||!j||!j.access_token){
+        var msg=(j&&(j.error_description||j.msg||j.message))||"";
+        if(/confirm/i.test(msg)) throw new Error("Please verify your email first, then log in.");
+        throw new Error("Wrong email or password. Please try again.");
+      }
+      session=j; saveSession(j);
+      return checkProfileAndEnter();
+    }); })
+    .then(function(ok){ if(ok) toast("Welcome back! You will stay logged in on this phone."); })
+    .catch(function(err){ showMsg("loginMsg",plainError(err,"Could not log in. Please try again.")); })
+    .then(function(){ btn.disabled=false; btn.textContent="Log In"; });
+});
+$("togglePass").addEventListener("click",function(){
+  var input=$("loginPass"), show=input.type==="password";
+  input.type=show?"text":"password";
+  $("togglePass").textContent=show?"Hide":"Show";
+  $("togglePass").setAttribute("aria-label",show?"Hide password":"Show password");
+});
+$("forgotBtn").addEventListener("click",function(){
+  var email=$("loginEmail").value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    showMsg("loginMsg","Type your admin email above first, then tap Forgot password."); return; }
+  showMsg("loginMsg","Sending password reset email…",true);
+  rawFetch("/auth/v1/recover?redirect_to="+encodeURIComponent("https://jblinkfooties.com.ng/"),
+    {method:"POST",body:JSON.stringify({email:email})},false)
+    .then(function(res){
+      if(!res.ok) throw new Error("Could not send reset email ("+res.status+").");
+      showMsg("loginMsg","Password reset email sent to "+email+". Open it and follow the link, then log in here.",true);
+    })
+    .catch(function(err){ showMsg("loginMsg",plainError(err,"Could not send reset email.")); });
+});
+function logout(){
+  stopPolling();
+  clearInterval(popupTimer); popupTimer=null; popupOrder=null; popupQueue=[];
+  $("orderPopup").hidden=true; $("orderModal").hidden=true;
+  var sess=session;
+  session=null; profile=null; role=null;
+  clearSession();
+  try{ localStorage.removeItem(CACHE_KEY); }catch(e){}
+  data={orders:[],reviews:[],complaints:[],profiles:[],overrides:{},settings:{}};
+  if(sess&&sess.access_token){
+    /* Local scope: logging out here must not revoke the admin login
+       on Joshua's other phone/app. */
+    fetch(SB_URL+"/auth/v1/logout?scope=local",{method:"POST",
+      headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access_token}}).catch(function(){});
+  }
+  showOnly("loginView");
+  toast("Admin logged out.");
+}
+$("blockedSignOut").addEventListener("click",logout);
+$("logoutBtn2").addEventListener("click",logout);
+
+boot();
 </script>
 </body></html>
