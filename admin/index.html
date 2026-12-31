@@ -33,7 +33,9 @@ iframe{border:0;width:100%;flex:1;display:block;background:#070b14}
   <button type="button" id="voiceBtn">&#128266; Enable order voice</button>
   <button type="button" id="testVoiceBtn">&#9654; Test voice</button>
   <button type="button" id="installBtn">&#11015; Install Admin App</button>
+  <button type="button" id="pushBtn" style="background:#7a1020;border-color:#d4af37;font-weight:700">&#128276; Turn On Order Notifications</button>
 </header>
+<div id="pushBar" hidden style="background:#12233f;padding:10px 12px;font-size:.95rem;line-height:1.5"></div>
 <div id="installBar" hidden></div>
 <iframe id="adminFrame" title="JBLINK Admin Login" src="../#/admin-login" allow="autoplay; notifications"></iframe>
 <div id="toast" hidden role="status"></div>
@@ -74,6 +76,11 @@ document.getElementById('backBtn').addEventListener('click',function(){
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(function(r){if(r&&r.update)r.update();}).catch(function(){});
   navigator.serviceWorker.addEventListener('message',function(e){
+    if(e.data&&e.data.type==='jblink-push-resubscribed'){
+      if('Notification' in window&&Notification.permission==='granted'&&readSession())
+        subscribeAdminPush(false).then(paintPushBtn).catch(function(){});
+      return;
+    }
     if(e.data&&e.data.type==='jblink-order-notification'){
       var on=true;try{on=localStorage.getItem('jblink_voice_on')!=='0';}catch(err){}
       if(on)playVoice();
@@ -84,5 +91,148 @@ if('serviceWorker' in navigator){
 window.addEventListener('message',function(e){
   if(e.data&&e.data.type==='jblink-order-notification'){playVoice();}
 });
+
+/* ===== Closed-app order push, owned by THIS installed Admin app =====
+   The subscription must belong to the /admin/ home-screen app itself
+   (iOS 16.4+ only allows web push from the installed app), not to the
+   shop page inside the frame. Same VAPID public key and same
+   push_subscriptions table (app='jblink') as the shop page; the login
+   session saved by the frame is read from this origin's storage. */
+var VAPID_PUBLIC_KEY='BBxk_TNVYO7-i_T8d47jBWDZ--1BpQjtcELjpXBrrk5_RsDos5kV_8PKuZM4Mf1lrZBy48n5wZOhRjGFwVY173Q';
+var SB_URL='https://ghgcrsjwpsywqwxfbhvx.supabase.co';
+var SB_KEY='sb_publishable_wmYuAVl6Eq8c0E2JdQ9UlA_oXYvO4In';
+function pushBar(t){var el=document.getElementById('pushBar');el.textContent=t;el.hidden=!t;}
+function urlB64ToU8(str){var pad='='.repeat((4-str.length%4)%4);var b=(str+pad).replace(/-/g,'+').replace(/_/g,'/');var raw=atob(b),out=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
+function readSession(){
+  try{var raw=localStorage.getItem('jblink-auth-token');if(!raw)return null;
+    var j=JSON.parse(raw);
+    if(j&&j.access_token&&j.user&&j.user.id)return j;
+  }catch(e){}
+  return null;
+}
+function sbFetch(path,opts,session){
+  opts=opts||{};opts.headers=Object.assign(
+    {'apikey':SB_KEY,'Authorization':'Bearer '+(session?session.access_token:SB_KEY),
+     'Content-Type':'application/json'},opts.headers||{});
+  return fetch(SB_URL+path,opts);
+}
+async function adminRegistration(){
+  var reg=await navigator.serviceWorker.getRegistration('./');
+  if(!reg)reg=await navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'});
+  return reg;
+}
+async function saveSubscription(sub,session){
+  var j=sub.toJSON();
+  var res=await sbFetch('/rest/v1/push_subscriptions?on_conflict=endpoint',{
+    method:'POST',
+    headers:{'Prefer':'resolution=merge-duplicates,return=representation'},
+    body:JSON.stringify({user_id:session.user.id,endpoint:sub.endpoint,
+      p256dh:j.keys.p256dh,auth:j.keys.auth,app:'jblink',
+      user_agent:navigator.userAgent})
+  },session);
+  if(!res.ok)throw new Error('saving this phone failed ('+res.status+'). Login in the frame below, then tap the bell button again.');
+  var rows=await res.json().catch(function(){return[];});
+  if(!rows.length||rows[0].app!=='jblink'||rows[0].user_id!==session.user.id)
+    throw new Error('phone registration did not save for this admin. Tap the bell button again.');
+}
+async function removeSubscriptionRow(endpoint,session){
+  try{await sbFetch('/rest/v1/push_subscriptions?endpoint=eq.'+encodeURIComponent(endpoint),
+    {method:'DELETE'},session);}catch(e){}
+}
+async function subscribeAdminPush(forceFresh){
+  var session=readSession();
+  if(!session)throw new Error('Login as admin in the frame below first, then tap the bell button.');
+  var reg=await adminRegistration();
+  var sub=await reg.pushManager.getSubscription();
+  if(sub&&forceFresh){
+    var old=sub.endpoint;
+    await sub.unsubscribe().catch(function(){});sub=null;
+    await removeSubscriptionRow(old,session);
+  }
+  if(!sub)sub=await reg.pushManager.subscribe(
+    {userVisibleOnly:true,applicationServerKey:urlB64ToU8(VAPID_PUBLIC_KEY)});
+  await saveSubscription(sub,session);
+  /* One phone, one pop-up: drop any older shop-page subscription on
+     this same phone so an order does not ring twice. */
+  try{
+    var rootReg=await navigator.serviceWorker.getRegistration('/');
+    if(rootReg&&rootReg.scope!==reg.scope){
+      var rootSub=await rootReg.pushManager.getSubscription();
+      if(rootSub&&rootSub.endpoint!==sub.endpoint){
+        var rootEndpoint=rootSub.endpoint;
+        await rootSub.unsubscribe().catch(function(){});
+        await removeSubscriptionRow(rootEndpoint,session);
+      }
+    }
+  }catch(e){}
+  return sub;
+}
+async function runAdminPushTest(){
+  var session=readSession();if(!session)return null;
+  var res=await sbFetch('/functions/v1/send-push',{
+    method:'POST',body:JSON.stringify({test:true,app:'jblink'})},session)
+    .catch(function(){return null;});
+  if(!res||!res.ok)return null;
+  return res.json().catch(function(){return null;});
+}
+function paintPushBtn(){
+  var btn=document.getElementById('pushBtn');
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){
+    btn.textContent='\uD83D\uDD14 Notifications: install this Admin app first';return;}
+  if('Notification' in window&&Notification.permission==='granted'){
+    adminRegistration().then(function(reg){return reg.pushManager.getSubscription();})
+      .then(function(sub){
+        btn.innerHTML=sub?'&#128276; Send Test Notification':'&#128276; Turn On Order Notifications';
+        if(sub)pushBar('Order notifications are ON for this phone. Tap Send Test Notification, close JBLINK Admin completely, and confirm the pop-up arrives.');
+      }).catch(function(){});
+  }
+}
+document.getElementById('pushBtn').addEventListener('click',async function(){
+  var btn=document.getElementById('pushBtn');
+  playVoice();
+  try{localStorage.setItem('jblink_voice_on','1');}catch(e){}
+  if(isIOS()&&!isStandalone()){
+    var bar=document.getElementById('installBar');bar.hidden=false;
+    bar.innerHTML='<strong>iPhone (iOS 16.4 or newer):</strong> tap <b>Share</b> in Safari, tap <b>Add to Home Screen</b>, then <b>Add</b>. Close Safari, open <b>JBLINK Admin</b> from the home-screen icon, login there, then tap <b>Turn On Order Notifications</b> and <b>Allow</b>. Order pop-ups cannot work from a Safari tab.';
+    return;
+  }
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+    pushBar('This browser does not support closed-app notifications. Install JBLINK Admin on the home screen and open it from the icon.');return;
+  }
+  if(Notification.permission==='denied'){
+    pushBar('Notifications are blocked for JBLINK Admin on this phone. Allow notifications in phone settings (iPhone: Settings, Notifications, JBLINK Admin), then tap the bell button again.');return;
+  }
+  btn.disabled=true;
+  try{
+    var perm=await Notification.requestPermission();
+    if(perm!=='granted'){pushBar('Please tap Allow so order pop-ups can ring when the app is closed.');return;}
+    pushBar('Turning on order notifications for this phone...');
+    await subscribeAdminPush(false);
+    var d=await runAdminPushTest();
+    if(!d||!(d.sent>0)){
+      pushBar('Repairing this phone registration with a fresh subscription...');
+      await subscribeAdminPush(true);
+      d=await runAdminPushTest();
+    }
+    if(d&&d.sent>0){
+      pushBar('Test sent to '+d.sent+' phone(s). Close JBLINK Admin completely now and confirm the pop-up arrives. Keep data on, sound up, Silent switch OFF and Focus / Do Not Disturb OFF.');
+      toast('Test sent. Close the app and check the pop-up.');
+    }else if(d&&d.failures&&d.failures.length&&(d.failures[0].status===401||d.failures[0].status===403)){
+      pushBar('Push key mismatch on the server (error '+d.failures[0].status+'). Tell Evans this exact message.');
+    }else{
+      pushBar('Test did not deliver yet. Screenshot this message and send it to Evans.');
+    }
+    paintPushBtn();
+  }catch(e){
+    pushBar('Could not turn on notifications: '+(e.message||e));
+  }finally{btn.disabled=false;}
+});
+paintPushBtn();
+/* Opened by tapping an order pop-up: ring the voice at once. */
+if(/[?&]attend=1/.test(location.search)){
+  try{history.replaceState(null,'','./');}catch(e){}
+  playVoice();
+  toast('New order - J-Blink. Confirm order.');
+}
 </script>
 </body></html>

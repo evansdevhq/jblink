@@ -1249,7 +1249,7 @@ body::after{pointer-events:none!important}
           <li>Update iPhone to <strong>iOS 16.4 or newer</strong> (Settings → General → Software Update).</li>
           <li>Open JBLINK in <strong>Safari</strong>, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
           <li>Close Safari. Open <strong>Jblink from the new home-screen icon</strong> (not from Safari).</li>
-          <li>Login to Admin there, tap <strong>Turn On Order Notifications</strong>, then <strong>Allow</strong>.</li>
+          <li>Login to Admin there, tap the <strong>🔔 Turn On Order Notifications</strong> button at the top of the JBLINK Admin app, then tap <strong>Allow</strong>.</li>
           <li>Tap <strong>Send Test Notification</strong> and confirm the pop-up arrives.</li>
         </ol>
         <p style="margin:8px 0 0">Order pop-ups on iPhone only work from the installed home-screen app. Keep data on, sound up, Silent switch OFF and Focus / Do Not Disturb OFF; no app can ring over Silent mode or Focus. <strong>Login once inside the home-screen app and you will stay logged in</strong> — do not delete the icon or clear Safari website data, or iPhone will remove the saved login and notification permission.</p>
@@ -1438,7 +1438,7 @@ body::after{pointer-events:none!important}
       <a href="tel:+2348024347260">0802 434 7260</a><a href="tel:+2347043797948">0704 379 7948</a>
       <a href="mailto:Cobblerjblink1@gmail.com">Cobblerjblink1@gmail.com</a>
       <a href="#/contact">Big Tree Junction, Iwofe Road, Port Harcourt</a>
-      <a href="#/profile">My Account</a><a href="#/install">Install Jblink App</a></div>
+      <a href="#/profile">My Account</a><a href="#/install">Install Jblink App</a><a href="privacy/">Privacy Policy</a></div>
   </div>
   <div class="wrap f-bottom">
     <span>© <span id="year"></span> Jblink · JBLINK Footies · Joshua Augustine</span>
@@ -3282,7 +3282,7 @@ function paintPushBanner(){
   btn.disabled=false;
   if(isIOSDevice()&&!isStandaloneApp()){
     btn.disabled=true;
-    paintPushChecklist(false); note.textContent="iPhone: first Add JBLINK to Home Screen (steps above), open Jblink from the home-screen icon, login to Admin there, then Turn On Order Notifications and Allow. Pop-ups cannot work from a Safari tab.";
+    paintPushChecklist(false); note.textContent="iPhone: first Add JBLINK Admin to Home Screen (steps above), open JBLINK Admin from the home-screen icon, login there, then tap the bell button at the top: Turn On Order Notifications, then Allow. Pop-ups cannot work from a Safari tab.";
     return;}
   if(!("serviceWorker" in navigator)||!("PushManager" in window)){
     btn.disabled=true;note.textContent="This browser does not support closed-app notifications. Install JBLINK on the home screen and open it from there.";return;}
