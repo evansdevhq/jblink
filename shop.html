@@ -2350,6 +2350,8 @@ $("trackForm").addEventListener("submit",function(e){e.preventDefault();
   var o=res.data&&(Array.isArray(res.data)?res.data[0]:res.data);
   if(!res.error&&o)return done(o);
   if(!res.error)return done(null);
+  if(res.error&&(res.error.code==="PGRST202"||/jblink_track_order/.test(res.error.message||"")))
+   return done(null,"Online tracking is being set up and is not live yet. Your order is not lost — please WhatsApp/call 0802 434 7260 with your tracking ID and we will update you. Try tracking again later.");
   /* Fallback for signed-in customer/admin if RPC not installed yet. */
   sb.from("jblink_orders").select("order_ref,status,total_text,created_at,customer_phone").eq("order_ref",ref).maybeSingle()
    .then(function(r2){var d=r2.data;
@@ -2402,8 +2404,7 @@ $("customForm").addEventListener("submit", function(e){
       var crow2=Object.assign({},crow); delete crow2.customer_email;
       return sb.from("jblink_orders").insert(crow2).then(function(r2){
         if(!r2.error) return done(true);
-        return sb.from("jblink_orders").insert({user_id:crow.user_id,
-          status:"new",order_ref:ref,details:text}).then(function(r3){ done(!r3.error); });
+        return sb.from("jblink_orders").insert({user_id:crow.user_id,status:"new",order_ref:ref,customer_name:crow.customer_name,customer_phone:crow.customer_phone,total_text:crow.total_text,details:text}).then(function(r3){ done(!r3.error); });
       });
     }).catch(function(){ done(false); });
   } else done(false);
@@ -3271,8 +3272,7 @@ function saveCartOrder(o){
       var row2=Object.assign({},row); delete row2.customer_email; delete row2.pickup_junction;
       return sb.from("jblink_orders").insert(row2).then(function(r2){
         if(!r2.error) return true;
-        return sb.from("jblink_orders").insert({user_id:row.user_id,
-          status:"new",order_ref:row.order_ref,details:row.details}).then(function(r3){ return !r3.error; });
+        return sb.from("jblink_orders").insert({user_id:row.user_id,status:"new",order_ref:row.order_ref,customer_name:row.customer_name,customer_phone:row.customer_phone,total_text:row.total_text,delivery_address:row.delivery_address,details:row.details}).then(function(r3){ return !r3.error; });
       });
     }).catch(function(){ return false; });
   }
