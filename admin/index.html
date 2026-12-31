@@ -39,6 +39,10 @@ iframe{border:0;width:100%;flex:1;display:block;background:#070b14}
 <div id="installBar" hidden></div>
 <iframe id="adminFrame" title="JBLINK Admin Login" src="../#/admin-login" allow="autoplay; notifications"></iframe>
 <div id="toast" hidden role="status"></div>
+<div id="updateBar" hidden role="status" style="position:fixed;left:12px;right:12px;bottom:70px;z-index:60;background:#123a7a;color:#fff;border:1px solid #d4af37;border-radius:14px;padding:14px 16px;box-shadow:0 12px 36px #0009">
+  <b>Update available.</b> A new JBLINK Admin version is ready.
+  <button type="button" id="updateRefreshBtn" style="background:#d4af37;color:#111;border:0;font-weight:800;margin-left:10px">Refresh</button>
+</div>
 <script>
 var deferredInstall=null;
 var toastTimer=null;
@@ -74,7 +78,22 @@ document.getElementById('backBtn').addEventListener('click',function(){
   try{history.back();}catch(e){}
 });
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(function(r){if(r&&r.update)r.update();}).catch(function(){});
+  var hadController=!!navigator.serviceWorker.controller;
+  var updateShown=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!hadController){hadController=true;return;}
+    if(updateShown)return;updateShown=true;
+    var bar=document.getElementById('updateBar');
+    if(bar){bar.hidden=false;
+      document.getElementById('updateRefreshBtn').addEventListener('click',function(){location.reload();});}
+  });
+  navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(function(r){
+    if(!r)return;
+    if(r.update)r.update();
+    setInterval(function(){if(r.update)r.update();},60*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState==='visible'&&r.update)r.update();});
+  }).catch(function(){});
   navigator.serviceWorker.addEventListener('message',function(e){
     if(e.data&&e.data.type==='jblink-push-resubscribed'){
       if('Notification' in window&&Notification.permission==='granted'&&readSession())

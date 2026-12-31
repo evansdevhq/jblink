@@ -1455,6 +1455,96 @@ body::after{pointer-events:none!important}
   <a href="#/profile" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Account</a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
+<!-- JBLINK smart app banner: Android downloads the app, iPhone adds
+     to Home Screen (no APK on iPhone), desktop sees both. -->
+<style>
+#appBanner{position:fixed;left:12px;right:12px;bottom:86px;z-index:900;
+  max-width:560px;margin:0 auto;background:#0b1220;color:#fff;
+  border:1px solid #d4af37;border-radius:16px;padding:14px 16px;
+  box-shadow:0 12px 36px rgba(0,0,0,.45);font-size:.98rem;line-height:1.5}
+#appBanner[hidden]{display:none}
+#appBanner b{color:#d4af37}
+#appBanner .ab-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#appBanner .ab-main{background:#d4af37;color:#111;border:0;border-radius:12px;
+  padding:12px 16px;font-weight:800;font-size:1rem;cursor:pointer;text-decoration:none;display:inline-block}
+#appBanner .ab-close{position:absolute;top:6px;right:8px;background:none;border:0;
+  color:#c6cede;font-size:1.25rem;cursor:pointer;padding:6px}
+#appBanner .ab-steps{margin:10px 0 0;padding-left:20px}
+#appBanner .ab-url{word-break:break-all;color:#c6cede;font-size:.9rem}
+#updateBar{position:fixed;left:12px;right:12px;bottom:86px;z-index:950;
+  max-width:560px;margin:0 auto;background:#123a7a;color:#fff;
+  border:1px solid #d4af37;border-radius:16px;padding:14px 16px;
+  box-shadow:0 12px 36px rgba(0,0,0,.45);font-size:1rem}
+#updateBar[hidden]{display:none}
+#updateBar button{background:#d4af37;color:#111;border:0;border-radius:12px;
+  padding:10px 16px;font-weight:800;cursor:pointer;margin-left:10px}
+@media(min-width:900px){#appBanner,#updateBar{bottom:18px}}
+</style>
+<div id="appBanner" hidden role="complementary" aria-label="Get the JBLINK app">
+  <button type="button" class="ab-close" id="appBannerClose" aria-label="Dismiss">&times;</button>
+  <div id="appBannerBody"></div>
+</div>
+<div id="updateBar" hidden role="status">
+  <span><b>Update available.</b> A new JBLINK version is ready.</span>
+  <button type="button" id="updateRefreshBtn">Refresh</button>
+</div>
+<script>
+(function(){
+  var APK_URL="https://jblinkfooties.com.ng/JBLINK-Footies-2027.apk";
+  function bannerKind(ua){
+    ua=String(ua||"");
+    if(/android/i.test(ua))return "android";
+    if(/iphone|ipad|ipod/i.test(ua))return "ios";
+    return "desktop";
+  }
+  window.__jblinkBannerKind=bannerKind;
+  function standalone(){
+    return window.matchMedia("(display-mode: standalone)").matches||
+      window.navigator.standalone===true;
+  }
+  function dismissed(){
+    try{return Number(localStorage.getItem("jblink_app_banner_until")||0)>Date.now();}
+    catch(e){return false;}
+  }
+  var banner=document.getElementById("appBanner");
+  var body=document.getElementById("appBannerBody");
+  document.getElementById("appBannerClose").addEventListener("click",function(){
+    banner.hidden=true;
+    try{localStorage.setItem("jblink_app_banner_until",
+      String(Date.now()+14*24*60*60*1000));}catch(e){}
+  });
+  function iosSteps(){
+    return '<ol class="ab-steps"><li>Tap <b>Share</b> in Safari.</li>'+
+      '<li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>'+
+      '<li>Open <b>JBLINK</b> from the new home-screen icon.</li></ol>';
+  }
+  function show(){
+    if(standalone()||dismissed())return;
+    if(/^#\/(admin|admin-login)/.test(location.hash))return;
+    var kind=bannerKind(navigator.userAgent);
+    if(kind==="android"){
+      body.innerHTML='<b>Get the JBLINK app</b><br>Shop offline, track your order and get order updates. Free download for Android.'+
+        '<div class="ab-row"><a class="ab-main" href="'+APK_URL+'" download>Download JBLINK App</a></div>';
+    }else if(kind==="ios"){
+      body.innerHTML='<b>Add JBLINK to your Home Screen</b><br>iPhone and iPad use the home-screen app — no download needed.'+
+        '<div class="ab-row"><button type="button" class="ab-main" id="appBannerIosBtn">Add to Home Screen</button></div>'+
+        '<div id="appBannerIosSteps" hidden>'+iosSteps()+'</div>';
+      document.getElementById("appBannerIosBtn").addEventListener("click",function(){
+        document.getElementById("appBannerIosSteps").hidden=false;
+      });
+    }else{
+      body.innerHTML='<b>Get the JBLINK app</b><br>Android: download the app. iPhone: open this site in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.'+
+        '<div class="ab-row"><a class="ab-main" href="'+APK_URL+'" download>Download JBLINK App (Android)</a></div>'+
+        '<div class="ab-url">'+APK_URL+'</div>';
+    }
+    banner.hidden=false;
+  }
+  if(document.readyState==="loading")
+    document.addEventListener("DOMContentLoaded",function(){setTimeout(show,1200);});
+  else setTimeout(show,1200);
+})();
+</script>
+
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://ghgcrsjwpsywqwxfbhvx.supabase.co" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script>
@@ -3567,14 +3657,29 @@ document.addEventListener("click", function(e){
   if (e.target.closest("[data-install]")) doInstall();
 });
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
-  var jbReloaded=false;
+  /* Auto-update: the new service worker activates at once
+     (skipWaiting + clients.claim in sw.js). When it takes control of
+     an already-open page, offer one neat Refresh prompt — never a
+     silent reload, never a loop. First install shows nothing. */
+  var jbHadController=!!navigator.serviceWorker.controller;
+  var jbUpdateShown=false;
   navigator.serviceWorker.addEventListener("controllerchange",function(){
-    if(jbReloaded) return; jbReloaded=true;
-    try{ if(sessionStorage.getItem("jb_sw_v32")==="1") return; sessionStorage.setItem("jb_sw_v32","1"); }catch(e){}
-    location.reload();
+    if(!jbHadController){jbHadController=true;return;}
+    if(jbUpdateShown)return; jbUpdateShown=true;
+    var bar=document.getElementById("updateBar");
+    if(bar){bar.hidden=false;
+      document.getElementById("updateRefreshBtn").addEventListener("click",
+        function(){location.reload();});}
   });
   navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" })
-    .then(function(reg){ if(reg&&reg.update) reg.update(); }).catch(function(){});
+    .then(function(reg){
+      if(!reg)return;
+      if(reg.update)reg.update();
+      setInterval(function(){if(reg.update)reg.update();},60*60*1000);
+      document.addEventListener("visibilitychange",function(){
+        if(document.visibilityState==="visible"&&reg.update)reg.update();
+      });
+    }).catch(function(){});
 }
 
 /* ================= STAY LOGGED IN =================
