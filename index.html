@@ -763,7 +763,14 @@ header .h-wa{display:none!important}
 @media(max-width:760px){.hero .carousel{inset:0;opacity:.38}.hero .carousel::after{background:linear-gradient(90deg,rgba(69,10,10,.97) 0%,rgba(127,29,29,.88) 58%,rgba(127,29,29,.45) 100%)}.hero h1{font-size:46px}.hero .lead{max-width:92%}}
 </style>
 <style id="jblink-fast-tap-fix">
-#splash,.jb-pam-pop{display:none!important;pointer-events:none!important}
+.jb-pam-pop{display:none!important;pointer-events:none!important}
+#splash{animation:splashAuto .6s ease 2.4s forwards}
+#tutVideo.open{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tut-controls{position:sticky;bottom:0;background:rgba(4,6,10,.92);z-index:30}
+.tut-top{position:sticky;top:0;background:rgba(4,6,10,.92);z-index:30}
+@media(max-height:760px){.tut-phone{height:46dvh;min-height:320px}.tut-caption b{font-size:1.15rem}.tut-caption span{font-size:.9rem}.tut-bigpic{height:120px}.tut-card .pic{height:76px}}
+#appBanner,#updateBar{max-height:46dvh;overflow-y:auto}
+.modal:not(.open){visibility:hidden}
 html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 a,button,input,select,textarea,label{touch-action:manipulation}
 button,a.btn,.jb-cats a,.bottomnav a{min-height:44px}
@@ -796,6 +803,25 @@ body::after{pointer-events:none!important}
 </style>
 </head>
 <body>
+<div id="splash" role="button" aria-label="Welcome to JBLINK Footies. Tap to enter.">
+  <div class="splash-in">
+    <img id="splashLogo" data-logo alt="JBLINK Footies logo">
+    <div class="splash-welcome">Welcome to</div>
+    <div class="splash-name">JBLINK FOOTIES</div>
+    <div class="splash-tag">Step sharp, walk proud.</div>
+    <div class="splash-bar"><i></i></div>
+    <div class="splash-tap">Tap to enter</div>
+  </div>
+</div>
+<script>
+/* Welcome failsafe: independent of every other script. The splash can
+   never trap the page — tap anywhere or 2.2s and it is gone. */
+(function(){var s=document.getElementById("splash");if(!s)return;
+  function gone(){s.classList.add("hide");setTimeout(function(){s.classList.add("gone");s.style.display="none";},600);}
+  s.addEventListener("click",gone);s.addEventListener("touchend",gone,{passive:true});
+  setTimeout(gone,2200);setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},4200);
+})();
+</script>
 
 <div id="tutVideo" role="dialog" aria-modal="true" aria-label="Video tutorial: how to order from JBLINK">
   <div class="tut-top"><div class="tut-brand">JBLINK Footies<small>Watch: How to Order</small></div>
@@ -1575,7 +1601,7 @@ body::after{pointer-events:none!important}
 </script>
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://ghgcrsjwpsywqwxfbhvx.supabase.co" crossorigin>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script>
 "use strict";
 /* Embedded images: modern sprite sheets (5x5 each), hero sheet, exact logo.
@@ -1623,10 +1649,15 @@ var sb = null, sbMode = "checking", sbUser = null, sbProfile = null, authReady =
     if(ADMIN_ROLES[email])localStorage.setItem("jblink-auth-token",legacy);
   }catch(e){}
 })();
-try { if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true,
-          storage: window.localStorage, storageKey: "jblink-auth-token" }
-}); } catch (e) { sb = null; }
+function ensureSb(){
+  if (sb) return sb;
+  try { if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true,
+            storage: window.localStorage, storageKey: "jblink-auth-token" }
+  }); } catch (e) { sb = null; }
+  return sb;
+}
+ensureSb();
 
 /* ================= CATALOGUE (modern handmade Pam / cross / woven / suede / half-cut) ================= */
 var CATS = ["Pam Slides", "Cross Slides", "Woven Slides", "Suede Slides", "Half Shoes", "Loafers", "Corporate Shoes", "Flats", "Ankara Mix"];
@@ -3725,6 +3756,7 @@ function paintRestoredSession(){
   if (isAdmin()){ paintPushBanner(); refreshPushSubscription(); checkNewOrders(); }
 }
 function restoreJblinkSession(){
+  ensureSb();
   if(!sb){ authReady=true; paintRestoredSession(); return Promise.resolve(); }
   return sb.auth.getSession().then(function(r){
     var session=r&&r.data&&r.data.session;
@@ -3782,7 +3814,7 @@ function paintModeNotes(){
   });
 }
 function probeSupabase(){
-  paintModeNotes();
+  paintModeNotes(); ensureSb();
   if (!sb){ sbMode = "local"; paintModeNotes(); return; }
   sb.from("jblink_products").select("id").limit(1).then(function(res){
     if (res.error){
@@ -3907,8 +3939,10 @@ paintCartBadge();
 paintModeNotes();
 window.addEventListener("hashchange", route);
 route();
-restoreJblinkSession();
-probeSupabase();
+(function initBackend(tries){
+  if (ensureSb() || tries > 25){ restoreJblinkSession(); probeSupabase(); return; }
+  setTimeout(function(){ initBackend(tries + 1); }, 200);
+})(0);
 </script>
 
 <script>
@@ -3952,13 +3986,17 @@ probeSupabase();
   function restart(){clearTimeout(timer); if(playing&&box.classList.contains("open"))
     timer=setTimeout(function(){ if(i<scenes.length-1)show(i+1); },3200);}
   function open(){
+    seen(); /* mark seen on OPEN: a refresh can never re-trap the user */
+    clearTimeout(window.__tutFailsafe);
+    window.__tutFailsafe=setTimeout(function(){close(false);},30000);
     lastFocus=document.activeElement; box.classList.add("open");
     document.body.style.overflow="hidden"; playing=true; box.classList.remove("paused");
     play.textContent="❚❚"; play.setAttribute("aria-label","Pause tutorial");
     show(0); document.getElementById("tutSkip").focus();
   }
   function close(shop){
-    seen(); clearTimeout(timer); box.classList.remove("open");
+    seen(); clearTimeout(timer); clearTimeout(window.__tutFailsafe);
+    box.classList.remove("open");
     document.body.style.overflow="";
     if(shop) location.hash="#/shop";
     else if(lastFocus&&lastFocus.focus) lastFocus.focus();
@@ -4017,6 +4055,39 @@ probeSupabase();
     setTimeout(function(){document.querySelectorAll(".rv:not(.in)").forEach(function(el){
       var r=el.getBoundingClientRect(); if(r.top<innerHeight)el.classList.add("in");});},2500);
   }catch(e){}
+})();
+</script>
+<script id="jblink-tap-watchdog">
+/* Tap watchdog: no invisible overlay may ever block the page, and a
+   view is always shown even if a later script fails. */
+(function(){
+  var n=0;
+  var iv=setInterval(function(){
+    n++;
+    var tut=document.getElementById("tutVideo");
+    var tutOpen=tut&&tut.classList.contains("open");
+    if(!tutOpen&&document.body.style.overflow==="hidden")
+      document.body.style.overflow="";
+    document.querySelectorAll(".modal:not(.open)").forEach(function(m){
+      m.style.pointerEvents="none";});
+    if(n>=3&&!document.querySelector(".view.on")){
+      var page=(location.hash||"").replace("#/","").split("/")[0]||"home";
+      var map={shop:"collection",men:"collection",women:"collection",
+        product:"product","admin-login":"admin"};
+      var el=document.getElementById("view-"+(map[page]||page))||
+             document.getElementById("view-home");
+      if(el)el.classList.add("on");
+    }
+    if(n>=12)clearInterval(iv);
+  },1000);
+  /* Independent Skip/close fallback, capture phase */
+  document.addEventListener("click",function(e){
+    if(e.target&&e.target.id==="tutSkip"){
+      var tut=document.getElementById("tutVideo");
+      if(tut){tut.classList.remove("open");document.body.style.overflow="";
+        try{localStorage.setItem("jblink_video_tutorial_seen","1");}catch(x){}}
+    }
+  },true);
 })();
 </script>
 </body>
